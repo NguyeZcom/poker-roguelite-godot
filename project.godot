@@ -1,0 +1,44 @@
+; Engine configuration file.
+; Hội Bài Thủ Rừng Nấm — Poker Roguelite
+; Godot 4.8 stable, PC Windows trước. Đừng sửa tay nếu không hiểu;
+; mở bằng Godot Editor, Editor sẽ tự cập nhật file này khi cần.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Hội Bài Thủ Rừng Nấm"
+config/description="Poker Roguelite — mèo kiếm sĩ đánh bài dẹp loạn rừng nấm. PC-first 1920x1080 đến 2560x1440."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/resizable=true
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/handheld/orientation="landscape"
+
+[gui]
+
+theme/default_font_multichannel_signed_distance_field=true
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.55, 0.78, 0.55, 1)
