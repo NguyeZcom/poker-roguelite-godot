@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_map_routes()
 	_test_rewards_shape()
 	_test_game_state_flow()
+	_test_juice_fx_audio()
 	print("TEST RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
@@ -261,3 +262,51 @@ func _test_game_state_flow() -> void:
 			and state.hand.size() == 5,
 			"turn %d redraws %d hand %d" % [state.turn_number,
 				state.redraws_left, state.hand.size()])
+
+
+func _test_juice_fx_audio() -> void:
+	# Trauma shake decays to zero and is capped.
+	var shake := PRScreenShake.new()
+	shake.add_trauma(2.0)
+	_check("shake trauma capped at 1", shake.trauma == 1.0)
+	for i in range(120):
+		shake.update(1.0 / 60.0)
+	_check("shake trauma decays to 0", shake.trauma == 0.0)
+	# Hit-stop duration scales and stays in professional range.
+	_check("hit-stop light < heavy, capped 0.16",
+		PRHitStop.duration_for(1, 50, false) < PRHitStop.duration_for(3, 500, true)
+		and PRHitStop.duration_for(9, 99999, true) <= 0.16)
+	var hit_stop := PRHitStop.new()
+	hit_stop.restore()
+	_check("hit-stop restore resets time scale",
+		Engine.time_scale == 1.0 and not hit_stop.is_active())
+	# Damage number formatting + elemental palettes / budgets.
+	_check("damage number crit format",
+		PRDamageNumber.format_amount(107, true).contains("107"))
+	_check("elemental palettes fire/ice/lightning exist",
+		PRElementalParticles.palette("hoa").size() >= 2
+		and PRElementalParticles.palette("bang").size() >= 2
+		and PRElementalParticles.palette("loi").size() >= 2)
+	var particles := CPUParticles2D.new()
+	PRElementalParticles.configure(particles, "loi", 999)
+	_check("particle burst budget capped at 48", particles.amount == 48)
+	# Audio buses + slider dB mapping (native AudioServer).
+	PRAudioManager.ensure_buses()
+	var buses_ok := true
+	for bus_name in PRAudioManager.BUS_NAMES:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			buses_ok = false
+	_check("audio buses Music/SFX/UI/Ambience/Voice exist", buses_ok)
+	_check("slider 0 mutes, 1 = 0 dB, 0.5 about -12 dB",
+		PRAudioManager.slider_to_db(0.0) <= -79.0
+		and is_equal_approx(PRAudioManager.slider_to_db(1.0), 0.0)
+		and absf(PRAudioManager.slider_to_db(0.5) + 12.04) < 0.2)
+	_check("fx/audio pool budgets",
+		PRFxSpawner.PARTICLE_POOL_SIZE == 24
+		and PRFxSpawner.DAMAGE_POOL_SIZE == 24
+		and PRAudioManager.SFX_POOL_SIZE == 16)
+	var settings := PRJuiceSettings.new()
+	settings.reduce_shake = true
+	settings.reduce_flash = true
+	_check("accessibility reduce shake/flash",
+		settings.effective_shake() == 0.0 and settings.effective_flash() < 0.2)

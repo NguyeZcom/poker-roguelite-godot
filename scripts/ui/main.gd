@@ -31,6 +31,9 @@ var _play_button: Button
 var _relic_box: VBoxContainer
 var _stone_button: Button
 var _status_label: Label
+var _cat_label: Label
+var _enemy_label: Label
+var _settings_panel: PanelContainer
 
 var _encyclopedia_panel: PanelContainer
 var _stone_panel: PanelContainer
@@ -50,6 +53,8 @@ func _ready() -> void:
 	_build_ui()
 	state.start_battle("slime")
 	_refresh()
+	Fx.register_shake_targets([_cat_label, _enemy_label])
+	AudioMan.set_music_intensity(0.30)
 
 
 # ---------------------------------------------------------------- UI build
@@ -69,6 +74,9 @@ func _button(text: String, tooltip: String, font_size: int = 24) -> Button:
 	button.tooltip_text = tooltip
 	button.add_theme_font_size_override("font_size", font_size)
 	button.custom_minimum_size = Vector2(72, 56)
+	PRUiPop.attach(button)
+	button.mouse_entered.connect(func() -> void: AudioMan.play_ui("ui_hover"))
+	button.pressed.connect(func() -> void: AudioMan.play_ui("ui_click"))
 	return button
 
 
@@ -128,7 +136,7 @@ func _build_ui() -> void:
 	_place(_stone_button, 24, 700, 180, 64)
 
 	# Mèo trái, quái phải. Máu + giáp chung một hàng.
-	_place(_label("🐱 Mèo kiếm sĩ\n(placeholder art)", 34), 260, 430, 320, 110)
+	_cat_label = _place(_label("🐱 Mèo kiếm sĩ\n(placeholder art)", 34), 260, 430, 320, 110)
 	_place(_label(state.player_name, 28), 260, 340, 320, 40)
 	_player_hp = ProgressBar.new()
 	_player_hp.custom_minimum_size = Vector2(360, 36)
@@ -136,7 +144,7 @@ func _build_ui() -> void:
 	_place(_player_hp, 260, 384, 360, 36)
 	_player_shield_label = _place(_label("", 26), 632, 384, 150, 36)
 
-	_place(_label("👾 Quái\n(placeholder art)", 34), 1380, 430, 320, 110)
+	_enemy_label = _place(_label("👾 Quái\n(placeholder art)", 34), 1380, 430, 320, 110)
 	_enemy_name = _place(_label("", 28), 1340, 340, 420, 40)
 	_enemy_hp = ProgressBar.new()
 	_enemy_hp.custom_minimum_size = Vector2(420, 36)
@@ -246,12 +254,64 @@ func _build_panels() -> void:
 	_map_panel.visible = false
 	_place(_map_panel, 110, 300, 1700, 420)
 
+	_build_settings_panel()
+
 	_reward_panel = PanelContainer.new()
 	_reward_box = VBoxContainer.new()
 	_reward_box.add_theme_constant_override("separation", 12)
 	_reward_panel.add_child(_reward_box)
 	_reward_panel.visible = false
 	_place(_reward_panel, 560, 240, 800, 600)
+
+
+func _build_settings_panel() -> void:
+	_settings_panel = PanelContainer.new()
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	box.add_child(_label("Cài đặt", 34))
+	var shake_check := CheckBox.new()
+	shake_check.text = "Giảm rung màn hình"
+	shake_check.tooltip_text = "Tắt rung khi trúng đòn (accessibility)."
+	shake_check.toggled.connect(func(on: bool) -> void: Fx.settings.reduce_shake = on)
+	box.add_child(shake_check)
+	var flash_check := CheckBox.new()
+	flash_check.text = "Giảm chớp sáng"
+	flash_check.tooltip_text = "Giảm flash toàn màn và hit-flash."
+	flash_check.toggled.connect(func(on: bool) -> void: Fx.settings.reduce_flash = on)
+	box.add_child(flash_check)
+	for entry in [["Nhạc (Music)", "Music", 0.8], ["Hiệu ứng (SFX)", "SFX", 0.9]]:
+		box.add_child(_label(String(entry[0]), 24))
+		var slider := HSlider.new()
+		slider.min_value = 0.0
+		slider.max_value = 1.0
+		slider.step = 0.01
+		slider.value = float(entry[2])
+		slider.custom_minimum_size = Vector2(420, 40)
+		slider.tooltip_text = "Âm lượng bus " + String(entry[1]) + " (map sang dB)."
+		var bus_name := String(entry[1])
+		slider.value_changed.connect(func(v: float) -> void:
+			AudioMan.set_bus_slider(bus_name, v))
+		box.add_child(slider)
+	var redraw_mode_button := _button("Chế độ Đổi bài: lá đã chọn",
+		"Luân phiên đổi lá đã chọn / lá không chọn.", 24)
+	redraw_mode_button.pressed.connect(func() -> void:
+		if state.redraw_mode == "selected":
+			state.redraw_mode = "unselected"
+			redraw_mode_button.text = "Chế độ Đổi bài: lá KHÔNG chọn"
+		else:
+			state.redraw_mode = "selected"
+			redraw_mode_button.text = "Chế độ Đổi bài: lá đã chọn")
+	box.add_child(redraw_mode_button)
+	var auto_check := CheckBox.new()
+	auto_check.text = "Tự tính sát thương (preview đầy đủ)"
+	auto_check.button_pressed = state.auto_damage_preview
+	auto_check.toggled.connect(func(on: bool) -> void:
+		state.auto_damage_preview = on
+		_refresh())
+	box.add_child(auto_check)
+	_settings_panel.add_child(box)
+	_settings_panel.visible = false
+	_place(_settings_panel, 700, 260, 520, 560)
 
 
 # ---------------------------------------------------------------- refresh
@@ -324,6 +384,11 @@ func _refresh() -> void:
 		card_button.pivot_offset = Vector2(85, 240)
 		if selected.has(i):
 			card_button.modulate = Color(1.15, 1.10, 0.85)
+			card_button.scale = Vector2.ONE * 1.07
+			card_button.z_index = 5
+		card_button.pivot_offset = Vector2(85, 240)
+		card_button.mouse_entered.connect(func() -> void:
+			PRCardJuice.pop(card_button, 1.05, 0.14))
 		card_button.pressed.connect(_on_card_pressed.bind(i))
 		_hand_box.add_child(card_button)
 
@@ -381,6 +446,7 @@ func _refresh_map() -> void:
 # ---------------------------------------------------------------- actions
 
 func _on_card_pressed(index: int) -> void:
+	AudioMan.play_sfx("card_select", "UI", -12.0)
 	if selected.has(index):
 		selected.erase(index)
 	else:
@@ -390,6 +456,8 @@ func _on_card_pressed(index: int) -> void:
 
 
 func _on_redraw_pressed() -> void:
+	PRCardJuice.flip(_hand_box)
+	AudioMan.play_sfx("card_flip")
 	if state.redraw(selected):
 		selected.clear()
 		_status_label.text = ""
@@ -402,29 +470,64 @@ func _on_play_pressed() -> void:
 	if selected.is_empty():
 		_status_label.text = "Chọn ít nhất 1 lá trước khi Ra Chiêu."
 		return
+	var elements: Array = []
+	for index in selected:
+		var element := String(state.hand[index].get("element", ""))
+		if element != "" and not elements.has(element):
+			elements.append(element)
 	var result := state.play_cards(selected)
 	selected.clear()
+	# --- Juice layer: cat lunge, slash, numbers, shake, hit-stop, audio.
+	var enemy_at := Vector2(1540, 500)
+	var cat_base := _cat_label.position
+	var lunge := create_tween()
+	lunge.tween_property(_cat_label, "position:x", cat_base.x + 260.0, 0.13) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	lunge.tween_property(_cat_label, "position:x", cat_base.x, 0.30) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Fx.combat_hit(enemy_at, result.get("lines", []),
+		int(result["total_before_shield"]), int(result["combo_count"]),
+		bool(result.get("is_crit", false)),
+		int(result.get("tam_hop_multiplier", 1)), elements)
+	Fx.hit_flash(_enemy_label, Color(1.0, 0.55, 0.40) if bool(result.get("is_crit", false)) else Color.WHITE)
+	AudioMan.play_sfx("slash")
+	AudioMan.play_sfx("crit" if bool(result.get("is_crit", false)) else "hit")
+	for element in elements:
+		AudioMan.play_sfx(String(element))
+	if int(result.get("tam_hop_multiplier", 1)) > 1:
+		AudioMan.play_sfx("tam_hop")
+		AudioMan.duck_music(7.0, 0.45)
+	elif bool(result.get("is_crit", false)):
+		AudioMan.duck_music(5.0, 0.30)
+	AudioMan.set_music_intensity(clampf(0.30 + 0.16 * float(result["combo_count"]), 0.0, 1.0))
+	if int(result.get("shield_gain", 0)) > 0:
+		Fx.burst(Vector2(440, 470), "shield", 20)
+	var enemy_action: Dictionary = result.get("enemy_action", {})
+	if int(enemy_action.get("shield_absorbed", 0)) > 0:
+		Fx.shield_block(Vector2(440, 470), int(enemy_action["shield_absorbed"]))
+		AudioMan.play_sfx("shield")
+	if int(enemy_action.get("damage_to_player", 0)) > 0:
+		Fx.hit_flash(_cat_label, Color(1.0, 0.45, 0.40))
+		Fx.damage_number(Vector2(400, 330), int(enemy_action["damage_to_player"]),
+			Color(1.0, 0.50, 0.45), 46)
 	if bool(result["enemy_defeated"]):
 		_status_label.text = "Thắng trận!"
+		Fx.reward_burst(Vector2(960, 420))
+		AudioMan.play_sfx("reward")
+		AudioMan.set_music_intensity(0.15)
 		_show_reward()
 	elif state.hp <= 0:
 		_status_label.text = "Mèo gục rồi. Bấm bánh răng để chơi lại."
 	else:
-		_status_label.text = "Chí mạng!" if bool(result["is_crit"]) else ""
+		_status_label.text = "Chí mạng!" if bool(result.get("is_crit", false)) else ""
 	_refresh()
-
+	# _refresh rebuilds hand; cat/enemy labels persist, keep shake bases fresh.
+	Fx.register_shake_targets([_cat_label, _enemy_label])
 
 func _on_gear_pressed() -> void:
-	# Khung cài đặt tối thiểu: luân phiên chế độ đổi bài + tự tính sát thương.
-	# Cộng tác viên thay bằng panel cài đặt đầy đủ sau.
-	if state.redraw_mode == "selected":
-		state.redraw_mode = "unselected"
-		_status_label.text = "Chế độ Đổi bài: đổi lá KHÔNG chọn."
-	else:
-		state.redraw_mode = "selected"
-		_status_label.text = "Chế độ Đổi bài: đổi lá ĐÃ chọn."
-	_refresh()
-
+	_settings_panel.visible = not _settings_panel.visible
+	if _settings_panel.visible:
+		PRCardJuice.pop(_settings_panel, 1.03, 0.18)
 
 func _on_consumable_pressed(item_id: String) -> void:
 	for item in state.consumables:
@@ -432,9 +535,13 @@ func _on_consumable_pressed(item_id: String) -> void:
 			item["count"] = int(item["count"]) - 1
 			if item_id == "cake_heal":
 				state.hp = mini(state.max_hp, state.hp + 40)
+				Fx.burst(Vector2(440, 470), "heal", 30)
+				AudioMan.play_sfx("heal")
 			elif item_id == "shield_candy":
 				state.shield_layers = PRStatusEffects.gain_shield(
 					state.shield_layers, 28, 1)
+				Fx.burst(Vector2(440, 470), "shield", 28)
+				AudioMan.play_sfx("shield")
 			break
 	_refresh()
 
@@ -481,6 +588,7 @@ func _show_reward() -> void:
 	_reward_part1_done = false
 	_reward_part3_done = false
 	state.gold += int(_pending_reward["gold"])
+	AudioMan.play_sfx("coin")
 	_rebuild_reward_panel()
 	_reward_panel.visible = true
 

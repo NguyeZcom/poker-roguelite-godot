@@ -52,6 +52,9 @@ scripts/
     relics.gd            Cổ vật (phần của Ngài ở trên, đề xuất ở dưới)
     blessings.gd         Cổ ngữ + lời nguyền/chú nguyền (tách nguồn như trên)
     enemies.gd           Quái/Boss và intent 5 bước
+  fx/                  Fx autoload: hit-stop, shake, hạt, slash, số dmg
+  audio/
+    audio_manager.gd   AudioMan autoload: bus, ducking, nhạc adaptive, SFX
   ui/
     main.gd              Giao diện: mèo trái quái phải, bài xoè quạt,
                          bảng combo, đá cổ ngữ, sách ?, bản đồ, thưởng
@@ -65,6 +68,16 @@ docs/
 tests/run_tests.gd     Unit test logic, chạy headless
 tools/                 Script phụ trợ của nhóm
 ```
+
+## Juice / VFX / Audio
+
+Lớp hiệu ứng chuyên nghiệp native Godot: autoload `Fx` (hit-stop, trauma
+shake, hạt nguyên tố pooled, vệt chém, số sát thương, confetti) và
+`AudioMan` (bus Music/SFX/UI/Ambience/Voice, ducking, nhạc adaptive,
+SFX variation). Shader ở `shaders/`, code ở `scripts/fx/` +
+`scripts/audio/`. Kế hoạch, license addon và pipeline asset:
+`docs/JUICE_VFX_AUDIO.md`. Âm thanh hiện là placeholder nguyên bản
+tạo bằng code; art nhân vật/nền vẫn placeholder.
 
 ## Luật cốt lõi (đừng tự ý đổi)
 
