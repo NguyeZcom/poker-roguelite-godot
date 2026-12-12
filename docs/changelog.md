@@ -484,3 +484,15 @@ Nguyên tắc làm việc: bàn trước, làm sau. Phác hoạ trước, duyệ
 - Tài liệu repo: `docs/JUICE_VFX_AUDIO.md` (kế hoạch, bảng addon/license, pipeline art/animation/audio, việc tiếp theo cho agent làm chung: art thật, Effekseer MIT, nhạc/SFX thật chuẩn -24 LUFS, capture kiểm cảm giác, export Windows). README thêm mục Juice/VFX/Audio.
 - Kiểm thật Godot 4.8 headless: import không lỗi, test 49/49 (38 logic cũ + 11 juice/audio: shake decay/cap, hit-stop scale/restore, palette, ngân sách hạt 48, bus audio, slider dB, pool, accessibility), cảnh chính 30 frame exit 0. Chưa kiểm cảm giác nhìn/nghe thật (headless không nghe/nhìn được), art/nhạc thật vẫn placeholder, chưa chơi chuột Windows/export.
 - Push GitHub repo NguyeZcom/poker-roguelite-godot nhánh main theo snapshot UTF-8, loại trừ Excel nhị phân/.godot/.git/zip/sync record; không có binary mới (audio procedural bằng code). Kết quả push + commit ghi bổ sung sau khi GitHub xác nhận.
+
+
+## 48. Thiết lập môi trường Windows & bộ khung quản trị dự án chuẩn Antigravity (2026-12-12)
+
+- Yêu cầu của Ngài: cài đặt các công cụ còn thiếu trên máy, lên phương pháp tạo và quản trị dự án chuyên nghiệp trong Antigravity, và đưa toàn bộ dự án vào `Z:\0 Screen Shot AMD\Ctrl + F12\Games Code - Idea\Game 5`.
+- Đã làm:
+  - Cài đặt Godot 4.8 stable (Windows x86_64 standard, `4.8.stable.official.6b1d9928d`) vào `%LOCALAPPDATA%\Programs\Godot_4.8` kèm `godot.cmd` trong User `PATH`.
+  - Cài đặt GitHub CLI (`gh` 2.106.1) qua `winget`.
+  - Clone sạch repo về thư mục chính thức `Z:\0 Screen Shot AMD\Ctrl + F12\Games Code - Idea\Game 5`, tạo nhánh làm việc `chore/antigravity-setup`.
+  - Tạo bộ khung quản trị chuẩn Antigravity trong repo: `AGENTS.md` (quy tắc bất biến tự nạp mọi phiên), 4 skill theo nhu cầu trong `.agents/skills/` (`godot-verify`, `art-vfx-audio`, `content-data`, `git-pr-flow`) và bảng điều phối đa agent `docs/ROADMAP.md`.
+- Đã kiểm chứng: chạy `godot --headless --path . --import` (exit 0) và `godot --headless --path . -s res://tests/run_tests.gd` tại thư mục `Game 5` đạt 49/49 PASS.
+- Chưa kiểm chứng: chưa mở cửa sổ đồ họa Windows để chơi thử bằng chuột/nghe âm thanh, chưa tải Export Templates 4.8, chưa push nhánh/tạo PR do `gh` cần Ngài đăng nhập `gh auth login`.
