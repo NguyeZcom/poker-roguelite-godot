@@ -117,8 +117,20 @@ func _build_ui() -> void:
 	_consumable_box.add_theme_constant_override("separation", 10)
 	_place(_consumable_box, 24, 66, 320, 68)
 
-	# Hàng trên giữa & phải: bản đồ, lượt, bánh răng, dấu ? sách bách khoa.
-	_map_label = _place(_label("", 26), 560, 24, 800, 44)
+	# Hàng trên giữa & phải: icon Bản đồ + tên Ải, lượt, bánh răng, dấu ? sách bách khoa.
+	var stage_box := HBoxContainer.new()
+	stage_box.add_theme_constant_override("separation", 10)
+	stage_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	var map_icon_button := _button("🗺", "Bản đồ: bấm để xem và chọn tuyến đường cây rẽ nhánh.", 26)
+	map_icon_button.custom_minimum_size = Vector2(52, 44)
+	map_icon_button.pressed.connect(func() -> void:
+		_refresh_map()
+		_map_panel.visible = not _map_panel.visible)
+	stage_box.add_child(map_icon_button)
+	_map_label = _label("", 26)
+	_map_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	stage_box.add_child(_map_label)
+	_place(stage_box, 620, 20, 680, 48)
 	_turn_label = _place(_label("", 26), 1500, 24, 180, 44)
 	var help_button := _button("?", "Bách Khoa Toàn Thư: hướng dẫn, combo, cổ vật, cổ ngữ, nguyên tố, bản đồ & thưởng.", 30)
 	help_button.pressed.connect(func() -> void:
@@ -191,12 +203,6 @@ func _build_ui() -> void:
 		selected.clear()
 		_refresh())
 	_place(clear_button, 1716, 980, 180, 64)
-
-	var map_button := _button("Bản đồ", "Chọn tuyến đường cây rẽ nhánh: 11 nút tới Boss, một lộ trình 5-7 trận.", 24)
-	map_button.pressed.connect(func() -> void:
-		_refresh_map()
-		_map_panel.visible = not _map_panel.visible)
-	_place(map_button, 24, 900, 180, 56)
 
 	_status_label = _place(_label("", 24), 560, 750, 800, 40)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -385,7 +391,7 @@ func _build_settings_panel() -> void:
 
 func _refresh() -> void:
 	_gold_label.text = "● Vàng %d" % state.gold
-	_map_label.text = "Nút %d/11 · Boss cuối map" % (state.map_column + 1)
+	_map_label.text = "Ải %d - Rừng rậm u mê" % (state.map_column + 1)
 	_turn_label.text = "Lượt %d" % state.turn_number
 	_player_hp.max_value = state.max_hp
 	_player_hp.value = state.hp

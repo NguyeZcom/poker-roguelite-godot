@@ -496,5 +496,6 @@ Nguyên tắc làm việc: bàn trước, làm sau. Phác hoạ trước, duyệ
   - Đặt hàng 2 ngay bên dưới (`_consumable_box` tại `(24, 66)`) gồm đúng 4 ô vuông nhỏ kích thước bằng nhau (`68x68`), hiển thị icon + số lượng (`x1`), tự cập nhật lại trong `_refresh()` khi dùng xong; ô trống hiển thị mờ nhạt cùng kích thước.
   - Thêm `icon` và `description` cho vật phẩm trong `PRGameState.new_run()`.
   - Tạo tooltip mô tả riêng có viền (`_item_tooltip_panel` dùng `StyleBoxFlat` có viền vàng ấm) hiện bên phải ô khi rê chuột vào, và nút `"Sử dụng"` (`_item_use_button`) hiện ngay phía dưới ô vật phẩm khi click (click lại hoặc bấm ra ngoài để ẩn).
+  - Loại bỏ dòng `"Nút 1/11 · Boss cuối map"` và nút `"Bản đồ"` góc trái dưới; thay bằng cụm icon Map (`🗺`) bấm mở bản đồ nằm ngay bên trái nhãn `"Ải X - Rừng rậm u mê"` ở giữa trên.
 - Đã kiểm chứng: `godot --headless --path . --import` (exit 0), `godot --headless --path . -s res://tests/run_tests.gd` đạt **49/49 PASS**, chạy smoke cảnh chính `--quit-after 30` (exit 0, không lỗi runtime).
 - Chưa kiểm chứng: chưa tự mở cửa sổ đồ họa Windows bấm chuột trực tiếp để nhìn cảm giác tooltip và nút Sử dụng (chờ Ngài mở shortcut test kiểm trực tiếp).
