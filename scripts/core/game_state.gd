@@ -67,8 +67,20 @@ func new_run() -> void:
 	blessing_ids = []
 	curse_ids = []
 	consumables = [
-		{"id": "cake_heal", "name": "Bánh hồi máu", "count": 1},
-		{"id": "shield_candy", "name": "Kẹo Khiên", "count": 1},
+		{
+			"id": "cake_heal",
+			"name": "Bánh hồi máu",
+			"icon": "🍰",
+			"description": "Hồi ngay 40 HP cho Mèo kiếm sĩ.",
+			"count": 1,
+		},
+		{
+			"id": "shield_candy",
+			"name": "Kẹo Khiên",
+			"icon": "🍬",
+			"description": "Nhận ngay 28 Giáp (tồn tại 1 lượt).",
+			"count": 1,
+		},
 	]
 	map_data = PRMapGenerator.generate(rng)
 	map_column = 0

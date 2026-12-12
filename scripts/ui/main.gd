@@ -13,7 +13,14 @@ extends Control
 var state: PRGameState
 var selected: Array[int] = []
 
+var _resource_box: HBoxContainer
 var _gold_label: Label
+var _consumable_box: HBoxContainer
+var _item_tooltip_panel: PanelContainer
+var _item_tooltip_title: Label
+var _item_tooltip_desc: Label
+var _item_use_button: Button
+var _selected_consumable_id := ""
 var _map_label: Label
 var _turn_label: Label
 var _player_hp: ProgressBar
@@ -95,10 +102,36 @@ func _build_ui() -> void:
 	_place(_label("Rừng Nấm — placeholder nền, thay art thật tại assets/art/", 22,
 		Color(0.25, 0.45, 0.25)), 640, 120, 640, 40)
 
-	# Hàng trên: bản đồ, lượt, vàng, dấu ? sách bách khoa, bánh răng.
-	_map_label = _place(_label("", 26), 560, 24, 800, 44)
+	# Hàng 1 góc trái trên: tài nguyên (Vàng và các tài nguyên khác, chiếm 1 dòng).
+	_resource_box = HBoxContainer.new()
+	_resource_box.add_theme_constant_override("separation", 18)
+	_gold_label = _label("", 26)
+	_gold_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_gold_label.tooltip_text = "Vàng: dùng mua vật phẩm, cổ vật hoặc dịch vụ tại thương nhân."
+	_gold_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_resource_box.add_child(_gold_label)
+	_place(_resource_box, 24, 18, 480, 40)
+
+	# Hàng 2 góc trái trên ngay dưới tài nguyên: 4 ô nhỏ bằng nhau chứa vật phẩm sử dụng.
+	_consumable_box = HBoxContainer.new()
+	_consumable_box.add_theme_constant_override("separation", 10)
+	_place(_consumable_box, 24, 66, 320, 68)
+
+	# Hàng trên giữa & phải: icon Bản đồ + tên Ải, lượt, bánh răng, dấu ? sách bách khoa.
+	var stage_box := HBoxContainer.new()
+	stage_box.add_theme_constant_override("separation", 10)
+	stage_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	var map_icon_button := _button("🗺", "Bản đồ: bấm để xem và chọn tuyến đường cây rẽ nhánh.", 26)
+	map_icon_button.custom_minimum_size = Vector2(52, 44)
+	map_icon_button.pressed.connect(func() -> void:
+		_refresh_map()
+		_map_panel.visible = not _map_panel.visible)
+	stage_box.add_child(map_icon_button)
+	_map_label = _label("", 26)
+	_map_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	stage_box.add_child(_map_label)
+	_place(stage_box, 620, 20, 680, 48)
 	_turn_label = _place(_label("", 26), 1500, 24, 180, 44)
-	_gold_label = _place(_label("", 28), 300, 24, 220, 44)
 	var help_button := _button("?", "Bách Khoa Toàn Thư: hướng dẫn, combo, cổ vật, cổ ngữ, nguyên tố, bản đồ & thưởng.", 30)
 	help_button.pressed.connect(func() -> void:
 		_encyclopedia_panel.visible = not _encyclopedia_panel.visible)
@@ -106,21 +139,6 @@ func _build_ui() -> void:
 	var gear_button := _button("⚙", "Cài đặt: chế độ Đổi bài (lá đã chọn / lá không chọn), âm thanh, tự tính sát thương, chơi lại.", 28)
 	gear_button.pressed.connect(_on_gear_pressed)
 	_place(gear_button, 1730, 20, 64, 56)
-
-	# Góc trái trên: kho đồ tiêu dùng (slot trống mờ nhạt).
-	var consumable_box := HBoxContainer.new()
-	consumable_box.add_theme_constant_override("separation", 10)
-	for item in state.consumables:
-		var item_button := _button(String(item["name"]) + " x" + str(item["count"]),
-			"Đồ tiêu dùng: bấm để dùng. Chi tiết hiệu ứng xem trong sách ?.", 20)
-		item_button.pressed.connect(_on_consumable_pressed.bind(String(item["id"])))
-		consumable_box.add_child(item_button)
-	for _i in range(maxi(0, 4 - state.consumables.size())):
-		var empty := _button("", "Ô đồ tiêu dùng trống.", 20)
-		empty.modulate = Color(1, 1, 1, 0.35)
-		empty.disabled = true
-		consumable_box.add_child(empty)
-	_place(consumable_box, 24, 24, 560, 64)
 
 	# Cổ vật dọc trái, không khung bọc, slot trống mờ nhạt.
 	_place(_label("CỔ VẬT", 20), 24, 210, 140, 32)
@@ -185,12 +203,6 @@ func _build_ui() -> void:
 		selected.clear()
 		_refresh())
 	_place(clear_button, 1716, 980, 180, 64)
-
-	var map_button := _button("Bản đồ", "Chọn tuyến đường cây rẽ nhánh: 11 nút tới Boss, một lộ trình 5-7 trận.", 24)
-	map_button.pressed.connect(func() -> void:
-		_refresh_map()
-		_map_panel.visible = not _map_panel.visible)
-	_place(map_button, 24, 900, 180, 56)
 
 	_status_label = _place(_label("", 24), 560, 750, 800, 40)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -263,6 +275,67 @@ func _build_panels() -> void:
 	_reward_panel.visible = false
 	_place(_reward_panel, 560, 240, 800, 600)
 
+	_build_item_overlays()
+
+
+func _build_item_overlays() -> void:
+	# Tooltip mô tả vật phẩm có viền rõ nét khi rê chuột vào 4 ô vật phẩm.
+	_item_tooltip_panel = PanelContainer.new()
+	var tip_style := StyleBoxFlat.new()
+	tip_style.bg_color = Color(0.14, 0.12, 0.10, 0.96)
+	tip_style.border_color = Color(0.92, 0.78, 0.42, 1.0)
+	tip_style.set_border_width_all(2)
+	tip_style.set_corner_radius_all(8)
+	tip_style.content_margin_left = 14
+	tip_style.content_margin_right = 14
+	tip_style.content_margin_top = 10
+	tip_style.content_margin_bottom = 10
+	_item_tooltip_panel.add_theme_stylebox_override("panel", tip_style)
+	_item_tooltip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_item_tooltip_panel.z_index = 50
+	_item_tooltip_panel.visible = false
+
+	var tip_box := VBoxContainer.new()
+	tip_box.add_theme_constant_override("separation", 4)
+	tip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_item_tooltip_title = _label("", 20, Color(1.0, 0.90, 0.55))
+	_item_tooltip_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_item_tooltip_desc = _label("", 18, Color(0.95, 0.94, 0.90))
+	_item_tooltip_desc.custom_minimum_size = Vector2(260, 0)
+	_item_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tip_box.add_child(_item_tooltip_title)
+	tip_box.add_child(_item_tooltip_desc)
+	_item_tooltip_panel.add_child(tip_box)
+	add_child(_item_tooltip_panel)
+
+	# Nút "Sử dụng" hiện ngay phía dưới vật phẩm khi người chơi click vào ô vật phẩm.
+	_item_use_button = _button("Sử dụng", "", 18)
+	_item_use_button.custom_minimum_size = Vector2(96, 38)
+	var use_style := StyleBoxFlat.new()
+	use_style.bg_color = Color(0.20, 0.46, 0.24, 0.98)
+	use_style.border_color = Color(0.92, 0.84, 0.48, 1.0)
+	use_style.set_border_width_all(2)
+	use_style.set_corner_radius_all(6)
+	_item_use_button.add_theme_stylebox_override("normal", use_style)
+	var use_hover := use_style.duplicate()
+	use_hover.bg_color = Color(0.26, 0.56, 0.30, 1.0)
+	_item_use_button.add_theme_stylebox_override("hover", use_hover)
+	_item_use_button.z_index = 45
+	_item_use_button.visible = false
+	_item_use_button.pressed.connect(_on_use_selected_consumable_pressed)
+	add_child(_item_use_button)
+
+
+func _input(event: InputEvent) -> void:
+	if not _item_use_button or not _item_use_button.visible:
+		return
+	if event is InputEventMouseButton and event.pressed:
+		var pos: Vector2 = event.position
+		var in_use := _item_use_button.get_global_rect().has_point(pos)
+		var in_slots := _consumable_box.get_global_rect().has_point(pos)
+		if not in_use and not in_slots:
+			_hide_item_use_button()
+
 
 func _build_settings_panel() -> void:
 	_settings_panel = PanelContainer.new()
@@ -318,7 +391,7 @@ func _build_settings_panel() -> void:
 
 func _refresh() -> void:
 	_gold_label.text = "● Vàng %d" % state.gold
-	_map_label.text = "Nút %d/11 · Boss cuối map" % (state.map_column + 1)
+	_map_label.text = "Ải %d - Rừng rậm u mê" % (state.map_column + 1)
 	_turn_label.text = "Lượt %d" % state.turn_number
 	_player_hp.max_value = state.max_hp
 	_player_hp.value = state.hp
@@ -335,6 +408,8 @@ func _refresh() -> void:
 	_draw_button.text = "▭ +%d" % state.draw_pile.size()
 	_discard_button.text = "▭ ✕%d" % state.discard_pile.size()
 	_redraw_button.text = "Đổi bài ⟳ %d" % state.redraws_left
+
+	_refresh_consumables()
 
 	# Cổ vật: slot có đồ rõ, slot trống mờ.
 	for child in _relic_box.get_children():
@@ -406,6 +481,100 @@ func _refresh() -> void:
 				names.append(String(combo["name"]))
 			_preview_label.text = " + ".join(names)
 			_play_button.text = "⚔ Ra Chiêu!"
+
+
+func _refresh_consumables() -> void:
+	for child in _consumable_box.get_children():
+		child.queue_free()
+	var active_items: Array = []
+	for item in state.consumables:
+		if int(item.get("count", 0)) > 0:
+			active_items.append(item)
+	var still_exists := false
+	for i in range(4):
+		if i < active_items.size():
+			var item: Dictionary = active_items[i]
+			var item_id := String(item.get("id", ""))
+			var icon := String(item.get("icon", "✦"))
+			var count := int(item.get("count", 0))
+			var slot := _button("%s\nx%d" % [icon, count], "", 18)
+			slot.custom_minimum_size = Vector2(68, 68)
+			slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			slot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			if item_id == _selected_consumable_id:
+				still_exists = true
+				slot.modulate = Color(1.15, 1.10, 0.85)
+			slot.mouse_entered.connect(_show_item_tooltip.bind(item, slot))
+			slot.mouse_exited.connect(_hide_item_tooltip)
+			slot.pressed.connect(_on_consumable_slot_pressed.bind(item, slot))
+			_consumable_box.add_child(slot)
+		else:
+			var empty := _button("", "", 18)
+			empty.custom_minimum_size = Vector2(68, 68)
+			empty.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			empty.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			empty.modulate = Color(1, 1, 1, 0.35)
+			empty.disabled = true
+			empty.mouse_entered.connect(_show_empty_item_tooltip.bind(empty))
+			empty.mouse_exited.connect(_hide_item_tooltip)
+			_consumable_box.add_child(empty)
+	if not still_exists:
+		_hide_item_use_button()
+
+
+func _show_item_tooltip(item: Dictionary, slot: Control) -> void:
+	var item_name := String(item.get("name", "Vật phẩm"))
+	var count := int(item.get("count", 0))
+	var desc := String(item.get("description", "Vật phẩm tiêu dùng. Click để mở nút Sử dụng."))
+	_item_tooltip_title.text = "%s (x%d)" % [item_name, count]
+	_item_tooltip_desc.text = desc
+	var rect := slot.get_global_rect()
+	_item_tooltip_panel.position = Vector2(rect.position.x + rect.size.x + 10.0, rect.position.y)
+	_item_tooltip_panel.reset_size()
+	_item_tooltip_panel.visible = true
+
+
+func _show_empty_item_tooltip(slot: Control) -> void:
+	_item_tooltip_title.text = "Ô vật phẩm trống"
+	_item_tooltip_desc.text = "Chứa tối đa 4 vật phẩm tiêu dùng có thể sử dụng trong trận."
+	var rect := slot.get_global_rect()
+	_item_tooltip_panel.position = Vector2(rect.position.x + rect.size.x + 10.0, rect.position.y)
+	_item_tooltip_panel.reset_size()
+	_item_tooltip_panel.visible = true
+
+
+func _hide_item_tooltip() -> void:
+	if _item_tooltip_panel:
+		_item_tooltip_panel.visible = false
+
+
+func _hide_item_use_button() -> void:
+	_selected_consumable_id = ""
+	if _item_use_button:
+		_item_use_button.visible = false
+
+
+func _on_consumable_slot_pressed(item: Dictionary, slot: Button) -> void:
+	var item_id := String(item.get("id", ""))
+	if _item_use_button.visible and _selected_consumable_id == item_id:
+		_hide_item_use_button()
+		return
+	_selected_consumable_id = item_id
+	var rect := slot.get_global_rect()
+	var btn_w := 96.0
+	var btn_x := maxf(16.0, rect.position.x + (rect.size.x - btn_w) * 0.5)
+	var btn_y := rect.position.y + rect.size.y + 6.0
+	_item_use_button.position = Vector2(btn_x, btn_y)
+	_item_use_button.size = Vector2(btn_w, 38.0)
+	_item_use_button.visible = true
+
+
+func _on_use_selected_consumable_pressed() -> void:
+	var item_id := _selected_consumable_id
+	_hide_item_use_button()
+	_hide_item_tooltip()
+	if item_id != "":
+		_on_consumable_pressed(item_id)
 
 
 func _refresh_stone_list() -> void:
