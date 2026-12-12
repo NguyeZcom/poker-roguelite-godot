@@ -118,3 +118,126 @@ nằm trong Hợp Chiêu mới tính Lực Chiến.
   Phá Giáp, Đan Dược (vật phẩm tiêu hao), Chiến Lợi Phẩm, Võ Học Toàn Thư,
   Trùm Ải. Thuật ngữ cũ bỏ: Cơ/Rô/Chuồn/Bích, Át, Joker, chất bài, điểm lá
   bài, Thùng 5, Ngũ Quý.
+
+---
+
+# Bổ sung thảo luận chiều 2026-12-12 (Ngài đã duyệt đẩy GitHub)
+
+## 7. Chỉ số Công, Thần thông, trần bộ bài
+
+- Chỉ số lá bài gọi là **Công** (bỏ "Lực Chiến"): Nhất thức Công 1 đến Ngũ
+  thức Công 5.
+- **Thần thông Công 10**, lá wild tự biến hóa theo tổ hợp sát thương cao
+  nhất khi được chọn; người chơi không thao tác; có hiệu ứng chuyển đổi.
+- Khởi đầu 16 lá gồm 1 Thần thông; **trần bộ bài 25 lá**.
+- Thần thông tối đa 2 lá thường; **lá thứ hai nằm ở tinh anh ngay trước
+  Boss 2** (lựa chọn rủi ro, có đường vòng tránh); lá thứ ba chỉ qua
+  nguyền rủa. Mô phỏng 60.000 tay 6/6, bộ 25 lá cân bằng: 1 Thần thông
+  Ngũ Khí Triều Nguyên 1,08%, Tứ Hoa Hợp Tụ 9,87%; 2 Thần thông 2,49% và
+  15,77%; 3 Thần thông 4,93% và 21,87% (bắt đầu vỡ cân bằng).
+- Kho lưu trữ không tính vào trần bộ bài; chỉ chỉnh sửa ở trại.
+- Phần thưởng thường thêm lá bài; kèm bỏ qua lấy vàng, xóa bài, thay thế
+  bài. Thêm lá trùng làm Bách Hoa Tụ Hợp mạnh lên, Liên Kích Khai Diệp yếu
+  đi vì thức bị loãng, Thần thông bị pha loãng theo cỡ bộ bài.
+
+## 8. Tiến trình ba màn: rút bài / dùng bài
+
+| Giai đoạn | Rút | Dùng tối đa |
+|---|---:|---:|
+| Màn 1, trước Boss 1 | 5 | 5/5 |
+| Qua Boss 1, màn 2 | 6 | 5/6 (lá giữ lại làm Giáp) |
+| Qua Boss 2, màn 3 | 6 | 6/6 |
+| Qua Boss 3 | — | Thắng game, không thưởng |
+
+Trần cuối 6/6, bỏ lá thứ 7. Một bảng điểm Hợp Chiêu duy nhất dùng cả game,
+không tách theo giai đoạn. Tam Hợp: mốc kích hoạt nâng lên 4 Hợp Chiêu sau
+Boss 2 kèm cơ chế nguyền rủa, sát thương tăng tương ứng; giải nguyền tăng
+thêm sát thương (chi tiết nguyền rủa thiết kế sau). Giáp ở 6/6 tính sau.
+
+Xác suất Hợp Chiêu, bộ gốc 16 lá, đếm thật toàn bộ số tay (4.368 tay 5 lá,
+8.008 tay 6 lá), Thần thông biến hóa tối ưu:
+
+| Hợp Chiêu | 5/5 | 6/6 |
+|---|---:|---:|
+| Song Kích | 94,44% | 100% |
+| Song Kích Hợp | 41,90% | 75,05% |
+| Tam Kích Liên Hợp | — | 13,49% |
+| Tứ Liên Thức | 42,65% | 62,71% |
+| Ngũ Liên Thức | 14,84% | 38,44% |
+| Tam Hoa Tụ Đỉnh | 29,53% | 48,08% |
+| Tam Hoa Song Đỉnh | 4,81% | 21,10% |
+| Tứ Hoa Hợp Tụ | 1,37% | 4,12% |
+| Tam Hoa Song Linh | — | 0,87% |
+| Hoa Hợp Song Tụ | — | 0,75% |
+| Tứ Tượng Bình Nguyên | 10,71% | 27,57% |
+| Ngũ Khí Triều Nguyên | 0,41% | 2,29% |
+| Lục Đạo Thiên Nguyên | — | 0,04% |
+
+## 9. Bốn nhóm Hợp Chiêu theo vòng đời (không ghi chữ "Cụm")
+
+- **Kích Thổ Sinh Cơ** (mầm sống từ đất, tổ hợp đôi): Đơn Kích, Song Kích,
+  Song Kích Hợp, Tam Kích Liên Hợp (3 đôi).
+- **Liên Kích Khai Diệp** (cây mở lá phát triển, thức liên tiếp): Tứ Liên
+  Thức, Ngũ Liên Thức. (Tên hai chiêu này là đề xuất của Bốc, chưa chốt
+  đổi thành Tứ/Ngũ Liên Kích.)
+- **Bách Hoa Tụ Hợp** (nở hoa, nhiều lá cùng thức): Tam Hoa Tụ Đỉnh, Tam
+  Hoa Song Đỉnh, Tứ Hoa Hợp Tụ, Tam Hoa Song Linh (3+3), Hoa Hợp Song Tụ
+  (4+2).
+- **Linh Khí Quy Nguyên** (hấp thụ linh khí, cùng vũ khí; thay tên Khí
+  Đồng Nguyên): Tứ Tượng Bình Nguyên, Ngũ Khí Triều Nguyên, Lục Đạo Thiên
+  Nguyên (6 lá cùng vũ khí, cần Thần thông).
+
+Tổng 14 Hợp Chiêu. Bốn chiêu Tam Kích Liên Hợp, Tam Hoa Song Linh, Hoa Hợp
+Song Tụ, Lục Đạo Thiên Nguyên chỉ xuất hiện khi tung đủ 6 lá.
+
+## 10. Tinh Thông Võ Học (thay hệ chúc phúc)
+
+- Kinh nghiệm tích lũy qua mỗi trận chiến; đầy thanh nhận 1 **Tinh Thông
+  Võ Học**; chọn 1 lá bài để thăng tiến, mở 3 lựa chọn ngẫu nhiên, chọn 1
+  khắc vĩnh viễn lên lá đó.
+- Sự kiện và tinh anh cho thẳng Tinh Thông dùng ngay, không ảnh hưởng thanh
+  kinh nghiệm.
+- Kho lựa chọn (Ngài liệt kê): tăng Công trực tiếp (ví dụ Tam thức Ám Khí
+  Công 3 +20 = 23); Thuật thức chuyển đổi (lá đóng vai nhiều hệ, ví dụ 2
+  Kiếm đồng thời tính là 2 Quyền); Tinh thông võ học Kiếm/Quyền/Ám Khí tách
+  3 loại, tăng Công theo vũ khí; Tinh thông thuật thức, tăng Công theo
+  thức; Phù phép Bảo hộ (lá trong ≥2 Hợp Chiêu, sát thương tạo Giáp 10%,
+  nâng cấp được, tỉ lệ tính sau); Hấp Tinh Đại Pháp (lá trong ≥3 Hợp Chiêu,
+  sát thương hồi máu 10%, nâng cấp được); Nhất Thức Vạn Tinh (×3 Công cơ
+  bản, nâng cấp được).
+- Chi tiết đường cong kinh nghiệm, trần thăng tiến mỗi lá, tích trữ điểm:
+  tính sau.
+
+## 11. Bản đồ ba màn
+
+- Màn 1: **9 nút**. Màn 2: **12 nút**. Màn 3: **15 nút**. Tổng 36 nút.
+- Ít nhất **3 đường chính**; nút có **ngã rẽ 3–4 nhánh**; mỗi nhánh khác
+  loại nút, không lựa chọn giả; đường được giao nhau ở trại/thương nhân,
+  không hội tụ toàn bộ về một nút trước Boss.
+- Tinh anh luôn tùy chọn, không chặn đường duy nhất: mỗi màn ít nhất 1 tinh
+  anh trên bản đồ; tối đa màn 1 là 2, màn 2 là 3, màn 3 là 4.
+- Sự kiện nhét trên đường đi, xen giữa nút chiến đấu, không chiếm đường
+  riêng.
+- Phân bố một đường đi:
+  - Màn 1: quái thường 4–5, tinh anh 1, sự kiện 1, Chợ đen 1, trại 1,
+    Boss 1. (3 trận thường là quá ít.)
+  - Màn 2: quái thường 5–6, tinh anh 1–3, sự kiện 1, Chợ đen 1, Cửa hàng
+    1, trại 1, Boss 2. Tinh anh giữ Thần thông thứ hai ngay trước Boss 2.
+  - Màn 3: quái thường 6–7, tinh anh 1–4, sự kiện 2, Chợ đen 1, Cửa hàng
+    1, tượng võ học hoặc luyện võ trường 1, trại 1, Boss 3.
+- Tổng một run: khoảng 15–18 trận thường, 3–8 tinh anh tùy chọn, 4–5 sự
+  kiện, 3 Boss.
+
+## 12. Chợ đen và Cửa hàng
+
+- **Chợ đen** (thương nhân): chỉ bán bài và nâng cấp bài — lá bài thường,
+  lá bài hiếm, xóa bài, thay thế bài, nâng cấp trực tiếp một lá bài bằng
+  vàng. Không bán item, không bán cổ vật.
+- **Cửa hàng**: chỉ bán item và cổ vật — vật phẩm tiêu hao, cổ vật trang
+  bị, vật phẩm giải nguyền ở màn 3. Không bán bài.
+- Nút phi chiến đấu khác: trại (hồi máu, chỉnh kho lưu trữ, trước Boss),
+  rương (cổ vật/vàng/bài, thường sau tinh anh hoặc đường rủi ro), tượng võ
+  học (Tinh Thông trực tiếp hoặc đổi máu lấy thăng tiến), luyện võ trường
+  (trận khó tùy chọn lấy kinh nghiệm Tinh Thông).
+- Kinh tế: vàng từ trận thường, tinh anh, rương, bỏ qua phần thưởng bài;
+  chi vào mua bài, xóa bài (giá tăng dần), thay thế bài, item, cổ vật.
