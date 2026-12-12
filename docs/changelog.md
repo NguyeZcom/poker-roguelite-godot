@@ -484,3 +484,17 @@ Nguyên tắc làm việc: bàn trước, làm sau. Phác hoạ trước, duyệ
 - Tài liệu repo: `docs/JUICE_VFX_AUDIO.md` (kế hoạch, bảng addon/license, pipeline art/animation/audio, việc tiếp theo cho agent làm chung: art thật, Effekseer MIT, nhạc/SFX thật chuẩn -24 LUFS, capture kiểm cảm giác, export Windows). README thêm mục Juice/VFX/Audio.
 - Kiểm thật Godot 4.8 headless: import không lỗi, test 49/49 (38 logic cũ + 11 juice/audio: shake decay/cap, hit-stop scale/restore, palette, ngân sách hạt 48, bus audio, slider dB, pool, accessibility), cảnh chính 30 frame exit 0. Chưa kiểm cảm giác nhìn/nghe thật (headless không nghe/nhìn được), art/nhạc thật vẫn placeholder, chưa chơi chuột Windows/export.
 - Push GitHub repo NguyeZcom/poker-roguelite-godot nhánh main theo snapshot UTF-8, loại trừ Excel nhị phân/.godot/.git/zip/sync record; không có binary mới (audio procedural bằng code). Kết quả push + commit ghi bổ sung sau khi GitHub xác nhận.
+
+
+## 49. Bố cục góc trái trên: hàng tài nguyên & 4 ô vật phẩm có tooltip viền + nút Sử dụng (2026-12-12)
+
+- Yêu cầu của Ngài (kèm ảnh chụp gameplay thực tế):
+  1. Góc trái trên: Tài nguyên (Vàng và các tài nguyên khác) nằm ở đấy, chiếm 1 dòng, không bị vật phẩm đè lên.
+  2. Ngay dưới tài nguyên cũng ở góc trái trên là 4 ô nhỏ kích thước bằng nhau chứa vật phẩm sử dụng; rê chuột vào hiện tooltip mô tả có viền; click vào hiện nút "Sử dụng" ngay ở dưới vật phẩm.
+- Đã làm (`scripts/core/game_state.gd`, `scripts/ui/main.gd`):
+  - Tách hàng 1 góc trái trên (`_resource_box`, `HBoxContainer` tại `(24, 18)`) cho Vàng và các tài nguyên mở rộng sau này trên 1 dòng duy nhất.
+  - Đặt hàng 2 ngay bên dưới (`_consumable_box` tại `(24, 66)`) gồm đúng 4 ô vuông nhỏ kích thước bằng nhau (`68x68`), hiển thị icon + số lượng (`x1`), tự cập nhật lại trong `_refresh()` khi dùng xong; ô trống hiển thị mờ nhạt cùng kích thước.
+  - Thêm `icon` và `description` cho vật phẩm trong `PRGameState.new_run()`.
+  - Tạo tooltip mô tả riêng có viền (`_item_tooltip_panel` dùng `StyleBoxFlat` có viền vàng ấm) hiện bên phải ô khi rê chuột vào, và nút `"Sử dụng"` (`_item_use_button`) hiện ngay phía dưới ô vật phẩm khi click (click lại hoặc bấm ra ngoài để ẩn).
+- Đã kiểm chứng: `godot --headless --path . --import` (exit 0), `godot --headless --path . -s res://tests/run_tests.gd` đạt **49/49 PASS**, chạy smoke cảnh chính `--quit-after 30` (exit 0, không lỗi runtime).
+- Chưa kiểm chứng: chưa tự mở cửa sổ đồ họa Windows bấm chuột trực tiếp để nhìn cảm giác tooltip và nút Sử dụng (chờ Ngài mở shortcut test kiểm trực tiếp).
