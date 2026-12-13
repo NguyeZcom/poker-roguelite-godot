@@ -6,14 +6,12 @@
 > Chi tiết đầy đủ: `docs/he-thong-kiem-quyen-am-khi.md`,
 > `docs/log-gia-lap-man-1.md`, `docs/design.md`, `docs/ideas.md`.
 
-## Mới nhất: 2026-12-13, ĐÃ TRIỂN KHAI hệ thống Kiếm / Quyền / Ám Khí — Màn 1 (nhánh `feat/kiem-quyen-am-khi-act1`)
+## Mới nhất: 2026-12-13, ĐÃ TRIỂN KHAI hệ thống Kiếm / Quyền / Ám Khí — Màn 1 + 7 nâng cấp UI (nhánh `feat/kiem-quyen-am-khi-act1`)
 
-- Đã triển khai đầy đủ Màn 1 hệ thống mới vào Godot 4.8 theo lệnh `"làm"` của Ngài (chi tiết ở `docs/changelog/0053-trien-khai-he-thong-kiem-quyen-am-khi-man-1.md`):
-  - Bộ bài 16 lá (`Kiếm / Quyền / Ám Khí` × `Nhất–Ngũ thức` Công 1–5 + `1 Thần thông` Công 10 wild 1 thân phận/lượt), trần 25 lá + kho lưu trữ.
-  - 14 Hợp Chiêu (4 nhóm vòng đời, không chữ "Cụm", hỗ trợ 5/5 & 6/6) đúng bảng điểm mục 13.
-  - Máu **2001 HP**, Giáp = tổng Công lá giữ lại **×2** (×3 sau Boss 1, ×5 sau Boss 2), Đổi bài `+2`/lượt trần **8**, EXP Tinh Thông Võ Học `100–650` (max cấp 10) + UI chọn lá thăng tiến, bản đồ Màn 1 **9 nút** (tách Chợ đen & Cửa hàng, Trại hồi 30% HP), quái Màn 1 theo `docs/log-gia-lap-man-1.md`, 3 Đan Dược tiêu hao.
-  - Giao diện `scripts/ui/main.gd`: tích hợp luôn góc trái trên (Vàng + EXP 1 dòng, 4 ô item `68×68` có tooltip viền + click hiện nút Sử dụng), icon Map + `Ải X - Rừng rậm u mê`, bảng 14 Hợp Chiêu không đè lên quái.
-- **Kiểm chứng:** Godot 4.8 headless `--import` PASS, `tests/run_tests.gd` **57/57 PASS**, smoke cảnh chính 30 frame PASS. Chưa kiểm trực tiếp bằng mắt/chuột trên Windows (chờ Ngài test bằng shortcut).
+- Đã hoàn tất cả 2 đợt trên nhánh `feat/kiem-quyen-am-khi-act1` (`docs/changelog/0053-...` & `0054-...`):
+  - Hệ thống 16 lá Kiếm/Quyền/Ám Khí + Thần thông Công 10, 14 Hợp Chiêu, 2001 HP, Giáp ×2/×3/×5, Đổi bài +2 trần 8, EXP Tinh Thông Võ Học 100–650, bản đồ 9/12/15 nút, quái Màn 1, 3 Đan Dược.
+  - 7 nâng cấp UI theo ảnh Ngài gửi: cụm nút phải 2 cột (`Đánh tất cả`/`Bỏ chọn` + `Ra Chiêu!` cao > ×2), cụm nút trái 2 cột 2 hàng (`Bài rút`/`Bài bỏ` + `Đổi bài` ngang 1,74×), Đá Cổ Ngữ `168×168` khắc vết chém xanh/đỏ (`PRRuneStoneView`), mặc định tắt nhạc nền, lắp đủ 8 asset thẻ bài 5.2 tại `assets/art/cards/` và giữ nguyên kích thước thẻ khi chọn, nút toggle `📜 Hợp Chiêu` + tooltip viền rõ từng combo, Đổi bài chỉ lật đúng các lá được đổi.
+- **Kiểm chứng:** Godot 4.8 headless `--import` PASS (0 lỗi), `tests/run_tests.gd` **57/57 PASS**, smoke cảnh chính 30 frame PASS (0 lỗi runtime). Chưa kiểm trực tiếp bằng mắt/chuột trên Windows (chờ Ngài test bằng shortcut).
 - **Trạng thái Git:** Commit cục bộ trên nhánh `feat/kiem-quyen-am-khi-act1`, chưa push GitHub (chờ lệnh đẩy từ Ngài).
 
 ## Trước đó: 2026-12-13, cân bằng màn 1, máu 2001

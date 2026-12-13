@@ -50,6 +50,7 @@ var pending_mastery_points := 0
 var draw_pile: Array = []
 var discard_pile: Array = []
 var hand: Array = []
+var last_redrawn_indices: Array[int] = []
 var turn_number := 1
 var redraws_left := 2
 var redraw_gain_per_turn := 2
@@ -181,6 +182,7 @@ func _draw_to_hand_limit() -> void:
 
 ## Đổi bài mù đúng luật: selected_indices là các lá đang chọn trên tay.
 func redraw(selected_indices: Array) -> bool:
+	last_redrawn_indices = []
 	if redraws_left <= 0:
 		return false
 	var to_replace: Array[int] = []
@@ -192,6 +194,7 @@ func redraw(selected_indices: Array) -> bool:
 	if to_replace.is_empty():
 		return false
 	redraws_left -= 1
+	last_redrawn_indices = to_replace.duplicate()
 	for i in to_replace:
 		discard_pile.append(hand[i])
 		hand[i] = null

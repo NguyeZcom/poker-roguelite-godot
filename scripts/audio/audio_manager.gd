@@ -18,7 +18,7 @@ var _streams: Dictionary = {}
 var _music_base: AudioStreamPlayer
 var _music_combat: AudioStreamPlayer
 var _ambience: AudioStreamPlayer
-var _music_slider := 0.8
+var _music_slider := 0.0
 var _duck_tween: Tween
 var music_intensity := 0.0
 
@@ -41,7 +41,9 @@ func _ready() -> void:
 	_music_base.volume_db = -16.0
 	_music_combat.volume_db = -60.0
 	_ambience.volume_db = -26.0
-	# Placeholder loops are quiet by design; real stems replace them.
+	# Mặc định tắt nhạc nền & ambience cho tới khi Ngài tự thêm nhạc thật (chốt 2026-12-13).
+	set_bus_slider("Music", 0.0)
+	set_bus_slider("Ambience", 0.0)
 	_music_base.play()
 	_music_combat.play()
 	_ambience.play()
