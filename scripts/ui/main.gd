@@ -324,28 +324,19 @@ func _build_ui() -> void:
 
 func _build_combo_table() -> void:
 	_combo_panel = PanelContainer.new()
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.16, 0.22, 0.16, 0.86)
+	panel_style.border_color = Color(0.32, 0.42, 0.30, 0.90)
+	panel_style.set_border_width_all(1)
+	panel_style.set_corner_radius_all(8)
+	panel_style.content_margin_left = 8
+	panel_style.content_margin_right = 10
+	panel_style.content_margin_top = 8
+	panel_style.content_margin_bottom = 8
+	_combo_panel.add_theme_stylebox_override("panel", panel_style)
 	_combo_rows.clear()
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 3)
-	box.add_child(_label("BẢNG HỢP CHIÊU", 21, Color(1.0, 0.92, 0.65)))
-	# Tiêu đề 3 cột canh lề chuẩn: Tên chiêu | Công | Hệ số.
-	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 6)
-	var hdr_dot := Control.new()
-	hdr_dot.custom_minimum_size = Vector2(18, 0)
-	var hdr_name := _label("Tên chiêu", 14, Color(0.75, 0.74, 0.68))
-	hdr_name.custom_minimum_size = Vector2(204, 0)
-	var hdr_pow := _label("Công", 14, Color(0.75, 0.74, 0.68))
-	hdr_pow.custom_minimum_size = Vector2(54, 0)
-	hdr_pow.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var hdr_mult := _label("Hệ số", 14, Color(0.75, 0.74, 0.68))
-	hdr_mult.custom_minimum_size = Vector2(62, 0)
-	hdr_mult.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hdr.add_child(hdr_dot)
-	hdr.add_child(hdr_name)
-	hdr.add_child(hdr_pow)
-	hdr.add_child(hdr_mult)
-	box.add_child(hdr)
+	box.add_theme_constant_override("separation", 2)
 
 	var last_group := ""
 	for combo_id in PRComboData.DISPLAY_ORDER:
@@ -353,18 +344,18 @@ func _build_combo_table() -> void:
 		if String(data["group"]) != last_group:
 			if last_group != "":
 				var spacer := Control.new()
-				spacer.custom_minimum_size = Vector2(0, 10)
+				spacer.custom_minimum_size = Vector2(0, 6)
 				box.add_child(spacer)
 			last_group = String(data["group"])
-			var group_lbl := _label("◇ " + String(PRComboData.GROUP_NAMES[last_group]), 17,
+			var group_lbl := _label("◇ " + String(PRComboData.GROUP_NAMES[last_group]), 15,
 				Color(0.95, 0.74, 0.34))
 			box.add_child(group_lbl)
 		var req_six := bool(data.get("requires_six", false))
 		var row_panel := PanelContainer.new()
 		var idle_style := StyleBoxFlat.new()
 		idle_style.bg_color = Color(0, 0, 0, 0)
-		idle_style.content_margin_left = 4
-		idle_style.content_margin_right = 4
+		idle_style.content_margin_left = 3
+		idle_style.content_margin_right = 3
 		idle_style.content_margin_top = 1
 		idle_style.content_margin_bottom = 1
 		row_panel.add_theme_stylebox_override("panel", idle_style)
@@ -375,22 +366,22 @@ func _build_combo_table() -> void:
 		var hbox := HBoxContainer.new()
 		hbox.add_theme_constant_override("separation", 6)
 		hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var dot := _label("·", 17, Color(0.55, 0.55, 0.52))
-		dot.custom_minimum_size = Vector2(18, 0)
+		var dot := _label("·", 16, Color(0.55, 0.55, 0.52))
+		dot.custom_minimum_size = Vector2(14, 0)
 		dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var base_color := Color(0.96, 0.96, 0.94)
-		var name_lbl := _label(String(data["name"]), 17, base_color)
-		name_lbl.custom_minimum_size = Vector2(204, 0)
+		var name_lbl := _label(String(data["name"]), 16, base_color)
+		name_lbl.custom_minimum_size = Vector2(186, 0)
 		name_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var pow_lbl := _label(str(int(data["base_points"])), 17, Color(0.92, 0.94, 0.88))
-		pow_lbl.custom_minimum_size = Vector2(54, 0)
+		var pow_lbl := _label(str(int(data["base_points"])), 16, Color(0.92, 0.94, 0.88))
+		pow_lbl.custom_minimum_size = Vector2(40, 0)
 		pow_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		pow_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		pow_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var mult_lbl := _label("×%.1f" % float(data["base_mult"]), 17, Color(0.76, 0.94, 0.78))
-		mult_lbl.custom_minimum_size = Vector2(62, 0)
+		var mult_lbl := _label("×%.1f" % float(data["base_mult"]), 16, Color(0.76, 0.94, 0.78))
+		mult_lbl.custom_minimum_size = Vector2(48, 0)
 		mult_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		mult_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		mult_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -412,7 +403,9 @@ func _build_combo_table() -> void:
 			"requires_six": req_six,
 		}
 	_combo_panel.add_child(box)
-	_place(_combo_panel, 1510, 88, 390, 680)
+	_combo_panel.position = Vector2(1544, 84)
+	add_child(_combo_panel)
+	_combo_panel.reset_size()
 
 
 func _build_panels() -> void:
