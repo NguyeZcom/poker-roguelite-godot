@@ -1113,22 +1113,29 @@ func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary
 		if not by_group.has(grp):
 			continue
 		var grp_lines: Array = by_group[grp]
+		# Sắp xếp trong cùng nhóm theo đúng thứ tự Bảng Hợp Chiêu (yếu bên trái -> mạnh bên phải).
+		grp_lines.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return PRComboData.DISPLAY_ORDER.find(String(a.get("id", ""))) \
+				< PRComboData.DISPLAY_ORDER.find(String(b.get("id", ""))))
 		var ginfo: Dictionary = GROUP_ICONS.get(grp, {"symbol": "◈", "color": Color.WHITE})
 		var cluster := HBoxContainer.new()
-		cluster.add_theme_constant_override("separation", 4)
+		cluster.add_theme_constant_override("separation", 6)
 		cluster.alignment = BoxContainer.ALIGNMENT_CENTER
+		cluster.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		for line in grp_lines:
 			var badge := PanelContainer.new()
-			badge.custom_minimum_size = Vector2(44, 44)
+			badge.custom_minimum_size = Vector2(48, 48)
+			badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			var bstyle := StyleBoxFlat.new()
 			bstyle.bg_color = Color(0.14, 0.16, 0.14, 0.94)
 			bstyle.border_color = ginfo["color"]
 			bstyle.set_border_width_all(2)
-			bstyle.set_corner_radius_all(12)
-			bstyle.content_margin_left = 6
-			bstyle.content_margin_right = 6
-			bstyle.content_margin_top = 2
-			bstyle.content_margin_bottom = 2
+			bstyle.set_corner_radius_all(8)
+			bstyle.content_margin_left = 0
+			bstyle.content_margin_right = 0
+			bstyle.content_margin_top = 0
+			bstyle.content_margin_bottom = 0
 			badge.add_theme_stylebox_override("panel", bstyle)
 			badge.mouse_filter = Control.MOUSE_FILTER_STOP
 			var sym_lbl := _label(String(ginfo["symbol"]), 24, ginfo["color"])
@@ -1225,24 +1232,33 @@ func _refresh_card_combo_icons(eval_indices: Array[int], preview: Dictionary) ->
 			if not by_group.has(grp):
 				continue
 			var grp_combos: Array = by_group[grp]
+			grp_combos.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				return PRComboData.DISPLAY_ORDER.find(String(a.get("id", ""))) \
+					< PRComboData.DISPLAY_ORDER.find(String(b.get("id", ""))))
 			var ginfo: Dictionary = GROUP_ICONS.get(grp, {"symbol": "◈", "color": Color.WHITE})
 			var cluster := HBoxContainer.new()
-			cluster.add_theme_constant_override("separation", 3)
+			cluster.add_theme_constant_override("separation", 4)
+			cluster.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			for _c in grp_combos:
 				var badge := PanelContainer.new()
+				badge.custom_minimum_size = Vector2(28, 28)
+				badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 				var bstyle := StyleBoxFlat.new()
 				bstyle.bg_color = Color(0.14, 0.16, 0.14, 0.94)
 				bstyle.border_color = ginfo["color"]
 				bstyle.set_border_width_all(2)
-				bstyle.set_corner_radius_all(12)
-				bstyle.content_margin_left = 5
-				bstyle.content_margin_right = 5
-				bstyle.content_margin_top = 1
-				bstyle.content_margin_bottom = 1
+				bstyle.set_corner_radius_all(6)
+				bstyle.content_margin_left = 0
+				bstyle.content_margin_right = 0
+				bstyle.content_margin_top = 0
+				bstyle.content_margin_bottom = 0
 				badge.add_theme_stylebox_override("panel", bstyle)
 				badge.mouse_filter = Control.MOUSE_FILTER_STOP
 				var sym_lbl := _label(String(ginfo["symbol"]), 16, ginfo["color"])
 				sym_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+				sym_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				sym_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 				sym_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				badge.add_child(sym_lbl)
 				badge.mouse_entered.connect(_show_group_combo_tooltip.bind(grp, grp_combos, badge))
