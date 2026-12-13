@@ -70,3 +70,4 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [63. Sửa khung 2 sao, layer số trên khung, Ám Khí tím nhạt, tooltip Thức kèm ví dụ 1 dòng, góc phải N1560-P1800, bảng y=120 & nhân vật D360 (2026-12-13)](changelog/0063-sua-khung-2-sao-layer-so-am-khi-tim-tooltip-thuc-goc-phai-d360.md)
 - [64. Thay text preview giữa bằng hàng icon cụm Hợp Chiêu + tổng sát thương (hover xem công thức dmg) & sửa icon đầu lá bài (2026-12-13)](changelog/0064-preview-giua-bang-icon-cum-combo-va-tong-sat-thuong.md)
 - [65. Chỉnh tọa độ Đá Cổ Ngữ (A60 / 6 660), cụm Ra Chiêu/Thủ (7 780..1020) & 3 nút góc phải trên N1560–P1860 (2026-12-13)](changelog/0065-toa-do-da-co-ngu-660-ra-chieu-780-nut-goc-phai-1860.md)
+- [66. Nhịp combat giao tranh 2 pha có delay & hoạt ảnh quái đánh trả rõ ràng (2026-12-13)](changelog/0066-nhip-combat-giao-tranh-2-pha-delay-quai-danh-tra.md)

@@ -348,6 +348,15 @@ func preview(selected_indices: Array) -> Dictionary:
 ## kích hoạt hồi máu/giáp theo lá (Chúc phúc hồi máu 10–20%, Bảo hộ, Hấp Tinh),
 ## rồi quái hành động theo intent (nếu chưa chết).
 func play_cards(selected_indices: Array) -> Dictionary:
+	var result := resolve_player_action(selected_indices)
+	if not bool(result["enemy_defeated"]):
+		result["enemy_action"] = resolve_enemy_turn()
+	return result
+
+
+## Pha 1 của lượt giao tranh: xử lý hành động người chơi (Ra Chiêu hoặc Thủ),
+## chưa để quái phản công và chưa rút bài lượt mới để UI thể hiện rõ nhịp đánh qua lại.
+func resolve_player_action(selected_indices: Array) -> Dictionary:
 	var result := preview(selected_indices)
 	var is_crit := guaranteed_crit_next \
 		or rng.randf() < PRStatusEffects.crit_rate(crit_rate, player_stacks)
@@ -433,10 +442,14 @@ func play_cards(selected_indices: Array) -> Dictionary:
 		result["mastery_levels_gained"] = gain_mastery_exp(exp_gain)
 		if String(enemy.get("tier", "")) == "elite":
 			pending_mastery_points += 1
-	else:
-		result["enemy_action"] = _enemy_act()
-		_start_next_turn()
 	return result
+
+
+## Pha 2 của lượt giao tranh: quái phản công rồi chuyển sang lượt tiếp theo & rút tay bài mới.
+func resolve_enemy_turn() -> Dictionary:
+	var action := _enemy_act()
+	_start_next_turn()
+	return action
 
 
 func _enemy_act() -> Dictionary:

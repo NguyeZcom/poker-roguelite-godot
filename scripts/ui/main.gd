@@ -18,6 +18,7 @@ const GROUP_ORDER: Array[String] = ["kich_tho", "lien_kich", "bach_hoa", "linh_k
 
 var state: PRGameState
 var selected: Array[int] = []
+var _combat_busy := false
 var _hovered_card_index := -1
 var _grid_bg: PRGridBackground
 var _fan_hand_layout := false
@@ -379,6 +380,8 @@ func _build_ui() -> void:
 	all_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	all_button.size_flags_stretch_ratio = 2.0
 	all_button.pressed.connect(func() -> void:
+		if _combat_busy:
+			return
 		selected.clear()
 		for i in range(mini(state.play_limit, state.hand.size())):
 			selected.append(i)
@@ -389,6 +392,8 @@ func _build_ui() -> void:
 	clear_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	clear_button.size_flags_stretch_ratio = 1.0
 	clear_button.pressed.connect(func() -> void:
+		if _combat_busy:
+			return
 		selected.clear()
 		_refresh())
 	right_row1.add_child(clear_button)
@@ -1558,6 +1563,8 @@ func _rebuild_mastery_panel() -> void:
 # ---------------------------------------------------------------- actions
 
 func _on_card_pressed(index: int) -> void:
+	if _combat_busy:
+		return
 	AudioMan.play_sfx("card_select", "UI", -12.0)
 	if selected.has(index):
 		selected.erase(index)
@@ -1570,6 +1577,8 @@ func _on_card_pressed(index: int) -> void:
 
 
 func _on_redraw_pressed() -> void:
+	if _combat_busy:
+		return
 	if state.redraw(selected):
 		var changed: Array[int] = state.last_redrawn_indices.duplicate()
 		selected.clear()
@@ -1588,24 +1597,51 @@ func _on_redraw_pressed() -> void:
 		_refresh()
 
 
+func _sync_combat_bars() -> void:
+	_player_hp.max_value = state.max_hp
+	_player_hp.value = state.hp
+	_player_hp_text.text = "%d / %d" % [state.hp, state.max_hp]
+	var p_shield := PRStatusEffects.shield_total(state.shield_layers)
+	_player_shield_label.text = "🛡 %d" % p_shield if p_shield > 0 else ""
+	_player_shield_label.visible = p_shield > 0
+	var e_max := int(state.enemy.get("max_hp", 1))
+	_enemy_hp.max_value = e_max
+	_enemy_hp.value = state.enemy_hp
+	_enemy_hp_text.text = "%d / %d" % [state.enemy_hp, e_max]
+	var e_shield := PRStatusEffects.shield_total(state.enemy_shield_layers)
+	_enemy_shield_label.text = "🛡 %d" % e_shield if e_shield > 0 else ""
+	_enemy_shield_label.visible = e_shield > 0
+
+
 func _on_play_pressed() -> void:
+	if _combat_busy or state.hp <= 0 or state.enemy_hp <= 0:
+		return
+	_combat_busy = true
+	_hide_card_tooltip()
+	_hide_combo_tooltip()
 	var is_defend := selected.is_empty()
 	var elements: Array = []
 	for index in selected:
 		var element := String(state.hand[index].get("element", ""))
 		if element != "" and not elements.has(element):
 			elements.append(element)
-	var result := state.play_cards(selected)
+
+	# --- PHA 1: NGƯỜI CHƠI RA CHIÊU HOẶC THỦ ---
+	var result := state.resolve_player_action(selected)
 	selected.clear()
+	_refresh_center_preview_icons([], {})
+	var cat_base := _cat_label.position
+	var enemy_base := _enemy_label.position
+	var player_hit_pos := Vector2(cat_base.x + 120.0, cat_base.y + 45.0)
+	var enemy_hit_pos := Vector2(enemy_base.x + 220.0, enemy_base.y + 45.0)
+
 	if not is_defend:
-		var enemy_at := Vector2(1200, 490)
-		var cat_base := _cat_label.position
 		var lunge := create_tween()
-		lunge.tween_property(_cat_label, "position:x", cat_base.x + 260.0, 0.13) \
+		lunge.tween_property(_cat_label, "position:x", cat_base.x + 280.0, 0.14) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		lunge.tween_property(_cat_label, "position:x", cat_base.x, 0.30) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		Fx.combat_hit(enemy_at, result.get("lines", []),
+		await lunge.finished
+
+		Fx.combat_hit(enemy_hit_pos, result.get("lines", []),
 			int(result["total_before_shield"]), int(result["combo_count"]),
 			bool(result.get("is_crit", false)),
 			int(result.get("tam_hop_multiplier", 1)), elements)
@@ -1620,33 +1656,126 @@ func _on_play_pressed() -> void:
 		elif bool(result.get("is_crit", false)):
 			AudioMan.duck_music(5.0, 0.30)
 		AudioMan.set_music_intensity(clampf(0.30 + 0.16 * float(result["combo_count"]), 0.0, 1.0))
-	if int(result.get("shield_gain", 0)) > 0:
-		Fx.burst(Vector2(420, 470), "shield", 26 if is_defend else 20)
-		if is_defend:
-			AudioMan.play_sfx("shield")
-	if int(result.get("heal_from_cards", 0)) > 0:
-		Fx.burst(Vector2(420, 470), "heal", 20)
-	var enemy_action: Dictionary = result.get("enemy_action", {})
-	if int(enemy_action.get("shield_absorbed", 0)) > 0:
-		Fx.shield_block(Vector2(420, 470), int(enemy_action["shield_absorbed"]))
+
+		# Quái giật lùi khi trúng đòn & Mèo rút về vị trí cũ.
+		var recoil := create_tween()
+		recoil.set_parallel(true)
+		recoil.tween_property(_enemy_label, "position:x", enemy_base.x + 34.0, 0.08) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		recoil.tween_property(_cat_label, "position:x", cat_base.x, 0.28) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await recoil.finished
+		var enemy_recover := create_tween()
+		enemy_recover.tween_property(_enemy_label, "position:x", enemy_base.x, 0.16) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await enemy_recover.finished
+
+		_status_label.text = ("⚡ Chí mạng! -%d sát thương" % int(result["total_before_shield"])) \
+			if bool(result.get("is_crit", false)) \
+			else ("⚔ Ra chiêu! -%d sát thương" % int(result["total_before_shield"]))
+	else:
+		var guard_tw := create_tween()
+		guard_tw.tween_property(_cat_label, "position:x", cat_base.x - 18.0, 0.12) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		guard_tw.tween_property(_cat_label, "position:x", cat_base.x, 0.18) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		AudioMan.play_sfx("shield")
-	if int(enemy_action.get("damage_to_player", 0)) > 0:
-		Fx.hit_flash(_cat_label, Color(1.0, 0.45, 0.40))
-		Fx.damage_number(Vector2(380, 330), int(enemy_action["damage_to_player"]),
-			Color(1.0, 0.50, 0.45), 46)
+		_status_label.text = "🛡 Thủ! Nhận +%d Giáp (1 lượt)." % int(result.get("shield_gain", 0))
+		await guard_tw.finished
+
+	if int(result.get("shield_gain", 0)) > 0:
+		Fx.burst(player_hit_pos, "shield", 26 if is_defend else 20)
+	if int(result.get("heal_from_cards", 0)) > 0:
+		Fx.burst(player_hit_pos, "heal", 20)
+	_sync_combat_bars()
+
+	# Nếu quái đã gục -> chờ ngắn cho thấy rõ chiến thắng rồi mở thưởng.
 	if bool(result["enemy_defeated"]):
+		await get_tree().create_timer(0.55).timeout
 		var exp_msg := " (+%d EXP Tinh Thông)" % int(result.get("exp_gained", 0))
 		_status_label.text = "Thắng trận!" + exp_msg
 		Fx.reward_burst(Vector2(960, 420))
 		AudioMan.play_sfx("reward")
 		AudioMan.set_music_intensity(0.15)
+		_combat_busy = false
+		_refresh()
 		_show_reward()
-	elif state.hp <= 0:
-		_status_label.text = "Mèo gục rồi. Bấm bánh răng để chơi lại."
-	elif is_defend:
-		_status_label.text = "Thủ! Nhận +%d Giáp (1 lượt)." % int(result.get("shield_gain", 0))
+		Fx.register_shake_targets([_cat_label, _enemy_label])
+		return
+
+	# --- KHOẢNG NGHỈ CHỜ QUÁI PHẢN CÔNG (THỂ HIỆN RÕ NHỊP GIAO TRANH QUA LẠI) ---
+	_status_label.text = "👾 %s chuẩn bị phản công..." % String(state.enemy.get("name", "Quái"))
+	await get_tree().create_timer(0.45).timeout
+
+	# Quái lùi nhẹ lấy đà (wind-up) trước khi lao đánh.
+	var windup := create_tween()
+	windup.tween_property(_enemy_label, "position:x", enemy_base.x + 30.0, 0.22) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await windup.finished
+
+	# --- PHA 2: QUÁI PHẢN CÔNG & SANG LƯỢT MỚI ---
+	var enemy_action := state.resolve_enemy_turn()
+	var step: Dictionary = enemy_action.get("step", {})
+	var kind := String(step.get("kind", "attack"))
+	if kind == "attack":
+		var enemy_lunge := create_tween()
+		enemy_lunge.tween_property(_enemy_label, "position:x", enemy_base.x - 280.0, 0.14) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await enemy_lunge.finished
+
+		var absorbed := int(enemy_action.get("shield_absorbed", 0))
+		var dmg_taken := int(enemy_action.get("damage_to_player", 0))
+		if absorbed > 0:
+			Fx.shield_block(player_hit_pos, absorbed)
+			AudioMan.play_sfx("shield")
+		if dmg_taken > 0:
+			Fx.hit_flash(_cat_label, Color(1.0, 0.42, 0.38))
+			Fx.damage_number(Vector2(cat_base.x + 120.0, cat_base.y - 20.0), dmg_taken,
+				Color(1.0, 0.45, 0.40), 48)
+			AudioMan.play_sfx("crit" if bool(enemy_action.get("is_crit", false)) else "hit")
+		_sync_combat_bars()
+
+		var cat_recoil := create_tween()
+		cat_recoil.set_parallel(true)
+		cat_recoil.tween_property(_cat_label, "position:x", cat_base.x - 32.0, 0.08) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		cat_recoil.tween_property(_enemy_label, "position:x", enemy_base.x, 0.28) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await cat_recoil.finished
+		var cat_recover := create_tween()
+		cat_recover.tween_property(_cat_label, "position:x", cat_base.x, 0.16) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await cat_recover.finished
+
+		if dmg_taken > 0 and absorbed > 0:
+			_status_label.text = "👾 %s tấn công! Giáp chặn %d, nhận -%d máu." % [String(state.enemy.get("name", "Quái")), absorbed, dmg_taken]
+		elif absorbed > 0:
+			_status_label.text = "🛡 Chặn trọn đòn của %s (%d Giáp)!" % [String(state.enemy.get("name", "Quái")), absorbed]
+		else:
+			_status_label.text = "👾 %s đánh trúng -%d máu!" % [String(state.enemy.get("name", "Quái")), dmg_taken]
 	else:
-		_status_label.text = "Chí mạng!" if bool(result.get("is_crit", false)) else ""
+		var back_tw := create_tween()
+		back_tw.tween_property(_enemy_label, "position:x", enemy_base.x, 0.18) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await back_tw.finished
+		if kind == "shield":
+			Fx.burst(enemy_hit_pos, "shield", 22)
+			AudioMan.play_sfx("shield")
+			_status_label.text = "👾 %s dựng +%d Giáp." % [String(state.enemy.get("name", "Quái")), int(step.get("amount", 0))]
+		elif kind == "heal":
+			Fx.burst(enemy_hit_pos, "heal", 22)
+			AudioMan.play_sfx("heal")
+			_status_label.text = "👾 %s hồi +%d máu." % [String(state.enemy.get("name", "Quái")), int(step.get("amount", 0))]
+		elif kind == "element":
+			Fx.burst(player_hit_pos, String(step.get("element", "fire")), 20)
+			AudioMan.play_sfx(String(step.get("element", "hit")))
+			_status_label.text = "👾 %s gây hiệu ứng %s!" % [String(state.enemy.get("name", "Quái")), String(step.get("element", ""))]
+		_sync_combat_bars()
+
+	await get_tree().create_timer(0.32).timeout
+	if state.hp <= 0:
+		_status_label.text = "Mèo gục rồi. Bấm bánh răng để chơi lại."
+	_combat_busy = false
 	_refresh()
 	Fx.register_shake_targets([_cat_label, _enemy_label])
 
@@ -1658,6 +1787,8 @@ func _on_gear_pressed() -> void:
 
 
 func _on_consumable_pressed(item_id: String, slot_index: int = -1) -> void:
+	if _combat_busy:
+		return
 	if not state.use_consumable(item_id, slot_index):
 		return
 	match item_id:
