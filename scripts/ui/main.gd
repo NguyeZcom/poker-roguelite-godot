@@ -265,52 +265,55 @@ func _build_ui() -> void:
 	_hand_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_place(_hand_box, 392, 730, 1080, 312)
 
-	# Cụm nút TRÁI DƯỚI: 3 nút 2 cột 2 hàng.
-	# Cột 1 hàng 1 = Bài rút, cột 1 hàng 2 = Bài bỏ; cột 2 chiếm 2 hàng = Đổi bài (ngang ~1.75x cột 1).
+	# Cụm nút TRÁI DƯỚI: 3 nút 2 cột 2 hàng, thu gọn ngang ~30% (tổng ~246px).
+	# Cột 1 hàng 1 = Bài rút, cột 1 hàng 2 = Bài bỏ; cột 2 chiếm 2 hàng = Đổi bài (~1.75x cột 1).
 	var left_cluster := HBoxContainer.new()
-	left_cluster.add_theme_constant_override("separation", 10)
+	left_cluster.add_theme_constant_override("separation", 8)
 	var left_col1 := VBoxContainer.new()
-	left_col1.add_theme_constant_override("separation", 10)
-	_draw_button = _button("▭ +", "Chồng rút: số lá còn lại. Hết thì xào lại chồng bỏ.", 22)
-	_draw_button.custom_minimum_size = Vector2(124, 68)
+	left_col1.add_theme_constant_override("separation", 8)
+	_draw_button = _button("▭ +", "Chồng rút: số lá còn lại. Hết thì xào lại chồng bỏ.", 19)
+	_draw_button.custom_minimum_size = Vector2(86, 68)
 	left_col1.add_child(_draw_button)
-	_discard_button = _button("▭ ✕", "Chồng bỏ: số lá đã bỏ.", 22)
-	_discard_button.custom_minimum_size = Vector2(124, 68)
+	_discard_button = _button("▭ ✕", "Chồng bỏ: số lá đã bỏ.", 19)
+	_discard_button.custom_minimum_size = Vector2(86, 68)
 	left_col1.add_child(_discard_button)
 	left_cluster.add_child(left_col1)
-	_redraw_button = _button("Đổi bài\n⟳ 2/8", "Đổi bài: mỗi lượt +2, tích lũy tối đa 8. Chế độ đổi lá đã chọn / không chọn nằm trong bánh răng.", 24)
-	_redraw_button.custom_minimum_size = Vector2(216, 146)
+	_redraw_button = _button("Đổi bài\n⟳ 2/8", "Đổi bài: mỗi lượt +2, tích lũy tối đa 8. Chế độ đổi lá đã chọn / không chọn nằm trong bánh răng.", 20)
+	_redraw_button.custom_minimum_size = Vector2(152, 144)
 	_redraw_button.pressed.connect(_on_redraw_pressed)
 	left_cluster.add_child(_redraw_button)
-	_place(left_cluster, 24, 896, 356, 150)
+	_place(left_cluster, 24, 896, 250, 148)
 
-	# Cụm nút PHẢI DƯỚI: 2 cột canh giữa.
-	# Cột 1 = Đánh tất cả + Bỏ chọn; Cột 2 = Ra Chiêu! to nhất (cao >= 2x mỗi nút kia).
-	var right_cluster := HBoxContainer.new()
-	right_cluster.add_theme_constant_override("separation", 12)
-	right_cluster.alignment = BoxContainer.ALIGNMENT_CENTER
-	var right_col1 := VBoxContainer.new()
-	right_col1.add_theme_constant_override("separation", 10)
+	# Cụm nút PHẢI DƯỚI: layout 2 hàng (hàng 1 chia 2:1 = Đánh tất cả | Bỏ chọn; hàng 2 full 3 = Ra Chiêu / Thủ).
+	var right_cluster := VBoxContainer.new()
+	right_cluster.add_theme_constant_override("separation", 8)
+	var right_row1 := HBoxContainer.new()
+	right_row1.add_theme_constant_override("separation", 8)
 	var all_button := _button("Đánh tất cả", "Chọn tối đa số lá được đánh trong lượt.", 20)
-	all_button.custom_minimum_size = Vector2(158, 68)
+	all_button.custom_minimum_size = Vector2(220, 52)
+	all_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	all_button.size_flags_stretch_ratio = 2.0
 	all_button.pressed.connect(func() -> void:
 		selected.clear()
 		for i in range(mini(state.play_limit, state.hand.size())):
 			selected.append(i)
 		_refresh())
-	right_col1.add_child(all_button)
-	var clear_button := _button("Bỏ chọn", "Bỏ chọn mọi lá.", 20)
-	clear_button.custom_minimum_size = Vector2(158, 68)
+	right_row1.add_child(all_button)
+	var clear_button := _button("Bỏ chọn", "Bỏ chọn mọi lá.", 19)
+	clear_button.custom_minimum_size = Vector2(110, 52)
+	clear_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	clear_button.size_flags_stretch_ratio = 1.0
 	clear_button.pressed.connect(func() -> void:
 		selected.clear()
 		_refresh())
-	right_col1.add_child(clear_button)
-	right_cluster.add_child(right_col1)
-	_play_button = _button("⚔ Ra Chiêu!", "Ra Chiêu: mèo lao tới chém quái. Lá giữ lại thành Giáp 1 lượt (×2 Màn 1).", 28)
-	_play_button.custom_minimum_size = Vector2(246, 146)
+	right_row1.add_child(clear_button)
+	right_cluster.add_child(right_row1)
+	_play_button = _button("🛡 Thủ", "Chưa chọn lá nào: bấm Thủ để biến cả tay bài thành Giáp 1 lượt. Chọn lá để Ra Chiêu!", 26)
+	_play_button.custom_minimum_size = Vector2(338, 92)
+	_play_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_play_button.pressed.connect(_on_play_pressed)
 	right_cluster.add_child(_play_button)
-	_place(right_cluster, 1476, 896, 420, 150)
+	_place(right_cluster, 1558, 892, 338, 152)
 
 	_status_label = _place(_label("", 22), 510, 672, 860, 36)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -766,8 +769,10 @@ func _refresh() -> void:
 	_refresh_combo_highlights(preview)
 
 	if selected.is_empty():
-		_preview_label.text = "Chọn lá để xem Hợp Chiêu"
-		_play_button.text = "⚔ Ra Chiêu!"
+		var full_shield := PRStatusEffects.shield_from_unplayed(state.hand, state.shield_multiplier)
+		_preview_label.text = "Chọn lá để Ra Chiêu, hoặc bấm Thủ nhận +%d Giáp (1 lượt · ×%.0f)" % [
+			full_shield, state.shield_multiplier]
+		_play_button.text = "🛡 Thủ · +%d Giáp" % full_shield
 	else:
 		if state.auto_damage_preview:
 			_preview_label.text = PRDamageCalculator.format_preview(preview) \
@@ -1070,9 +1075,7 @@ func _on_redraw_pressed() -> void:
 
 
 func _on_play_pressed() -> void:
-	if selected.is_empty():
-		_status_label.text = "Chọn ít nhất 1 lá trước khi Ra Chiêu."
-		return
+	var is_defend := selected.is_empty()
 	var elements: Array = []
 	for index in selected:
 		var element := String(state.hand[index].get("element", ""))
@@ -1080,30 +1083,33 @@ func _on_play_pressed() -> void:
 			elements.append(element)
 	var result := state.play_cards(selected)
 	selected.clear()
-	var enemy_at := Vector2(1200, 490)
-	var cat_base := _cat_label.position
-	var lunge := create_tween()
-	lunge.tween_property(_cat_label, "position:x", cat_base.x + 260.0, 0.13) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	lunge.tween_property(_cat_label, "position:x", cat_base.x, 0.30) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	Fx.combat_hit(enemy_at, result.get("lines", []),
-		int(result["total_before_shield"]), int(result["combo_count"]),
-		bool(result.get("is_crit", false)),
-		int(result.get("tam_hop_multiplier", 1)), elements)
-	Fx.hit_flash(_enemy_label, Color(1.0, 0.55, 0.40) if bool(result.get("is_crit", false)) else Color.WHITE)
-	AudioMan.play_sfx("slash")
-	AudioMan.play_sfx("crit" if bool(result.get("is_crit", false)) else "hit")
-	for element in elements:
-		AudioMan.play_sfx(String(element))
-	if int(result.get("tam_hop_multiplier", 1)) > 1:
-		AudioMan.play_sfx("tam_hop")
-		AudioMan.duck_music(7.0, 0.45)
-	elif bool(result.get("is_crit", false)):
-		AudioMan.duck_music(5.0, 0.30)
-	AudioMan.set_music_intensity(clampf(0.30 + 0.16 * float(result["combo_count"]), 0.0, 1.0))
+	if not is_defend:
+		var enemy_at := Vector2(1200, 490)
+		var cat_base := _cat_label.position
+		var lunge := create_tween()
+		lunge.tween_property(_cat_label, "position:x", cat_base.x + 260.0, 0.13) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		lunge.tween_property(_cat_label, "position:x", cat_base.x, 0.30) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		Fx.combat_hit(enemy_at, result.get("lines", []),
+			int(result["total_before_shield"]), int(result["combo_count"]),
+			bool(result.get("is_crit", false)),
+			int(result.get("tam_hop_multiplier", 1)), elements)
+		Fx.hit_flash(_enemy_label, Color(1.0, 0.55, 0.40) if bool(result.get("is_crit", false)) else Color.WHITE)
+		AudioMan.play_sfx("slash")
+		AudioMan.play_sfx("crit" if bool(result.get("is_crit", false)) else "hit")
+		for element in elements:
+			AudioMan.play_sfx(String(element))
+		if int(result.get("tam_hop_multiplier", 1)) > 1:
+			AudioMan.play_sfx("tam_hop")
+			AudioMan.duck_music(7.0, 0.45)
+		elif bool(result.get("is_crit", false)):
+			AudioMan.duck_music(5.0, 0.30)
+		AudioMan.set_music_intensity(clampf(0.30 + 0.16 * float(result["combo_count"]), 0.0, 1.0))
 	if int(result.get("shield_gain", 0)) > 0:
-		Fx.burst(Vector2(420, 470), "shield", 20)
+		Fx.burst(Vector2(420, 470), "shield", 26 if is_defend else 20)
+		if is_defend:
+			AudioMan.play_sfx("shield")
 	if int(result.get("heal_from_cards", 0)) > 0:
 		Fx.burst(Vector2(420, 470), "heal", 20)
 	var enemy_action: Dictionary = result.get("enemy_action", {})
@@ -1123,6 +1129,8 @@ func _on_play_pressed() -> void:
 		_show_reward()
 	elif state.hp <= 0:
 		_status_label.text = "Mèo gục rồi. Bấm bánh răng để chơi lại."
+	elif is_defend:
+		_status_label.text = "Thủ! Nhận +%d Giáp (1 lượt)." % int(result.get("shield_gain", 0))
 	else:
 		_status_label.text = "Chí mạng!" if bool(result.get("is_crit", false)) else ""
 	_refresh()

@@ -297,6 +297,13 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 	# Dùng Đan Giáp +200.
 	state.use_consumable("dan_giap")
 	_check("dan_giap adds 200 shield", PRStatusEffects.shield_total(state.shield_layers) == 200)
+	# Thủ (không chọn lá nào): 0 sát thương, nhận Giáp = tổng Công cả tay ×2.
+	var expected_defend_shield := PRStatusEffects.shield_from_unplayed(state.hand, state.shield_multiplier)
+	var def_res := state.play_cards([])
+	_check("defend (empty selection) deals 0 dmg and gains full hand shield",
+		int(def_res["total_before_shield"]) == 0
+		and int(def_res["shield_gain"]) == expected_defend_shield
+		and expected_defend_shield > 0)
 	# Ra Chiêu gây sát thương.
 	var res := state.play_cards([0, 1, 2, 3, 4])
 	_check("play cards deals positive damage", int(res["total_before_shield"]) > 0)
