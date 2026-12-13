@@ -1,0 +1,12 @@
+## 42. Tích hợp hiệu ứng hạt Effekseer thật (2026-12-11, ĐÃ XONG)
+
+
+- Ngài ra lệnh: "tích hợp thử các hiệu ứng xịn xò vào con game thẻ bài poker xem" (sau khi bàn về Effekseer).
+- Đã tích hợp runtime Effekseer WebGL 1.80.8 + WASM + đủ 16 hiệu ứng `.efk` thật, vendor hẳn vào game (không load từ link ngoài lúc chơi): chém (suzuki/sword + ribbon sword), trúng đòn (hit_eff, ToonHit), chí mạng (LightningStrike), Hỏa (FireBall), Băng (MagicCold), Lôi (MagicThunder), hồi máu (MagicHeal2), Giáp (Barrior01), cổ ngữ/buff (PowerUp, aura), chém lửa (Sword_Ember), chém ánh trăng (Sword_Moonlight), combo lớn/Tam Hợp (PhantasmMeteor), thắng trận (Benediction).
+- Hiệu ứng được xuất bằng Effekseer Editor 1.80.8 chính thức (`-cui -in ... -e ...`). Bài học khi xuất: phải đặt `XDG_RUNTIME_DIR` và dùng đường dẫn tuyệt đối, nếu không editor xuất ra file rỗng 820 byte không có texture. Mỗi `.efk` đã kiểm: header `SKFE`, có tham chiếu texture UTF-16, mọi texture/model đi kèm đều đủ. Gói asset: `~/workspace/poker-roguelite-fx/` (effekseer-bundle.zip, README.md ghi bảng hiệu ứng → sự kiện).
+- Cách nối: 1 canvas WebGL trong suốt phủ kín màn hình, `pointer-events: none`, không chặn click; camera trực giao theo màn hình; móc vào vòng lặp rAF sẵn có; nạp lười khi vào trận đầu tiên; tối đa 6 hiệu ứng cùng lúc; tab ẩn dừng cập nhật. Dự phòng: máy không có WebGL thì game vẫn chơi trọn trận bằng chém CSS, chỉ ghi log console.
+- Không đổi layout, luật, công thức sát thương, lá bài, HUD. Không public lại (link public vẫn giữ bản cũ cho tới khi Ngài yêu cầu).
+- Đã lái thử trực tiếp: Ra Chiêu thấy vệt chém + tia lửa tại quái, HP quái giảm đúng; chí mạng 71→107 thấy cột sét tím LightningStrike + ToonHit vàng nổ trên mèo, bài/HUD vẫn đọc rõ; dùng Bánh hồi máu thấy MagicHeal2; thắng Slime thấy quả cầu vàng Benediction giữa màn; Barrier/PowerUp/aura/meteor đã xem frame. Unit test damageCalculator 50/50, không lỗi console, không tràn ngang mobile.
+- Chưa kiểm chứng trực tiếp: (1) vệt tối của Ribbon/Sword_Ember/Sword_Moonlight gần như tàng hình trên nền sáng với blend screen (đã thử tăng scale/màu) — phần nhìn thấy của đòn chém hiện do sword + hit + nguyên tố/meteor gánh, Ngài chơi thử xem vệt chém có cần rõ hơn không; (2) FireBall/MagicCold/MagicThunder mới kiểm cô lập từng hiệu ứng, chưa gặp tự nhiên trong trận (trận test chưa có lá nguyên tố/bom).
+- Lưu ý: gói zip gửi builder bị proxy chặn 403 nên builder dùng thẳng gói trong workspace và tự bổ sung 2 file material của ToonHit mà gói zip thiếu (file `.efkmat` không nằm trong danh sách texture đã kiểm).
+
