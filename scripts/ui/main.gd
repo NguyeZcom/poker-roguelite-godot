@@ -46,6 +46,7 @@ var _combo_rows: Dictionary = {}
 var _combo_toggle_button: Button
 var _combo_tooltip_panel: PanelContainer
 var _combo_tooltip_title: Label
+var _combo_tooltip_group: Label
 var _combo_tooltip_stats: Label
 var _combo_tooltip_desc: Label
 var _card_textures: Dictionary = {}
@@ -325,17 +326,40 @@ func _build_combo_table() -> void:
 	_combo_panel = PanelContainer.new()
 	_combo_rows.clear()
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
-	box.add_child(_label("BẢNG HỢP CHIÊU", 22, Color(1.0, 0.92, 0.65)))
+	box.add_theme_constant_override("separation", 3)
+	box.add_child(_label("BẢNG HỢP CHIÊU", 21, Color(1.0, 0.92, 0.65)))
+	# Tiêu đề 3 cột canh lề chuẩn: Tên chiêu | Công | Hệ số.
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", 6)
+	var hdr_dot := Control.new()
+	hdr_dot.custom_minimum_size = Vector2(18, 0)
+	var hdr_name := _label("Tên chiêu", 14, Color(0.75, 0.74, 0.68))
+	hdr_name.custom_minimum_size = Vector2(204, 0)
+	var hdr_pow := _label("Công", 14, Color(0.75, 0.74, 0.68))
+	hdr_pow.custom_minimum_size = Vector2(54, 0)
+	hdr_pow.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var hdr_mult := _label("Hệ số", 14, Color(0.75, 0.74, 0.68))
+	hdr_mult.custom_minimum_size = Vector2(62, 0)
+	hdr_mult.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hdr.add_child(hdr_dot)
+	hdr.add_child(hdr_name)
+	hdr.add_child(hdr_pow)
+	hdr.add_child(hdr_mult)
+	box.add_child(hdr)
+
 	var last_group := ""
 	for combo_id in PRComboData.DISPLAY_ORDER:
 		var data: Dictionary = PRComboData.get_combo(combo_id)
 		if String(data["group"]) != last_group:
+			if last_group != "":
+				var spacer := Control.new()
+				spacer.custom_minimum_size = Vector2(0, 10)
+				box.add_child(spacer)
 			last_group = String(data["group"])
-			box.add_child(_label(PRComboData.GROUP_NAMES[last_group], 18,
-				Color(0.95, 0.72, 0.32)))
+			var group_lbl := _label("◇ " + String(PRComboData.GROUP_NAMES[last_group]), 17,
+				Color(0.95, 0.74, 0.34))
+			box.add_child(group_lbl)
 		var req_six := bool(data.get("requires_six", false))
-		var suffix := " (6 lá)" if req_six else ""
 		var row_panel := PanelContainer.new()
 		var idle_style := StyleBoxFlat.new()
 		idle_style.bg_color = Color(0, 0, 0, 0)
@@ -351,29 +375,44 @@ func _build_combo_table() -> void:
 		var hbox := HBoxContainer.new()
 		hbox.add_theme_constant_override("separation", 6)
 		hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var dot := _label("·", 18, Color(0.55, 0.55, 0.52))
+		var dot := _label("·", 17, Color(0.55, 0.55, 0.52))
 		dot.custom_minimum_size = Vector2(18, 0)
 		dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var base_color := Color(0.75, 0.75, 0.75) if req_six else Color(0.96, 0.96, 0.94)
-		var text_lbl := _label("%s%s  %d  x%.1f" % [data["name"], suffix,
-			int(data["base_points"]), float(data["base_mult"])], 18, base_color)
-		text_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-		text_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var base_color := Color(0.96, 0.96, 0.94)
+		var name_lbl := _label(String(data["name"]), 17, base_color)
+		name_lbl.custom_minimum_size = Vector2(204, 0)
+		name_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var pow_lbl := _label(str(int(data["base_points"])), 17, Color(0.92, 0.94, 0.88))
+		pow_lbl.custom_minimum_size = Vector2(54, 0)
+		pow_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		pow_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		pow_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mult_lbl := _label("×%.1f" % float(data["base_mult"]), 17, Color(0.76, 0.94, 0.78))
+		mult_lbl.custom_minimum_size = Vector2(62, 0)
+		mult_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		mult_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		mult_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hbox.add_child(dot)
-		hbox.add_child(text_lbl)
+		hbox.add_child(name_lbl)
+		hbox.add_child(pow_lbl)
+		hbox.add_child(mult_lbl)
 		row_panel.add_child(hbox)
 		box.add_child(row_panel)
 
 		_combo_rows[combo_id] = {
 			"panel": row_panel,
 			"dot": dot,
-			"label": text_lbl,
+			"name_label": name_lbl,
+			"pow_label": pow_lbl,
+			"mult_label": mult_lbl,
 			"idle_style": idle_style,
 			"base_color": base_color,
+			"requires_six": req_six,
 		}
 	_combo_panel.add_child(box)
-	_place(_combo_panel, 1520, 92, 380, 620)
+	_place(_combo_panel, 1510, 88, 390, 680)
 
 
 func _build_panels() -> void:
@@ -482,7 +521,8 @@ func _build_item_overlays() -> void:
 	_item_use_button.pressed.connect(_on_use_selected_consumable_pressed)
 	add_child(_item_use_button)
 
-	# Tooltip có viền rõ nét cho từng dòng trong Bảng Hợp Chiêu.
+	# Tooltip có viền rõ nét cho từng dòng trong Bảng Hợp Chiêu:
+	# Dòng 1: [icon] Tên chiêu (size lớn) · Dòng 2: [icon] Tên nhóm (size nhỏ) · Dòng 3: số × số · Dưới: mô tả nhiều dòng.
 	_combo_tooltip_panel = PanelContainer.new()
 	var ctip_style := tip_style.duplicate()
 	_combo_tooltip_panel.add_theme_stylebox_override("panel", ctip_style)
@@ -492,14 +532,17 @@ func _build_item_overlays() -> void:
 	var ctip_box := VBoxContainer.new()
 	ctip_box.add_theme_constant_override("separation", 4)
 	ctip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combo_tooltip_title = _label("", 20, Color(1.0, 0.90, 0.55))
+	_combo_tooltip_title = _label("", 23, Color(1.0, 0.91, 0.56))
 	_combo_tooltip_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combo_tooltip_stats = _label("", 17, Color(0.68, 0.94, 0.72))
+	_combo_tooltip_group = _label("", 15, Color(0.84, 0.78, 0.64))
+	_combo_tooltip_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combo_tooltip_stats = _label("", 20, Color(0.68, 0.95, 0.74))
 	_combo_tooltip_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combo_tooltip_desc = _label("", 18, Color(0.95, 0.94, 0.90))
-	_combo_tooltip_desc.custom_minimum_size = Vector2(320, 0)
+	_combo_tooltip_desc.custom_minimum_size = Vector2(280, 0)
 	_combo_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ctip_box.add_child(_combo_tooltip_title)
+	ctip_box.add_child(_combo_tooltip_group)
 	ctip_box.add_child(_combo_tooltip_stats)
 	ctip_box.add_child(_combo_tooltip_desc)
 	_combo_tooltip_panel.add_child(ctip_box)
@@ -852,16 +895,17 @@ func _hide_item_tooltip() -> void:
 
 
 func _show_combo_tooltip(data: Dictionary, row: Control) -> void:
+	if bool(data.get("requires_six", false)) and state.play_limit < 6:
+		return
 	var group_name := String(PRComboData.GROUP_NAMES.get(String(data.get("group", "")), ""))
-	var req_six := " · Chỉ kích khi đánh 6 lá" if bool(data.get("requires_six", false)) else ""
-	_combo_tooltip_title.text = "%s (%s)" % [String(data["name"]), group_name]
-	_combo_tooltip_stats.text = "Điểm nền: %d · Hệ số: ×%.1f%s" % [
-		int(data["base_points"]), float(data["base_mult"]), req_six]
-	_combo_tooltip_desc.text = String(data.get("description", "")) \
-		+ "\nCông thức: (Điểm nền + tổng Công các lá trong chiêu) × Hệ số."
+	_combo_tooltip_title.text = "◈ %s" % String(data["name"])
+	_combo_tooltip_group.text = "◇ %s" % group_name
+	_combo_tooltip_stats.text = "%d  ×  %.1f" % [
+		int(data["base_points"]), float(data["base_mult"])]
+	_combo_tooltip_desc.text = String(data.get("description", ""))
 	_combo_tooltip_panel.reset_size()
 	var rect := row.get_global_rect()
-	var panel_w := maxf(356.0, _combo_tooltip_panel.size.x)
+	var panel_w := maxf(316.0, _combo_tooltip_panel.size.x)
 	var x := maxf(24.0, _combo_panel.global_position.x - panel_w - 14.0)
 	var y := clampf(rect.position.y - 12.0, 24.0, 900.0)
 	_combo_tooltip_panel.position = Vector2(x, y)
@@ -884,17 +928,28 @@ func _animate_card_banner(banner: Control, show: bool) -> void:
 	tw.tween_property(banner, "position:y", 232.0 if show else 248.0, 0.16 if show else 0.13)
 
 
-## Làm sáng đầu dòng các Hợp Chiêu đang kích hoạt trên Bảng Hợp Chiêu khi chọn bài.
+## Làm sáng đầu dòng các Hợp Chiêu đang kích hoạt trên Bảng Hợp Chiêu khi chọn bài,
+## đồng thời ẩn các combo 6 lá (giữ nguyên khoảng trống đáy nhóm) khi chưa mở lá thứ 6.
 func _refresh_combo_highlights(preview: Dictionary) -> void:
 	var active_ids := {}
 	if not preview.is_empty():
 		for combo in preview.get("combos", []):
 			active_ids[String(combo["id"])] = true
+	var unlocked_six := state.play_limit >= 6
 	for combo_id in _combo_rows.keys():
 		var entry: Dictionary = _combo_rows[combo_id]
 		var panel: PanelContainer = entry["panel"]
 		var dot: Label = entry["dot"]
-		var lbl: Label = entry["label"]
+		var name_lbl: Label = entry["name_label"]
+		var pow_lbl: Label = entry["pow_label"]
+		var mult_lbl: Label = entry["mult_label"]
+		var hidden_six := bool(entry["requires_six"]) and not unlocked_six
+		if hidden_six:
+			panel.modulate.a = 0.0
+			panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			continue
+		panel.modulate.a = 1.0
+		panel.mouse_filter = Control.MOUSE_FILTER_STOP
 		if active_ids.has(combo_id):
 			var lit := StyleBoxFlat.new()
 			lit.bg_color = Color(0.24, 0.44, 0.22, 0.88)
@@ -908,12 +963,16 @@ func _refresh_combo_highlights(preview: Dictionary) -> void:
 			panel.add_theme_stylebox_override("panel", lit)
 			dot.text = "◆"
 			dot.add_theme_color_override("font_color", Color(1.0, 0.92, 0.35))
-			lbl.add_theme_color_override("font_color", Color(1.0, 0.98, 0.82))
+			name_lbl.add_theme_color_override("font_color", Color(1.0, 0.98, 0.82))
+			pow_lbl.add_theme_color_override("font_color", Color(1.0, 0.98, 0.82))
+			mult_lbl.add_theme_color_override("font_color", Color(0.75, 1.0, 0.65))
 		else:
 			panel.add_theme_stylebox_override("panel", entry["idle_style"])
 			dot.text = "·"
 			dot.add_theme_color_override("font_color", Color(0.55, 0.55, 0.52))
-			lbl.add_theme_color_override("font_color", entry["base_color"])
+			name_lbl.add_theme_color_override("font_color", entry["base_color"])
+			pow_lbl.add_theme_color_override("font_color", Color(0.92, 0.94, 0.88))
+			mult_lbl.add_theme_color_override("font_color", Color(0.76, 0.94, 0.78))
 
 
 func _hide_item_use_button() -> void:
