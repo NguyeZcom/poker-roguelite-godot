@@ -1,25 +1,29 @@
 extends Control
 ## Cảnh chính — khung giao diện PC 1920x1080 đến 2560x1440.
-## Một cảnh duy nhất: mèo kiếm sĩ bên trái, quái bên phải, bài xoè quạt
-## giữa dưới, bảng combo góc phải trên, cổ vật dọc trái, đá cổ ngữ,
-## dấu ? mở sách bách khoa toàn thư góc phải trên.
-##
-## Đây là khung chơi được để cộng tác viên thay art thật vào:
-## nhân vật/nền hiện là placeholder chữ + màu. Logic nằm hết ở
-## scripts/core và scripts/data, file này chỉ hiển thị + nhận click.
-## Nguyên tắc UI của Ngài: tối ưu diện tích, icon tả, không lạm dụng
-## text, nhưng mọi icon đều có tooltip chú thích đầy đủ.
+## Hệ thống Kiếm / Quyền / Ám Khí — Màn 1 (2001 HP, 16 lá khởi đầu, 14 Hợp Chiêu,
+## Tinh Thông Võ Học, bản đồ 9 nút, 4 ô vật phẩm góc trái trên có tooltip viền).
 
 var state: PRGameState
 var selected: Array[int] = []
 
+var _resource_box: HBoxContainer
 var _gold_label: Label
+var _mastery_label: Label
+var _mastery_button: Button
+var _consumable_box: HBoxContainer
+var _item_tooltip_panel: PanelContainer
+var _item_tooltip_title: Label
+var _item_tooltip_desc: Label
+var _item_use_button: Button
+var _selected_consumable_id := ""
 var _map_label: Label
 var _turn_label: Label
 var _player_hp: ProgressBar
+var _player_hp_text: Label
 var _player_shield_label: Label
 var _enemy_name: Label
 var _enemy_hp: ProgressBar
+var _enemy_hp_text: Label
 var _enemy_shield_label: Label
 var _intent_label: Label
 var _preview_label: Label
@@ -42,6 +46,10 @@ var _map_panel: PanelContainer
 var _map_box: HBoxContainer
 var _reward_panel: PanelContainer
 var _reward_box: VBoxContainer
+var _mastery_panel: PanelContainer
+var _mastery_box: VBoxContainer
+var _mastery_selected_deck_idx := -1
+var _mastery_choices: Array = []
 var _pending_reward: Dictionary = {}
 var _reward_part1_done := false
 var _reward_part3_done := false
@@ -93,34 +101,56 @@ func _build_ui() -> void:
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	_place(_label("Rừng Nấm — placeholder nền, thay art thật tại assets/art/", 22,
-		Color(0.25, 0.45, 0.25)), 640, 120, 640, 40)
+		Color(0.25, 0.45, 0.25)), 620, 110, 680, 36)
 
-	# Hàng trên: bản đồ, lượt, vàng, dấu ? sách bách khoa, bánh răng.
-	_map_label = _place(_label("", 26), 560, 24, 800, 44)
+	# Hàng 1 góc trái trên: tài nguyên (Vàng + Tinh Thông Võ Học, chiếm 1 dòng).
+	_resource_box = HBoxContainer.new()
+	_resource_box.add_theme_constant_override("separation", 18)
+	_gold_label = _label("", 24)
+	_gold_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_gold_label.tooltip_text = "Vàng: dùng tại Chợ đen (bài/nâng cấp bài) hoặc Cửa hàng (item/cổ vật)."
+	_gold_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_resource_box.add_child(_gold_label)
+	_mastery_label = _label("", 22, Color(0.18, 0.26, 0.14))
+	_mastery_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_mastery_label.tooltip_text = "Kinh nghiệm Tinh Thông Võ Học (tối đa cấp 10): đầy thanh chọn 1 lá bài thăng tiến."
+	_mastery_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_resource_box.add_child(_mastery_label)
+	_mastery_button = _button("✦ Thăng tiến", "Bấm để dùng điểm Tinh Thông Võ Học khắc lên 1 lá bài.", 18)
+	_mastery_button.custom_minimum_size = Vector2(130, 36)
+	_mastery_button.visible = false
+	_mastery_button.pressed.connect(_open_mastery_panel)
+	_resource_box.add_child(_mastery_button)
+	_place(_resource_box, 24, 18, 620, 40)
+
+	# Hàng 2 góc trái trên ngay dưới tài nguyên: 4 ô nhỏ bằng nhau chứa vật phẩm sử dụng.
+	_consumable_box = HBoxContainer.new()
+	_consumable_box.add_theme_constant_override("separation", 10)
+	_place(_consumable_box, 24, 66, 320, 68)
+
+	# Hàng trên giữa & phải: icon Bản đồ + tên Ải, lượt, bánh răng, dấu ? Võ Học Toàn Thư.
+	var stage_box := HBoxContainer.new()
+	stage_box.add_theme_constant_override("separation", 10)
+	stage_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	var map_icon_button := _button("🗺", "Bản đồ Màn 1 (9 nút): bấm để xem và chọn tuyến đường.", 26)
+	map_icon_button.custom_minimum_size = Vector2(52, 44)
+	map_icon_button.pressed.connect(func() -> void:
+		_refresh_map()
+		_map_panel.visible = not _map_panel.visible)
+	stage_box.add_child(map_icon_button)
+	_map_label = _label("", 26)
+	_map_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	stage_box.add_child(_map_label)
+	_place(stage_box, 660, 20, 620, 48)
+
 	_turn_label = _place(_label("", 26), 1500, 24, 180, 44)
-	_gold_label = _place(_label("", 28), 300, 24, 220, 44)
-	var help_button := _button("?", "Bách Khoa Toàn Thư: hướng dẫn, combo, cổ vật, cổ ngữ, nguyên tố, bản đồ & thưởng.", 30)
+	var help_button := _button("?", "Võ Học Toàn Thư: Kiếm/Quyền/Ám Khí, 14 Hợp Chiêu, Cổ vật, Cổ ngữ, Tinh Thông & Bản đồ.", 30)
 	help_button.pressed.connect(func() -> void:
 		_encyclopedia_panel.visible = not _encyclopedia_panel.visible)
 	_place(help_button, 1810, 20, 64, 56)
-	var gear_button := _button("⚙", "Cài đặt: chế độ Đổi bài (lá đã chọn / lá không chọn), âm thanh, tự tính sát thương, chơi lại.", 28)
+	var gear_button := _button("⚙", "Cài đặt: chế độ Đổi bài, âm thanh, tự tính sát thương, giảm rung/chớp.", 28)
 	gear_button.pressed.connect(_on_gear_pressed)
 	_place(gear_button, 1730, 20, 64, 56)
-
-	# Góc trái trên: kho đồ tiêu dùng (slot trống mờ nhạt).
-	var consumable_box := HBoxContainer.new()
-	consumable_box.add_theme_constant_override("separation", 10)
-	for item in state.consumables:
-		var item_button := _button(String(item["name"]) + " x" + str(item["count"]),
-			"Đồ tiêu dùng: bấm để dùng. Chi tiết hiệu ứng xem trong sách ?.", 20)
-		item_button.pressed.connect(_on_consumable_pressed.bind(String(item["id"])))
-		consumable_box.add_child(item_button)
-	for _i in range(maxi(0, 4 - state.consumables.size())):
-		var empty := _button("", "Ô đồ tiêu dùng trống.", 20)
-		empty.modulate = Color(1, 1, 1, 0.35)
-		empty.disabled = true
-		consumable_box.add_child(empty)
-	_place(consumable_box, 24, 24, 560, 64)
 
 	# Cổ vật dọc trái, không khung bọc, slot trống mờ nhạt.
 	_place(_label("CỔ VẬT", 20), 24, 210, 140, 32)
@@ -129,55 +159,61 @@ func _build_ui() -> void:
 	_place(_relic_box, 24, 248, 120, 420)
 
 	# Đá cổ ngữ: vết chém xanh lá = chúc phúc, đỏ = lời nguyền.
-	_stone_button = _button("Đá Cổ Ngữ", "Bấm để xem danh sách chúc phúc / lời nguyền đã khắc lên đá.", 22)
+	_stone_button = _button("Đá Cổ Ngữ", "Bấm để xem danh sách cổ ngữ / lời nguyền đã khắc lên đá.", 22)
 	_stone_button.pressed.connect(func() -> void:
 		_refresh_stone_list()
 		_stone_panel.visible = not _stone_panel.visible)
 	_place(_stone_button, 24, 700, 180, 64)
 
-	# Mèo trái, quái phải. Máu + giáp chung một hàng.
-	_cat_label = _place(_label("🐱 Mèo kiếm sĩ\n(placeholder art)", 34), 260, 430, 320, 110)
-	_place(_label(state.player_name, 28), 260, 340, 320, 40)
+	# Mèo trái, quái phải. Máu + giáp chung một hàng, hiển thị rõ số HP.
+	_cat_label = _place(_label("🐱 Mèo kiếm sĩ\n(placeholder art)", 34), 240, 435, 320, 110)
+	_place(_label(state.player_name, 28), 240, 336, 320, 40)
 	_player_hp = ProgressBar.new()
 	_player_hp.custom_minimum_size = Vector2(360, 36)
 	_player_hp.show_percentage = false
-	_place(_player_hp, 260, 384, 360, 36)
-	_player_shield_label = _place(_label("", 26), 632, 384, 150, 36)
+	_place(_player_hp, 240, 382, 360, 36)
+	_player_hp_text = _place(_label("", 20, Color(1, 1, 1)), 240, 386, 360, 28)
+	_player_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_player_shield_label = _place(_label("", 26), 612, 382, 160, 36)
 
-	_enemy_label = _place(_label("👾 Quái\n(placeholder art)", 34), 1380, 430, 320, 110)
-	_enemy_name = _place(_label("", 28), 1340, 340, 420, 40)
+	_enemy_label = _place(_label("👾 Quái\n(placeholder art)", 34), 1060, 435, 320, 110)
+	_enemy_name = _place(_label("", 28), 1020, 336, 420, 40)
 	_enemy_hp = ProgressBar.new()
-	_enemy_hp.custom_minimum_size = Vector2(420, 36)
+	_enemy_hp.custom_minimum_size = Vector2(380, 36)
 	_enemy_hp.show_percentage = false
-	_place(_enemy_hp, 1340, 384, 420, 36)
-	_enemy_shield_label = _place(_label("", 26), 1772, 384, 140, 36)
-	_intent_label = _place(_label("", 24), 1340, 428, 520, 40)
+	_place(_enemy_hp, 1020, 382, 380, 36)
+	_enemy_hp_text = _place(_label("", 20, Color(1, 1, 1)), 1020, 386, 380, 28)
+	_enemy_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_enemy_shield_label = _place(_label("", 26), 1410, 382, 110, 36)
+	_intent_label = _place(_label("", 22), 1020, 426, 460, 36)
 
 	_build_combo_table()
-	_preview_label = _place(_label("", 28), 560, 600, 800, 150)
+	_preview_label = _place(_label("", 24), 460, 580, 940, 160)
 	_preview_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	# Tay bài xoè quạt giữa dưới: lá giữa cao nhất.
+	# Tay bài xoè quạt giữa dưới.
 	_hand_box = HBoxContainer.new()
 	_hand_box.add_theme_constant_override("separation", 14)
 	_hand_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	_place(_hand_box, 460, 790, 1000, 240)
+	_place(_hand_box, 420, 790, 1080, 240)
 
-	# Cụm nút icon một hàng mỗi bên.
+	# Cụm nút dưới (giữ nguyên cho tới khi Ngài chốt bản phác thảo bố cục PC).
 	_draw_button = _button("▭ +", "Chồng rút: số lá còn lại. Hết thì xào lại chồng bỏ.", 26)
 	_place(_draw_button, 24, 980, 110, 64)
-	_redraw_button = _button("Đổi bài ⟳", "Đổi bài: mỗi lượt mới +2 lượt Đổi bài. Chế độ đổi lá đã chọn / không chọn nằm trong bánh răng.", 26)
+	_redraw_button = _button("Đổi bài ⟳", "Đổi bài: mỗi lượt +2, tích lũy tối đa 8. Chế độ đổi lá đã chọn / không chọn nằm trong bánh răng.", 24)
 	_redraw_button.pressed.connect(_on_redraw_pressed)
 	_place(_redraw_button, 150, 980, 260, 64)
 	_discard_button = _button("▭ ✕", "Chồng bỏ: số lá đã bỏ.", 26)
 	_place(_discard_button, 426, 980, 110, 64)
 
-	_play_button = _button("⚔ Ra Chiêu!", "Ra Chiêu: mèo lao tới chém quái bằng các lá đã chọn. Lá không đánh thành Giáp 1 lượt.", 30)
+	_play_button = _button("⚔ Ra Chiêu!", "Ra Chiêu: mèo lao tới chém quái. Lá giữ lại thành Giáp 1 lượt (×2 Màn 1).", 28)
 	_play_button.pressed.connect(_on_play_pressed)
 	_place(_play_button, 1420, 980, 280, 64)
-	var all_button := _button("Đánh tất cả", "Chọn cả 5 lá trên tay.", 24)
+	var all_button := _button("Đánh tất cả", "Chọn tối đa số lá được đánh trong lượt.", 24)
 	all_button.pressed.connect(func() -> void:
-		selected = [0, 1, 2, 3, 4]
+		selected.clear()
+		for i in range(mini(state.play_limit, state.hand.size())):
+			selected.append(i)
 		_refresh())
 	_place(all_button, 1220, 980, 190, 64)
 	var clear_button := _button("Bỏ chọn", "Bỏ chọn mọi lá.", 24)
@@ -186,13 +222,7 @@ func _build_ui() -> void:
 		_refresh())
 	_place(clear_button, 1716, 980, 180, 64)
 
-	var map_button := _button("Bản đồ", "Chọn tuyến đường cây rẽ nhánh: 11 nút tới Boss, một lộ trình 5-7 trận.", 24)
-	map_button.pressed.connect(func() -> void:
-		_refresh_map()
-		_map_panel.visible = not _map_panel.visible)
-	_place(map_button, 24, 900, 180, 56)
-
-	_status_label = _place(_label("", 24), 560, 750, 800, 40)
+	_status_label = _place(_label("", 24), 520, 748, 860, 38)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	_build_panels()
@@ -202,57 +232,62 @@ func _build_combo_table() -> void:
 	var panel := PanelContainer.new()
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
-	box.add_child(_label("BẢNG COMBO", 24))
+	box.add_child(_label("BẢNG HỢP CHIÊU", 22, Color(1.0, 0.92, 0.65)))
 	var last_group := ""
 	for combo_id in PRComboData.DISPLAY_ORDER:
 		var data: Dictionary = PRComboData.get_combo(combo_id)
 		if String(data["group"]) != last_group:
 			last_group = String(data["group"])
-			box.add_child(_label(PRComboData.GROUP_NAMES[last_group], 20,
-				Color(0.45, 0.30, 0.10)))
-		var row := _label("%s   %d   x%.1f" % [data["name"],
-			int(data["base_points"]), float(data["base_mult"])], 22)
+			box.add_child(_label(PRComboData.GROUP_NAMES[last_group], 18,
+				Color(0.95, 0.72, 0.32)))
+		var suffix := " (6 lá)" if bool(data.get("requires_six", false)) else ""
+		var text_color := Color(0.75, 0.75, 0.75) if bool(data.get("requires_six", false)) else Color(0.96, 0.96, 0.94)
+		var row := _label("%s%s  %d  x%.1f" % [data["name"], suffix,
+			int(data["base_points"]), float(data["base_mult"])], 18, text_color)
 		row.tooltip_text = String(data["description"])
 		row.mouse_filter = Control.MOUSE_FILTER_STOP
 		box.add_child(row)
 	panel.add_child(box)
-	_place(panel, 1520, 96, 380, 560)
+	_place(panel, 1520, 92, 380, 600)
 
 
 func _build_panels() -> void:
-	# Sách bách khoa toàn thư: thẻ tag phân nhóm ở trên.
+	# Võ Học Toàn Thư (bách khoa toàn thư).
 	_encyclopedia_panel = PanelContainer.new()
 	var tabs := TabContainer.new()
-	tabs.custom_minimum_size = Vector2(900, 560)
+	tabs.custom_minimum_size = Vector2(920, 560)
 	var sections := {
-		"Hướng dẫn": "Chọn lá, xem preview ở giữa, bấm Ra Chiêu. Lá không đánh thành Giáp 1 lượt. Đổi bài: đầu trận 3 lượt, mỗi lượt mới +2.",
-		"Combo": "12 combo, 4 nhóm. Sát thương tính riêng cho mọi combo kích hoạt rồi cộng lại. Rê chuột vào bảng combo để xem chú giải từng combo.",
-		"Cổ vật": "Trang bị đeo, slot dọc trái. Loại: lá cao 4-5, lá thấp 2-3, lá A, lá chẵn 2-4, lá lẻ 3-5 (không gồm A), theo chất, theo combo.",
-		"Cổ ngữ": "Chúc phúc khắc vết chém xanh lá lên đá, lời nguyền vết chém đỏ. Tam Hợp Song Bội x2, Tam Liên x3, Tứ Phúc x4, Ngũ Thánh x5 khi kích từ 3 combo.",
+		"Hướng dẫn": "Bộ bài 16 lá: Nhất–Ngũ thức (Công 1–5) × 3 vũ khí (Kiếm ⚔, Quyền ✊, Ám Khí ✦) + 1 Thần thông (Công 10, wild 1 thân phận tối ưu/lượt).\nMàn 1: 2001 HP, rút 5 dùng 5/5, Giáp = tổng Công lá giữ lại ×2 (1 lượt), Đổi bài +2/lượt tích lũy tối đa 8.",
+		"Hợp Chiêu": "14 Hợp Chiêu chia 4 nhóm vòng đời: Kích Thổ Sinh Cơ, Liên Kích Khai Diệp, Bách Hoa Tụ Hợp, Linh Khí Quy Nguyên.\nSát thương mỗi Hợp Chiêu = (Điểm nền + tổng Công lá trong chiêu) × Hệ số, cộng dồn mọi Hợp Chiêu kích hoạt.",
+		"Tinh Thông": "Mỗi trận cộng EXP Tinh Thông Võ Học (quái 20, tinh anh 60, sự kiện 30, Boss 80). Ống EXP: 100→650 (tối đa cấp 10).\nĐầy thanh chọn 1 lá thăng tiến với 3 lựa chọn: Tăng Công +20, Thuật thức chuyển đổi, Bảo hộ, Hấp Tinh Đại Pháp, Nhất Thức Vạn Tinh.",
+		"Cổ vật & Cổ ngữ": "Cổ vật đeo dọc bên trái (cổ vật tím cần Tam Hợp Song Bội). Cổ ngữ khắc lên Đá Cổ Ngữ (xanh lá = chúc phúc, đỏ = lời nguyền). Cổ ngữ Hồi Nguyên khắc lên lá bài hồi 10–20% sát thương của lá.",
 		"Nguyên tố": "Băng giảm dmg 10%/stack. Hỏa rút 5% HP tối đa/lượt/stack. Lôi xuyên giáp, +10% chí mạng và +20% sát thương chí mạng/stack. Max 5 stack, -1 mỗi lượt. Chí mạng mặc định 10%/+50%.",
-		"Bản đồ & thưởng": "Map cây rẽ nhánh 11 nút tới Boss, một lộ trình 5-7 trận. Thắng trận: chọn cổ ngữ/hồi máu/tăng máu, vàng, chọn 1 trong 3 lá mới; skip để nhận thêm vàng.",
+		"Bản đồ 3 màn": "Màn 1: 9 nút (5/5, Giáp ×2). Màn 2: 12 nút (rút 6 dùng 5/6, Giáp ×3). Màn 3: 15 nút (6/6, Giáp ×5, Tam Hợp mốc 4).\nChợ đen chỉ bán bài/nâng cấp bài; Cửa hàng chỉ bán item/cổ vật; Trại hồi 30% HP tối đa.",
 	}
 	for title in sections.keys():
-		var page := _label(String(sections[title]), 26)
+		var page := _label(String(sections[title]), 24, Color(0.96, 0.95, 0.90))
 		page.name = title
 		tabs.add_child(page)
 	_encyclopedia_panel.add_child(tabs)
 	_encyclopedia_panel.visible = false
-	_place(_encyclopedia_panel, 510, 220, 920, 600)
+	_encyclopedia_panel.z_index = 40
+	_place(_encyclopedia_panel, 500, 220, 940, 600)
 
 	_stone_panel = PanelContainer.new()
-	_stone_list = _label("", 26)
+	_stone_list = _label("", 24, Color(0.96, 0.95, 0.90))
 	_stone_list.custom_minimum_size = Vector2(560, 360)
 	_stone_panel.add_child(_stone_list)
 	_stone_panel.visible = false
+	_stone_panel.z_index = 40
 	_place(_stone_panel, 220, 320, 600, 420)
 
 	_map_panel = PanelContainer.new()
 	_map_box = HBoxContainer.new()
-	_map_box.add_theme_constant_override("separation", 8)
+	_map_box.add_theme_constant_override("separation", 10)
 	_map_panel.add_child(_map_box)
 	_map_panel.visible = false
-	_place(_map_panel, 110, 300, 1700, 420)
+	_map_panel.z_index = 40
+	_place(_map_panel, 110, 280, 1700, 440)
 
 	_build_settings_panel()
 
@@ -261,14 +296,84 @@ func _build_panels() -> void:
 	_reward_box.add_theme_constant_override("separation", 12)
 	_reward_panel.add_child(_reward_box)
 	_reward_panel.visible = false
-	_place(_reward_panel, 560, 240, 800, 600)
+	_reward_panel.z_index = 40
+	_place(_reward_panel, 560, 220, 800, 620)
+
+	_mastery_panel = PanelContainer.new()
+	_mastery_box = VBoxContainer.new()
+	_mastery_box.add_theme_constant_override("separation", 10)
+	_mastery_panel.add_child(_mastery_box)
+	_mastery_panel.visible = false
+	_mastery_panel.z_index = 42
+	_place(_mastery_panel, 460, 200, 1000, 640)
+
+	_build_item_overlays()
+
+
+func _build_item_overlays() -> void:
+	# Tooltip mô tả vật phẩm có viền rõ nét khi rê chuột vào 4 ô vật phẩm.
+	_item_tooltip_panel = PanelContainer.new()
+	var tip_style := StyleBoxFlat.new()
+	tip_style.bg_color = Color(0.14, 0.12, 0.10, 0.96)
+	tip_style.border_color = Color(0.92, 0.78, 0.42, 1.0)
+	tip_style.set_border_width_all(2)
+	tip_style.set_corner_radius_all(8)
+	tip_style.content_margin_left = 14
+	tip_style.content_margin_right = 14
+	tip_style.content_margin_top = 10
+	tip_style.content_margin_bottom = 10
+	_item_tooltip_panel.add_theme_stylebox_override("panel", tip_style)
+	_item_tooltip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_item_tooltip_panel.z_index = 50
+	_item_tooltip_panel.visible = false
+
+	var tip_box := VBoxContainer.new()
+	tip_box.add_theme_constant_override("separation", 4)
+	tip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_item_tooltip_title = _label("", 20, Color(1.0, 0.90, 0.55))
+	_item_tooltip_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_item_tooltip_desc = _label("", 18, Color(0.95, 0.94, 0.90))
+	_item_tooltip_desc.custom_minimum_size = Vector2(260, 0)
+	_item_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tip_box.add_child(_item_tooltip_title)
+	tip_box.add_child(_item_tooltip_desc)
+	_item_tooltip_panel.add_child(tip_box)
+	add_child(_item_tooltip_panel)
+
+	# Nút "Sử dụng" hiện ngay phía dưới vật phẩm khi người chơi click vào ô vật phẩm.
+	_item_use_button = _button("Sử dụng", "", 18)
+	_item_use_button.custom_minimum_size = Vector2(96, 38)
+	var use_style := StyleBoxFlat.new()
+	use_style.bg_color = Color(0.20, 0.46, 0.24, 0.98)
+	use_style.border_color = Color(0.92, 0.84, 0.48, 1.0)
+	use_style.set_border_width_all(2)
+	use_style.set_corner_radius_all(6)
+	_item_use_button.add_theme_stylebox_override("normal", use_style)
+	var use_hover := use_style.duplicate()
+	use_hover.bg_color = Color(0.26, 0.56, 0.30, 1.0)
+	_item_use_button.add_theme_stylebox_override("hover", use_hover)
+	_item_use_button.z_index = 45
+	_item_use_button.visible = false
+	_item_use_button.pressed.connect(_on_use_selected_consumable_pressed)
+	add_child(_item_use_button)
+
+
+func _input(event: InputEvent) -> void:
+	if not _item_use_button or not _item_use_button.visible:
+		return
+	if event is InputEventMouseButton and event.pressed:
+		var pos: Vector2 = event.position
+		var in_use := _item_use_button.get_global_rect().has_point(pos)
+		var in_slots := _consumable_box.get_global_rect().has_point(pos)
+		if not in_use and not in_slots:
+			_hide_item_use_button()
 
 
 func _build_settings_panel() -> void:
 	_settings_panel = PanelContainer.new()
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
-	box.add_child(_label("Cài đặt", 34))
+	box.add_child(_label("Cài đặt", 32, Color(1.0, 0.92, 0.65)))
 	var shake_check := CheckBox.new()
 	shake_check.text = "Giảm rung màn hình"
 	shake_check.tooltip_text = "Tắt rung khi trúng đòn (accessibility)."
@@ -280,20 +385,19 @@ func _build_settings_panel() -> void:
 	flash_check.toggled.connect(func(on: bool) -> void: Fx.settings.reduce_flash = on)
 	box.add_child(flash_check)
 	for entry in [["Nhạc (Music)", "Music", 0.8], ["Hiệu ứng (SFX)", "SFX", 0.9]]:
-		box.add_child(_label(String(entry[0]), 24))
+		box.add_child(_label(String(entry[0]), 22, Color(0.95, 0.94, 0.90)))
 		var slider := HSlider.new()
 		slider.min_value = 0.0
 		slider.max_value = 1.0
 		slider.step = 0.01
 		slider.value = float(entry[2])
 		slider.custom_minimum_size = Vector2(420, 40)
-		slider.tooltip_text = "Âm lượng bus " + String(entry[1]) + " (map sang dB)."
 		var bus_name := String(entry[1])
 		slider.value_changed.connect(func(v: float) -> void:
 			AudioMan.set_bus_slider(bus_name, v))
 		box.add_child(slider)
 	var redraw_mode_button := _button("Chế độ Đổi bài: lá đã chọn",
-		"Luân phiên đổi lá đã chọn / lá không chọn.", 24)
+		"Luân phiên đổi lá đã chọn / lá không chọn.", 22)
 	redraw_mode_button.pressed.connect(func() -> void:
 		if state.redraw_mode == "selected":
 			state.redraw_mode = "unselected"
@@ -309,24 +413,41 @@ func _build_settings_panel() -> void:
 		state.auto_damage_preview = on
 		_refresh())
 	box.add_child(auto_check)
+	var restart_button := _button("Chơi lại từ đầu (Màn 1)", "Khởi tạo run mới 2001 HP, bộ bài 16 lá.", 22)
+	restart_button.pressed.connect(func() -> void:
+		_settings_panel.visible = false
+		selected.clear()
+		state.new_run()
+		state.start_battle("slime")
+		_status_label.text = ""
+		_refresh())
+	box.add_child(restart_button)
 	_settings_panel.add_child(box)
 	_settings_panel.visible = false
-	_place(_settings_panel, 700, 260, 520, 560)
+	_settings_panel.z_index = 45
+	_place(_settings_panel, 700, 230, 520, 610)
 
 
 # ---------------------------------------------------------------- refresh
 
 func _refresh() -> void:
 	_gold_label.text = "● Vàng %d" % state.gold
-	_map_label.text = "Nút %d/11 · Boss cuối map" % (state.map_column + 1)
+	_mastery_label.text = "✦ Tinh Thông Cấp %d (%d/%d)" % [
+		state.mastery_level, state.mastery_exp, state.current_exp_requirement()]
+	_mastery_button.visible = state.pending_mastery_points > 0
+	if state.pending_mastery_points > 0:
+		_mastery_button.text = "✦ Thăng tiến (%d)" % state.pending_mastery_points
+	_map_label.text = "Ải %d - Rừng rậm u mê" % (state.map_column + 1)
 	_turn_label.text = "Lượt %d" % state.turn_number
 	_player_hp.max_value = state.max_hp
 	_player_hp.value = state.hp
+	_player_hp_text.text = "%d / %d" % [state.hp, state.max_hp]
 	_player_shield_label.text = "🛡 %d" % PRStatusEffects.shield_total(state.shield_layers)
-	_player_shield_label.tooltip_text = "Giáp chỉ tồn tại 1 lượt, đầu lượt sau hết hạn."
+	_player_shield_label.tooltip_text = "Giáp = tổng Công lá giữ lại ×%.0f (tồn tại 1 lượt)." % state.shield_multiplier
 	_enemy_name.text = String(state.enemy.get("name", ""))
 	_enemy_hp.max_value = int(state.enemy.get("max_hp", 1))
 	_enemy_hp.value = state.enemy_hp
+	_enemy_hp_text.text = "%d / %d" % [state.enemy_hp, int(state.enemy.get("max_hp", 1))]
 	_enemy_shield_label.text = "🛡 %d" % PRStatusEffects.shield_total(state.enemy_shield_layers)
 	var intent: Array = state.enemy.get("intent", [])
 	if not intent.is_empty():
@@ -334,7 +455,9 @@ func _refresh() -> void:
 			intent[state.enemy_intent_index % intent.size()])
 	_draw_button.text = "▭ +%d" % state.draw_pile.size()
 	_discard_button.text = "▭ ✕%d" % state.discard_pile.size()
-	_redraw_button.text = "Đổi bài ⟳ %d" % state.redraws_left
+	_redraw_button.text = "Đổi bài ⟳ %d/%d" % [state.redraws_left, state.redraw_cap]
+
+	_refresh_consumables()
 
 	# Cổ vật: slot có đồ rõ, slot trống mờ.
 	for child in _relic_box.get_children():
@@ -353,52 +476,72 @@ func _refresh() -> void:
 			empty.disabled = true
 			_relic_box.add_child(empty)
 
-	# Tay bài xoè quạt.
+	# Tay bài xoè quạt (hỗ trợ 5 hoặc 6 lá).
 	for child in _hand_box.get_children():
 		child.queue_free()
 	var preview := state.preview(selected) if not selected.is_empty() else {}
 	var groups := {}
+	var wild_ids: Dictionary = preview.get("wild_identities", {})
 	if not preview.is_empty():
-		groups = PRHandEvaluator.groups_per_card(preview["combos"], selected.size())
-	for i in range(state.hand.size()):
+		groups = PRHandEvaluator.groups_per_card(preview["combos"], mini(state.play_limit, selected.size()))
+	var hand_count := state.hand.size()
+	var center_offset := float(hand_count - 1) * 0.5
+	for i in range(hand_count):
 		var card: Dictionary = state.hand[i]
 		var card_button := Button.new()
 		card_button.custom_minimum_size = Vector2(170, 240)
 		card_button.toggle_mode = true
 		card_button.button_pressed = selected.has(i)
+
+		var card_style := StyleBoxFlat.new()
+		card_style.bg_color = PRDeck.card_color(card)
+		card_style.border_color = Color(0.95, 0.90, 0.70) if selected.has(i) else Color(0.18, 0.16, 0.14)
+		card_style.set_border_width_all(3 if selected.has(i) else 2)
+		card_style.set_corner_radius_all(10)
+		card_button.add_theme_stylebox_override("normal", card_style)
+		var hover_style := card_style.duplicate()
+		hover_style.bg_color = card_style.bg_color.lightened(0.08)
+		card_button.add_theme_stylebox_override("hover", hover_style)
+		card_button.add_theme_stylebox_override("pressed", hover_style)
+
 		var group_text := ""
 		var selected_pos := selected.find(i)
 		if selected_pos >= 0 and groups.has(selected_pos):
-			# Lá thuộc bao nhiêu combo hiện đủ bấy nhiêu icon nhóm.
 			for group in groups[selected_pos]:
-				group_text += " [" + String(PRComboData.GROUP_NAMES[group]) + "]"
+				group_text += "\n[" + String(PRComboData.GROUP_NAMES[group]) + "]"
+		var wild_text := ""
+		if selected_pos >= 0 and wild_ids.has(selected_pos):
+			var wid: Dictionary = wild_ids[selected_pos]
+			wild_text = "\n→ %s %s" % [PRDeck.RANK_SHORT[int(wid["rank"])], PRDeck.SUIT_SYMBOLS[int(wid["suit"])]]
 		var element_text := ""
 		if String(card.get("element", "")) != "":
 			element_text = "\n" + String(PRStatusEffects.ELEMENT_NAMES[card["element"]])
-		card_button.text = "%s\n%d điểm%s%s" % [PRDeck.card_label(card),
-			int(card["points"]), element_text, group_text]
-		card_button.tooltip_text = "Lá %s, %d điểm. Bấm để chọn/bỏ chọn." % [
-			PRDeck.card_label(card), int(card["points"])]
-		card_button.add_theme_font_size_override("font_size", 30)
-		card_button.rotation_degrees = float(i - 2) * 6.0
+		var bless_text := ""
+		if float(card.get("heal_blessing_pct", 0.0)) > 0.0:
+			bless_text = " ✚%d%%" % int(round(float(card["heal_blessing_pct"]) * 100.0))
+		card_button.text = "%s\nCông %d%s%s%s%s" % [
+			PRDeck.card_label(card), PRDeck.card_power(card), bless_text,
+			wild_text, element_text, group_text]
+		card_button.tooltip_text = "%s · Công %d. Bấm để chọn/bỏ chọn." % [
+			PRDeck.card_full_name(card), PRDeck.card_power(card)]
+		card_button.add_theme_font_size_override("font_size", 22)
+		card_button.rotation_degrees = (float(i) - center_offset) * 5.0
 		card_button.pivot_offset = Vector2(85, 240)
 		if selected.has(i):
-			card_button.modulate = Color(1.15, 1.10, 0.85)
 			card_button.scale = Vector2.ONE * 1.07
 			card_button.z_index = 5
-		card_button.pivot_offset = Vector2(85, 240)
 		card_button.mouse_entered.connect(func() -> void:
 			PRCardJuice.pop(card_button, 1.05, 0.14))
 		card_button.pressed.connect(_on_card_pressed.bind(i))
 		_hand_box.add_child(card_button)
 
 	if selected.is_empty():
-		_preview_label.text = "Chọn lá để xem combo"
+		_preview_label.text = "Chọn lá để xem Hợp Chiêu"
 		_play_button.text = "⚔ Ra Chiêu!"
 	else:
 		if state.auto_damage_preview:
 			_preview_label.text = PRDamageCalculator.format_preview(preview) \
-				+ "\nGiáp +%d · 1 lượt" % int(preview["shield_gain"])
+				+ "\nGiáp +%d · 1 lượt (×%.0f)" % [int(preview["shield_gain"]), state.shield_multiplier]
 			_play_button.text = "⚔ Ra Chiêu! · %d" % int(preview["total_before_shield"])
 		else:
 			var names: Array[String] = []
@@ -408,13 +551,107 @@ func _refresh() -> void:
 			_play_button.text = "⚔ Ra Chiêu!"
 
 
+func _refresh_consumables() -> void:
+	for child in _consumable_box.get_children():
+		child.queue_free()
+	var active_items: Array = []
+	for item in state.consumables:
+		if int(item.get("count", 0)) > 0:
+			active_items.append(item)
+	var still_exists := false
+	for i in range(4):
+		if i < active_items.size():
+			var item: Dictionary = active_items[i]
+			var item_id := String(item.get("id", ""))
+			var icon := String(item.get("icon", "✦"))
+			var count := int(item.get("count", 0))
+			var slot := _button("%s\nx%d" % [icon, count], "", 18)
+			slot.custom_minimum_size = Vector2(68, 68)
+			slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			slot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			if item_id == _selected_consumable_id:
+				still_exists = true
+				slot.modulate = Color(1.15, 1.10, 0.85)
+			slot.mouse_entered.connect(_show_item_tooltip.bind(item, slot))
+			slot.mouse_exited.connect(_hide_item_tooltip)
+			slot.pressed.connect(_on_consumable_slot_pressed.bind(item, slot))
+			_consumable_box.add_child(slot)
+		else:
+			var empty := _button("", "", 18)
+			empty.custom_minimum_size = Vector2(68, 68)
+			empty.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			empty.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			empty.modulate = Color(1, 1, 1, 0.35)
+			empty.disabled = true
+			empty.mouse_entered.connect(_show_empty_item_tooltip.bind(empty))
+			empty.mouse_exited.connect(_hide_item_tooltip)
+			_consumable_box.add_child(empty)
+	if not still_exists:
+		_hide_item_use_button()
+
+
+func _show_item_tooltip(item: Dictionary, slot: Control) -> void:
+	var item_name := String(item.get("name", "Vật phẩm"))
+	var count := int(item.get("count", 0))
+	var desc := String(item.get("description", "Vật phẩm tiêu dùng. Click để mở nút Sử dụng."))
+	_item_tooltip_title.text = "%s (x%d)" % [item_name, count]
+	_item_tooltip_desc.text = desc
+	var rect := slot.get_global_rect()
+	_item_tooltip_panel.position = Vector2(rect.position.x + rect.size.x + 10.0, rect.position.y)
+	_item_tooltip_panel.reset_size()
+	_item_tooltip_panel.visible = true
+
+
+func _show_empty_item_tooltip(slot: Control) -> void:
+	_item_tooltip_title.text = "Ô vật phẩm trống"
+	_item_tooltip_desc.text = "Chứa vật phẩm tiêu dùng (tối đa 3 item/trận, dùng không tốn lượt)."
+	var rect := slot.get_global_rect()
+	_item_tooltip_panel.position = Vector2(rect.position.x + rect.size.x + 10.0, rect.position.y)
+	_item_tooltip_panel.reset_size()
+	_item_tooltip_panel.visible = true
+
+
+func _hide_item_tooltip() -> void:
+	if _item_tooltip_panel:
+		_item_tooltip_panel.visible = false
+
+
+func _hide_item_use_button() -> void:
+	_selected_consumable_id = ""
+	if _item_use_button:
+		_item_use_button.visible = false
+
+
+func _on_consumable_slot_pressed(item: Dictionary, slot: Button) -> void:
+	var item_id := String(item.get("id", ""))
+	if _item_use_button.visible and _selected_consumable_id == item_id:
+		_hide_item_use_button()
+		return
+	_selected_consumable_id = item_id
+	var rect := slot.get_global_rect()
+	var btn_w := 96.0
+	var btn_x := maxf(16.0, rect.position.x + (rect.size.x - btn_w) * 0.5)
+	var btn_y := rect.position.y + rect.size.y + 6.0
+	_item_use_button.position = Vector2(btn_x, btn_y)
+	_item_use_button.size = Vector2(btn_w, 38.0)
+	_item_use_button.visible = true
+
+
+func _on_use_selected_consumable_pressed() -> void:
+	var item_id := _selected_consumable_id
+	_hide_item_use_button()
+	_hide_item_tooltip()
+	if item_id != "":
+		_on_consumable_pressed(item_id)
+
+
 func _refresh_stone_list() -> void:
 	var lines: Array[String] = ["Đá Cổ Ngữ", ""]
 	if state.blessing_ids.is_empty() and state.curse_ids.is_empty():
 		lines.append("Đá chưa khắc vết nào.")
 	for blessing_id in state.blessing_ids:
 		var blessing := PRBlessings.get_blessing(blessing_id)
-		lines.append("╱ Chúc phúc: %s — %s" % [blessing.get("name", blessing_id),
+		lines.append("╱ Cổ ngữ: %s — %s" % [blessing.get("name", blessing_id),
 			blessing.get("description", "")])
 	for curse_id in state.curse_ids:
 		var curse := PRBlessings.get_curse(curse_id)
@@ -430,11 +667,11 @@ func _refresh_map() -> void:
 	for column in range(columns.size()):
 		var column_box := VBoxContainer.new()
 		column_box.add_theme_constant_override("separation", 8)
-		column_box.add_child(_label("Nút %d" % (column + 1), 20))
+		column_box.add_child(_label("Ải %d" % (column + 1), 20, Color(1.0, 0.92, 0.65)))
 		for node in columns[column]:
-			var node_button := _button(String(PRMapGenerator.NODE_NAMES[node["type"]]),
-				"Đi tới nút này. Qua xong nút này mới mở nút nối tiếp.", 20)
-			node_button.custom_minimum_size = Vector2(140, 64)
+			var node_button := _button(String(PRMapGenerator.NODE_NAMES.get(node["type"], node["type"])),
+				"Đi tới nút này trên bản đồ Màn %d." % state.act, 18)
+			node_button.custom_minimum_size = Vector2(150, 64)
 			node_button.disabled = column != state.map_column
 			if column < state.map_column:
 				node_button.modulate = Color(1, 1, 1, 0.4)
@@ -443,15 +680,78 @@ func _refresh_map() -> void:
 		_map_box.add_child(column_box)
 
 
+# ---------------------------------------------------------------- Tinh Thông UI
+
+func _open_mastery_panel() -> void:
+	_mastery_selected_deck_idx = -1
+	_mastery_choices = []
+	_rebuild_mastery_panel()
+	_mastery_panel.visible = true
+
+
+func _rebuild_mastery_panel() -> void:
+	for child in _mastery_box.get_children():
+		child.queue_free()
+	_mastery_box.add_child(_label(
+		"Tinh Thông Võ Học (còn %d điểm)" % state.pending_mastery_points,
+		28, Color(1.0, 0.90, 0.55)))
+	if state.pending_mastery_points <= 0:
+		var close_btn := _button("Đóng", "", 22)
+		close_btn.pressed.connect(func() -> void: _mastery_panel.visible = false)
+		_mastery_box.add_child(close_btn)
+		return
+	if _mastery_selected_deck_idx < 0:
+		_mastery_box.add_child(_label("Bước 1: Chọn 1 lá bài trong bộ bài để thăng tiến:", 22, Color(0.95, 0.94, 0.90)))
+		var grid := GridContainer.new()
+		grid.columns = 4
+		grid.add_theme_constant_override("h_separation", 8)
+		grid.add_theme_constant_override("v_separation", 8)
+		for idx in range(state.deck_cards.size()):
+			var c: Dictionary = state.deck_cards[idx]
+			var btn := _button("%s (Công %d)" % [PRDeck.card_label(c), PRDeck.card_power(c)],
+				PRDeck.card_full_name(c), 18)
+			btn.custom_minimum_size = Vector2(210, 48)
+			btn.pressed.connect(func() -> void:
+				_mastery_selected_deck_idx = idx
+				_mastery_choices = state.generate_mastery_choices(state.deck_cards[idx])
+				_rebuild_mastery_panel())
+			grid.add_child(btn)
+		_mastery_box.add_child(grid)
+	else:
+		var c: Dictionary = state.deck_cards[_mastery_selected_deck_idx]
+		_mastery_box.add_child(_label(
+			"Bước 2: Chọn 1 trong 3 hướng Tinh Thông cho %s (Công %d):" % [
+				PRDeck.card_full_name(c), PRDeck.card_power(c)],
+			22, Color(0.95, 0.94, 0.90)))
+		for choice in _mastery_choices:
+			var btn := _button("%s — %s" % [choice["name"], choice["description"]], "", 20)
+			btn.pressed.connect(func() -> void:
+				state.apply_mastery_choice(_mastery_selected_deck_idx, choice)
+				_mastery_selected_deck_idx = -1
+				_mastery_choices = []
+				if state.pending_mastery_points <= 0:
+					_mastery_panel.visible = false
+				else:
+					_rebuild_mastery_panel()
+				_status_label.text = "Đã khắc Tinh Thông: %s!" % String(choice["name"])
+				_refresh())
+			_mastery_box.add_child(btn)
+	var cancel_btn := _button("Để sau", "Đóng bảng, giữ lại điểm Tinh Thông.", 20)
+	cancel_btn.pressed.connect(func() -> void: _mastery_panel.visible = false)
+	_mastery_box.add_child(cancel_btn)
+
+
 # ---------------------------------------------------------------- actions
 
 func _on_card_pressed(index: int) -> void:
 	AudioMan.play_sfx("card_select", "UI", -12.0)
 	if selected.has(index):
 		selected.erase(index)
-	else:
+	elif selected.size() < state.play_limit:
 		selected.append(index)
 		selected.sort()
+	else:
+		_status_label.text = "Tối đa đánh %d lá trong lượt này." % state.play_limit
 	_refresh()
 
 
@@ -477,8 +777,7 @@ func _on_play_pressed() -> void:
 			elements.append(element)
 	var result := state.play_cards(selected)
 	selected.clear()
-	# --- Juice layer: cat lunge, slash, numbers, shake, hit-stop, audio.
-	var enemy_at := Vector2(1540, 500)
+	var enemy_at := Vector2(1200, 490)
 	var cat_base := _cat_label.position
 	var lunge := create_tween()
 	lunge.tween_property(_cat_label, "position:x", cat_base.x + 260.0, 0.13) \
@@ -501,17 +800,20 @@ func _on_play_pressed() -> void:
 		AudioMan.duck_music(5.0, 0.30)
 	AudioMan.set_music_intensity(clampf(0.30 + 0.16 * float(result["combo_count"]), 0.0, 1.0))
 	if int(result.get("shield_gain", 0)) > 0:
-		Fx.burst(Vector2(440, 470), "shield", 20)
+		Fx.burst(Vector2(420, 470), "shield", 20)
+	if int(result.get("heal_from_cards", 0)) > 0:
+		Fx.burst(Vector2(420, 470), "heal", 20)
 	var enemy_action: Dictionary = result.get("enemy_action", {})
 	if int(enemy_action.get("shield_absorbed", 0)) > 0:
-		Fx.shield_block(Vector2(440, 470), int(enemy_action["shield_absorbed"]))
+		Fx.shield_block(Vector2(420, 470), int(enemy_action["shield_absorbed"]))
 		AudioMan.play_sfx("shield")
 	if int(enemy_action.get("damage_to_player", 0)) > 0:
 		Fx.hit_flash(_cat_label, Color(1.0, 0.45, 0.40))
-		Fx.damage_number(Vector2(400, 330), int(enemy_action["damage_to_player"]),
+		Fx.damage_number(Vector2(380, 330), int(enemy_action["damage_to_player"]),
 			Color(1.0, 0.50, 0.45), 46)
 	if bool(result["enemy_defeated"]):
-		_status_label.text = "Thắng trận!"
+		var exp_msg := " (+%d EXP Tinh Thông)" % int(result.get("exp_gained", 0))
+		_status_label.text = "Thắng trận!" + exp_msg
 		Fx.reward_burst(Vector2(960, 420))
 		AudioMan.play_sfx("reward")
 		AudioMan.set_music_intensity(0.15)
@@ -521,34 +823,40 @@ func _on_play_pressed() -> void:
 	else:
 		_status_label.text = "Chí mạng!" if bool(result.get("is_crit", false)) else ""
 	_refresh()
-	# _refresh rebuilds hand; cat/enemy labels persist, keep shake bases fresh.
 	Fx.register_shake_targets([_cat_label, _enemy_label])
+
 
 func _on_gear_pressed() -> void:
 	_settings_panel.visible = not _settings_panel.visible
 	if _settings_panel.visible:
 		PRCardJuice.pop(_settings_panel, 1.03, 0.18)
 
+
 func _on_consumable_pressed(item_id: String) -> void:
-	for item in state.consumables:
-		if String(item["id"]) == item_id and int(item["count"]) > 0:
-			item["count"] = int(item["count"]) - 1
-			if item_id == "cake_heal":
-				state.hp = mini(state.max_hp, state.hp + 40)
-				Fx.burst(Vector2(440, 470), "heal", 30)
-				AudioMan.play_sfx("heal")
-			elif item_id == "shield_candy":
-				state.shield_layers = PRStatusEffects.gain_shield(
-					state.shield_layers, 28, 1)
-				Fx.burst(Vector2(440, 470), "shield", 28)
-				AudioMan.play_sfx("shield")
-			break
+	if not state.use_consumable(item_id):
+		return
+	match item_id:
+		"dan_hoi_mau":
+			Fx.burst(Vector2(420, 470), "heal", 30)
+			AudioMan.play_sfx("heal")
+			_status_label.text = "Dùng Đan Hồi Máu: +300 HP!"
+		"dan_giap":
+			Fx.burst(Vector2(420, 470), "shield", 28)
+			AudioMan.play_sfx("shield")
+			_status_label.text = "Dùng Đan Giáp: +200 Giáp (1 lượt)!"
+		"dan_doi_bai":
+			AudioMan.play_sfx("card_flip")
+			_status_label.text = "Dùng Đan Đổi Bài: +2 lượt Đổi bài!"
+		"dan_bao_kich":
+			AudioMan.play_sfx("crit")
+			_status_label.text = "Dùng Đan Bạo Kích: lượt tới chắc chắn Chí mạng!"
 	_refresh()
 
 
 func _on_map_node_pressed(node: Dictionary) -> void:
 	_map_panel.visible = false
-	state.map_column = mini(state.map_column + 1, 10)
+	var max_col := int(state.map_data.get("column_count", 9)) - 1
+	state.map_column = mini(state.map_column + 1, max_col)
 	match String(node["type"]):
 		"monster":
 			var pool := PREnemies.MONSTER_POOL
@@ -565,26 +873,39 @@ func _on_map_node_pressed(node: Dictionary) -> void:
 				state.relic_ids.append(String(relic["id"]))
 			_status_label.text = "Rương: nhận cổ vật %s" % String(relic["name"])
 		"statue":
-			var pool := PRBlessings.all_blessings()
-			var blessing: Dictionary = pool[state.rng.randi_range(0, pool.size() - 1)]
-			state.apply_blessing(String(blessing["id"]))
-			_status_label.text = "Tượng: nhận cổ ngữ %s" % String(blessing["name"])
-		"merchant":
-			state.gold = maxi(0, state.gold - 30)
-			state.hp = mini(state.max_hp, state.hp + 20)
-			_status_label.text = "Thương nhân: -30 vàng, +20 HP (khung tạm)."
-		"campaign":
-			state.gold += 40
-			_status_label.text = "Campaign: +40 vàng (khung tạm)."
+			state.pending_mastery_points += 1
+			_status_label.text = "Tượng võ học: nhận ngay 1 điểm Tinh Thông Võ Học!"
+		"black_market":
+			var cards := PRRewards.generate_card_options(state.rng, 1, state.act)
+			if state.gold >= 30 and not cards.is_empty():
+				state.gold -= 30
+				state.add_card_to_deck(cards[0])
+				_status_label.text = "Chợ đen: mua lá %s (-30 vàng)." % PRDeck.card_full_name(cards[0])
+			else:
+				_status_label.text = "Chợ đen: không đủ 30 vàng để mua bài."
+		"shop":
+			if state.gold >= 30:
+				state.gold -= 30
+				state.consumables[0]["count"] = int(state.consumables[0]["count"]) + 1
+				_status_label.text = "Cửa hàng: mua Đan Hồi Máu (-30 vàng)."
+			else:
+				_status_label.text = "Cửa hàng: không đủ 30 vàng."
+		"camp":
+			var heal := int(round(float(state.max_hp) * 0.30))
+			state.hp = mini(state.max_hp, state.hp + heal)
+			_status_label.text = "Trại nghỉ: hồi 30%% máu tối đa (+%d HP)." % heal
+		"event":
+			state.gain_mastery_exp(int(PRGameState.EXP_BY_SOURCE["event"]))
+			_status_label.text = "Sự kiện: +30 EXP Tinh Thông Võ Học!"
 		_:
-			state.hp = mini(state.max_hp, state.hp + 15)
-			_status_label.text = "Sự kiện: +15 HP (khung tạm)."
+			state.start_battle(PREnemies.MONSTER_POOL[0])
 	selected.clear()
 	_refresh()
 
 
 func _show_reward() -> void:
-	_pending_reward = PRRewards.generate(state.rng, state.blessing_ids)
+	var is_elite := String(state.enemy.get("tier", "")) == "elite"
+	_pending_reward = PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act)
 	_reward_part1_done = false
 	_reward_part3_done = false
 	state.gold += int(_pending_reward["gold"])
@@ -596,13 +917,13 @@ func _show_reward() -> void:
 func _rebuild_reward_panel() -> void:
 	for child in _reward_box.get_children():
 		child.queue_free()
-	_reward_box.add_child(_label("Phần thưởng thắng trận", 34))
-	_reward_box.add_child(_label("Vàng +%d (đã cộng)" % int(_pending_reward["gold"]), 26))
+	_reward_box.add_child(_label("Chiến Lợi Phẩm", 32, Color(1.0, 0.92, 0.65)))
+	_reward_box.add_child(_label("Vàng +%d (đã cộng)" % int(_pending_reward["gold"]), 24, Color(0.95, 0.94, 0.90)))
 	if not _reward_part1_done:
-		_reward_box.add_child(_label("Phần 1 — chọn 1:", 26))
+		_reward_box.add_child(_label("Phần 1 — chọn 1:", 22, Color(0.95, 0.94, 0.90)))
 		for blessing in _pending_reward["part1_options"]:
 			var blessing_button := _button("Cổ ngữ: " + String(blessing["name"]),
-				String(blessing["description"]), 24)
+				String(blessing["description"]), 22)
 			blessing_button.pressed.connect(func() -> void:
 				state.apply_blessing(String(blessing["id"]))
 				_reward_part1_done = true
@@ -610,7 +931,7 @@ func _rebuild_reward_panel() -> void:
 				_refresh())
 			_reward_box.add_child(blessing_button)
 		var heal_button := _button("Hồi %d HP" % int(_pending_reward["heal_amount"]),
-			"Hồi máu ngay.", 24)
+			"Hồi máu ngay (150–250 HP).", 22)
 		heal_button.pressed.connect(func() -> void:
 			state.hp = mini(state.max_hp, state.hp + int(_pending_reward["heal_amount"]))
 			_reward_part1_done = true
@@ -618,7 +939,7 @@ func _rebuild_reward_panel() -> void:
 			_refresh())
 		_reward_box.add_child(heal_button)
 		var max_hp_button := _button("Tăng máu tối đa +%d" % int(_pending_reward["max_hp_amount"]),
-			"Tăng HP tối đa và hồi chừng đó.", 24)
+			"Tăng HP tối đa và hồi chừng đó.", 22)
 		max_hp_button.pressed.connect(func() -> void:
 			state.max_hp += int(_pending_reward["max_hp_amount"])
 			state.hp += int(_pending_reward["max_hp_amount"])
@@ -626,8 +947,8 @@ func _rebuild_reward_panel() -> void:
 			_rebuild_reward_panel()
 			_refresh())
 		_reward_box.add_child(max_hp_button)
-		var skip1 := _button("Skip phần 1: +%d vàng" % int(_pending_reward["skip_gold"]),
-			"Bỏ qua phần 1 để nhận thêm vàng.", 24)
+		var skip1 := _button("Bỏ qua phần 1: +%d vàng" % int(_pending_reward["skip_gold"]),
+			"Nhận thêm vàng.", 22)
 		skip1.pressed.connect(func() -> void:
 			state.gold += int(_pending_reward["skip_gold"])
 			_reward_part1_done = true
@@ -635,22 +956,22 @@ func _rebuild_reward_panel() -> void:
 			_refresh())
 		_reward_box.add_child(skip1)
 	if not _reward_part3_done:
-		_reward_box.add_child(_label("Phần 3 — chọn 1 trong 3 lá bài mới:", 26))
+		_reward_box.add_child(_label("Phần 3 — chọn 1 trong 3 lá bài mới (trần 25 lá):", 22, Color(0.95, 0.94, 0.90)))
 		var card_row := HBoxContainer.new()
 		card_row.add_theme_constant_override("separation", 12)
 		for card in _pending_reward["card_options"]:
-			var card_button := _button(PRDeck.card_label(card),
-				"Thêm lá này vào bộ bài.", 30)
-			card_button.custom_minimum_size = Vector2(150, 200)
+			var card_button := _button("%s\nCông %d" % [PRDeck.card_label(card), PRDeck.card_power(card)],
+				"Thêm lá này vào bộ bài (hoặc kho lưu trữ nếu đủ 25 lá).", 24)
+			card_button.custom_minimum_size = Vector2(170, 180)
 			card_button.pressed.connect(func() -> void:
-				state.deck_cards.append(card)
+				state.add_card_to_deck(card)
 				_reward_part3_done = true
 				_rebuild_reward_panel()
 				_refresh())
 			card_row.add_child(card_button)
 		_reward_box.add_child(card_row)
-		var skip3 := _button("Skip lá mới: +%d vàng" % int(_pending_reward["skip_gold"]),
-			"Bỏ qua lá bài mới để nhận thêm vàng.", 24)
+		var skip3 := _button("Bỏ qua lá mới: +%d vàng" % int(_pending_reward["skip_gold"]),
+			"Nhận thêm vàng.", 22)
 		skip3.pressed.connect(func() -> void:
 			state.gold += int(_pending_reward["skip_gold"])
 			_reward_part3_done = true
@@ -659,7 +980,7 @@ func _rebuild_reward_panel() -> void:
 		_reward_box.add_child(skip3)
 	if _reward_part1_done and _reward_part3_done:
 		var continue_button := _button("Đi tiếp: mở bản đồ",
-			"Chọn nút tiếp theo trên bản đồ cây rẽ nhánh.", 28)
+			"Chọn nút tiếp theo trên bản đồ Màn %d." % state.act, 26)
 		continue_button.pressed.connect(func() -> void:
 			_reward_panel.visible = false
 			_refresh_map()

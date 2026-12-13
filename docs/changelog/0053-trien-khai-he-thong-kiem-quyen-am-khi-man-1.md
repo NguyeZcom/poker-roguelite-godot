@@ -1,0 +1,21 @@
+## 53. Triển khai hệ thống Kiếm / Quyền / Ám Khí — Màn 1 vào Godot 4.8 (2026-12-13)
+
+- **Yêu cầu của Ngài:** Kéo bản mới nhất từ GitHub (`8499dcc`, mục 50–52) và ra lệnh `"làm"` để triển khai hệ thống Kiếm / Quyền / Ám Khí — Màn 1 vào game Godot 4.8.
+- **Đã làm (nhánh `feat/kiem-quyen-am-khi-act1`):**
+  - **Bộ bài 16 lá (`scripts/core/deck.gd`):** 3 vũ khí **Kiếm (`⚔`), Quyền (`✊`), Ám Khí (`✦`)** với màu trung tính riêng × **Nhất–Ngũ thức (Công 1–5)** + **1 Thần thông (Công 10, wild)**; trần bộ bài **25 lá** + kho lưu trữ `storage_cards` không tính vào trần; hỗ trợ thuộc tính thăng tiến Tinh Thông (`bonus_points`, `base_mult_factor`, `extra_suits`, `mastery_tags`, `heal_blessing_pct`).
+  - **14 Hợp Chiêu & Đánh giá (`scripts/data/combo_data.gd`, `scripts/core/hand_evaluator.gd`):** Đủ 4 nhóm vòng đời (*Kích Thổ Sinh Cơ*, *Liên Kích Khai Diệp*, *Bách Hoa Tụ Hợp*, *Linh Khí Quy Nguyên*, không ghi chữ "Cụm") theo đúng bảng điểm & hệ số mục 13 (Đơn Kích `5×1.0` … Lục Đạo Thiên Nguyên `250×8.0`); hỗ trợ cả 5/5 lẫn 6/6; Thần thông giữ **1 thân phận duy nhất tối ưu/lượt** và hiển thị thân phận biến hóa trên UI.
+  - **Chiến đấu & Cân bằng Màn 1 (`scripts/core/game_state.gd`, `scripts/core/damage_calculator.gd`, `scripts/core/status_effects.gd`, `scripts/data/enemies.gd`, `scripts/data/relics.gd`, `scripts/data/blessings.gd`, `scripts/core/rewards.gd`):**
+    - Máu người chơi **2001 HP**; Giáp = tổng Công lá giữ lại **×2** (hỗ trợ `×3` sau Boss 1, `×5` sau Boss 2), tồn tại 1 lượt.
+    - Đổi bài `+2`/lượt, tích lũy tối đa **8**; có thể sửa bằng cổ ngữ/lời nguyền/cổ vật.
+    - Quái Màn 1 theo `docs/log-gia-lap-man-1.md`: quái thường `440–540 HP` (đòn `70–120`), tinh anh `1050 HP` (đòn `160–210`), Boss 1 `1900 HP` (đòn `210–260`).
+    - Kinh nghiệm **Tinh Thông Võ Học**: ống `100/120/150/190/240/300/370/450/540/650` (tối đa cấp 10), quái `20` / tinh anh `60` / sự kiện `30` / Boss `80`; giao diện chọn 1 lá bài + 3 lựa chọn ngẫu nhiên khắc vĩnh viễn.
+    - 3 Đan Dược tiêu hao dùng không tốn lượt (`Đan Hồi Máu 300`, `Đan Giáp 200`, `Đan Đổi Bài +2`), Cổ ngữ Hồi Nguyên khắc lên lá bài hồi `10%→15%→20%` sát thương lá; phần thưởng sau trận hồi `200 HP` và tỉ lệ Thần thông `0.5% / 2% / 5%`.
+  - **Bản đồ 3 màn (`scripts/core/map_generator.gd`):** Màn 1 = **9 nút** (Màn 2 = 12, Màn 3 = 15), 3 đường chính, Tinh anh tùy chọn (≤ 2 ở Màn 1), tách riêng **Chợ đen** (bài) và **Cửa hàng** (item/cổ vật), có **Trại** hồi 30% HP.
+  - **Giao diện (`scripts/ui/main.gd`):** Tích hợp sẵn bố cục góc trái trên Ngài đã chốt (hàng 1: Vàng + EXP Tinh Thông; hàng 2: 4 ô vật phẩm vuông `68×68` có tooltip viền + click hiện nút `Sử dụng`), icon Map `🗺` + `Ải X - Rừng rậm u mê`, thanh HP hiện số rõ ràng, bảng 14 Hợp Chiêu không đè lên quái, bảng Tinh Thông Võ Học.
+- **Đã kiểm chứng (Godot 4.8 stable headless):**
+  - `godot --headless --path . --import`: **PASS** (`exit 0`).
+  - `godot --headless --path . -s res://tests/run_tests.gd`: **57/57 PASS** (`57 passed, 0 failed`, `exit 0`) — kiểm đầy đủ bộ bài 16 lá, trần 25, 14 Hợp Chiêu 5/5 & 6/6, Thần thông 1 thân phận, Giáp ×2/×3/×5, Đổi bài trần 8, 2001 HP, EXP 220 = 2 cấp, bản đồ 9/12/15 nút, quái Màn 1 và 11 test Juice/FX/Audio.
+  - Smoke cảnh chính `--quit-after 30`: **PASS** (`exit 0`, không lỗi runtime).
+- **Chưa kiểm chứng / chưa đẩy:**
+  - Chưa chạy cửa sổ đồ họa Windows để Ngài chơi thử trực tiếp bằng chuột/nhìn màu 3 vũ khí và bảng 14 Hợp Chiêu.
+  - Đang commit cục bộ trên nhánh `feat/kiem-quyen-am-khi-act1`, **chưa push GitHub** theo quy tắc chờ Ngài test xong và ra lệnh đẩy.

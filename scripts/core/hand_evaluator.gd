@@ -1,68 +1,69 @@
 class_name PRHandEvaluator
 extends RefCounted
-## Nhận diện TẤT CẢ combo kích hoạt từ các lá đã chọn.
-## NGUỒN: yêu cầu của Ngài (docs/design.md mục 3.3).
+## Nhận diện TẤT CẢ 14 Hợp Chiêu kích hoạt từ các lá đã chọn (hỗ trợ 5/5 và 6/6).
+## NGUỒN: docs/he-thong-kiem-quyen-am-khi.md mục 8, 9, 13, 14.
 ##
-## Luật chồng combo (chốt 2026-12-11, thay cho "chỉ lấy combo cao nhất"):
-## - Tính riêng cho MỌI combo kích hoạt rồi cộng lại ở PRDamageCalculator.
-## - Lá trùng nhau tính điểm trong từng combo nó tham gia.
-## - Chỉ lá nằm trong combo mới tính điểm lá.
-## - Trong một nhóm chỉ lấy bậc cao nhất của nhóm đó cho Sảnh và Thùng
-##   (Sảnh 5 không cộng thêm Sảnh 4; Thùng 5 không cộng thêm Thùng 4).
-## - Thùng Phá Sảnh thay cho Sảnh 5 + Thùng 5 của cùng 5 lá đó,
-##   nên A♠2♠3♠4♠+Joker = (170+30) x6.5 = 1300 đúng ví dụ gốc.
-## - Nhóm Đơn/Đôi: combo cao kích combo thấp chứa trong nó
-##   (Tứ Quý -> Sám Cô + Hai Đôi + Đôi; Cù Lũ -> Sám Cô + Hai Đôi + Đôi;
-##    Sám Cô -> Đôi; Hai Đôi -> Đôi). Ngũ Quý là bậc cuối, không cộng
-##    thêm các bậc Đơn/Đôi thấp hơn.
-## - Mậu Thầu chỉ xuất hiện khi không có combo nào khác;
-##   điểm lá của nó = 0 trừ khi options["la_don_cao"] = true.
-##
-## Joker là wild: thử mọi cách gán giá trị A..5 + chất cho từng Joker,
-## chọn cách cho tổng sát thương nền cao nhất. Điểm của Joker luôn là 10.
-##
-## evaluate(cards, options) -> Array[Dictionary], mỗi phần tử:
-##   {id, name, group, base_points, base_mult,
-##    card_indices: Array[int] (vị trí trong mảng cards đầu vào),
-##    card_points: int (tổng điểm các lá trong combo này)}
-## options: {locked_ids: Array[String], la_don_cao: bool}
-
+## Luật đã chốt:
+## - Tính riêng cho MỌI Hợp Chiêu kích hoạt rồi cộng dồn ở PRDamageCalculator.
+## - Lá trùng nhau tính Công trong từng Hợp Chiêu nó tham gia.
+## - Thần thông (rank=0, Công 10) giữ MỘT thân phận duy nhất trong cả lượt:
+##   hệ thống tự thử mọi thân phận (5 thức × 3 vũ khí = 15) và chọn phương án
+##   cho tổng sát thương nền cao nhất.
+## - Hỗ trợ lá có Thuật thức chuyển đổi (`extra_suits`) tham gia nhiều vũ khí.
+## - 4 Hợp Chiêu 6 lá (Tam Kích Liên Hợp, Tam Hoa Song Linh, Hoa Hợp Song Tụ,
+##   Lục Đạo Thiên Nguyên) chỉ kích hoạt khi đánh đủ >= 6 lá.
 
 static func evaluate(cards: Array, options: Dictionary = {}) -> Array:
+	return evaluate_detailed(cards, options)["combos"]
+
+
+## Trả về {combos: Array, wild_identities: Dictionary (vị trí lá -> {rank, suit})}.
+static func evaluate_detailed(cards: Array, options: Dictionary = {}) -> Dictionary:
 	if cards.is_empty():
-		return []
-	var joker_positions: Array[int] = []
+		return {"combos": [], "wild_identities": {}}
+	var wild_positions: Array[int] = []
 	for i in range(cards.size()):
 		if int(cards[i].get("rank", 0)) == 0:
-			joker_positions.append(i)
-	if joker_positions.is_empty():
-		return _evaluate_assigned(cards, options)
-	# Thử mọi cách gán cho Joker (tối đa vài lá Joker nên 20^n vẫn nhẹ).
-	var best: Array = []
+			wild_positions.append(i)
+	if wild_positions.is_empty():
+		return {
+			"combos": _evaluate_assigned(cards, options),
+			"wild_identities": {},
+		}
+
+	var best_combos: Array = []
 	var best_score := -1.0
-	var assignments := _joker_assignments(joker_positions.size())
+	var best_identities := {}
+	var assignments := _wild_assignments(wild_positions.size())
 	for assignment in assignments:
 		var assigned := cards.duplicate(true)
-		for k in range(joker_positions.size()):
-			var pos := joker_positions[k]
-			assigned[pos]["rank"] = assignment[k][0]
-			assigned[pos]["suit"] = assignment[k][1]
-			# points giữ nguyên 10 cho Joker.
+		var identities := {}
+		for k in range(wild_positions.size()):
+			var pos := wild_positions[k]
+			var r := int(assignment[k][0])
+			var s := int(assignment[k][1])
+			assigned[pos]["rank"] = r
+			assigned[pos]["suit"] = s
+			identities[pos] = {"rank": r, "suit": s}
 		var result := _evaluate_assigned(assigned, options)
 		var score := _base_score(result)
 		if score > best_score:
 			best_score = score
-			best = result
-	return best
+			best_combos = result
+			best_identities = identities
+	return {
+		"combos": best_combos,
+		"wild_identities": best_identities,
+	}
 
 
-static func _joker_assignments(count: int) -> Array:
+static func _wild_assignments(count: int) -> Array:
 	var out: Array = [[]]
 	for _n in range(count):
 		var next: Array = []
 		for partial in out:
 			for rank in [1, 2, 3, 4, 5]:
-				for suit in range(4):
+				for suit in range(PRDeck.WEAPON_COUNT):
 					var extended: Array = partial.duplicate()
 					extended.append([rank, suit])
 					next.append(extended)
@@ -83,8 +84,8 @@ static func _make_instance(combo_id: String, cards: Array, indices: Array) -> Di
 	var idx: Array[int] = []
 	for i in indices:
 		idx.append(int(i))
-		pts += int(cards[int(i)]["points"])
-	if combo_id == "mau_thau":
+		pts += PRDeck.card_power(cards[int(i)])
+	if combo_id == "don_kich":
 		pts = 0  # Trừ khi Lá Đơn Cao; xử lý ở _evaluate_assigned.
 	return {
 		"id": combo_id,
@@ -100,87 +101,97 @@ static func _make_instance(combo_id: String, cards: Array, indices: Array) -> Di
 static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 	var locked: Array = options.get("locked_ids", [])
 	var result: Array = []
+	var has_six := cards.size() >= 6
 
-	# Gom lá theo giá trị và theo chất.
+	# Gom lá theo thức (1..5) và theo vũ khí (0..2, có tính extra_suits).
 	var by_rank := {}
 	var by_suit := {}
 	for i in range(cards.size()):
 		var rank := int(cards[i]["rank"])
-		var suit := int(cards[i]["suit"])
 		if not by_rank.has(rank):
 			by_rank[rank] = []
 		by_rank[rank].append(i)
-		if suit >= 0:
+		for suit in PRDeck.card_suits(cards[i]):
 			if not by_suit.has(suit):
 				by_suit[suit] = []
-			by_suit[suit].append(i)
+			if not by_suit[suit].has(i):
+				by_suit[suit].append(i)
 
-	# --- Sảnh / Thùng / Thùng Phá Sảnh ---
-	# Khi điểm bằng nhau, ưu tiên lá cùng chất với thùng để lá đó nằm
-	# trong nhiều combo nhất (vd 2♥ trong Thùng 4 + Sảnh 4 + Đôi).
+	# --- Linh Khí Quy Nguyên (đồng vũ khí) & Liên Kích Khai Diệp (sảnh) ---
 	var flush_suit := _preferred_flush_suit(by_suit)
 	var sanh5 := _straight_indices(cards, by_rank, [1, 2, 3, 4, 5], flush_suit)
 	var sanh4 := _best_straight4(cards, by_rank, flush_suit)
+	var thung6 := _flush_indices(cards, by_suit, 6) if has_six else []
 	var thung5 := _flush_indices(cards, by_suit, 5)
 	var thung4 := _flush_indices(cards, by_suit, 4)
-	var is_straight_flush := false
-	if sanh5.size() == 5 and thung5.size() == 5:
-		# Cùng 5 lá vừa là sảnh vừa đồng chất?
-		var suit0 := int(cards[sanh5[0]]["suit"])
-		is_straight_flush = true
-		for i in sanh5:
-			if int(cards[i]["suit"]) != suit0:
-				is_straight_flush = false
-	if is_straight_flush:
-		_add(result, locked, _make_instance("thung_pha_sanh", cards, sanh5))
-	else:
+
+	var replaced_sanh5 := false
+	if thung6.size() == 6:
+		_add(result, locked, _make_instance("luc_dao_thien_nguyen", cards, thung6))
+		replaced_sanh5 = _is_all_five_ranks(cards, thung6)
+	elif thung5.size() == 5 and _is_all_five_ranks(cards, thung5):
+		_add(result, locked, _make_instance("ngu_khi_trieu_nguyen", cards, thung5))
+		replaced_sanh5 = true
+	elif thung4.size() == 4:
+		_add(result, locked, _make_instance("tu_tuong_binh_nguyen", cards, thung4))
+
+	if not replaced_sanh5:
 		if sanh5.size() == 5:
-			_add(result, locked, _make_instance("sanh_5", cards, sanh5))
+			_add(result, locked, _make_instance("ngu_lien_thuc", cards, sanh5))
 		elif sanh4.size() == 4:
-			_add(result, locked, _make_instance("sanh_4", cards, sanh4))
-		if thung5.size() == 5:
-			_add(result, locked, _make_instance("thung_5", cards, thung5))
-		elif thung4.size() == 4:
-			_add(result, locked, _make_instance("thung_4", cards, thung4))
+			_add(result, locked, _make_instance("tu_lien_thuc", cards, sanh4))
 
-	# --- Nhóm Đơn / Đôi + Cù Lũ ---
-	var ranks_by_count := _ranks_sorted_by_count_then_points(cards, by_rank)
-	var ngu := _indices_for_count(by_rank, ranks_by_count, 5)
+	# --- Bách Hoa Tụ Hợp & Kích Thổ Sinh Cơ ---
+	var ranks_by_count := _ranks_sorted_by_count_then_power(cards, by_rank)
 	var tu := _indices_for_count(by_rank, ranks_by_count, 4)
-	var sam := _indices_for_count(by_rank, ranks_by_count, 3)
-	var pairs := _pair_ranks(cards, by_rank)  # các giá trị có >= 2 lá, điểm cao trước
-	var cu_lu := _full_house_indices(cards, by_rank)
+	var sam_ranks := _ranks_with_min_count(cards, by_rank, 3)
+	var pair_ranks := _ranks_with_min_count(cards, by_rank, 2)
+	var full_house := _full_house_indices(cards, by_rank)
+	var quads_pair := _quads_pair_indices(cards, by_rank) if has_six else []
+	var double_trips := _double_trips_indices(cards, by_rank) if has_six else []
 
-	if ngu.size() >= 5:
-		_add(result, locked, _make_instance("ngu_quy", cards, ngu.slice(0, 5)))
-	elif cu_lu.size() == 5:
-		_add(result, locked, _make_instance("cu_lu", cards, cu_lu))
-		_add_don_doi_ladder(result, locked, cards, by_rank, pairs, sam, true)
+	# Bách Hoa Tụ Hợp (bậc cao kích hoạt bậc thấp chứa trong nó)
+	if quads_pair.size() == 6:
+		_add(result, locked, _make_instance("hoa_hop_song_tu", cards, quads_pair))
+	if double_trips.size() == 6:
+		_add(result, locked, _make_instance("tam_hoa_song_linh", cards, double_trips))
+	if tu.size() >= 4:
+		_add(result, locked, _make_instance("tu_hoa_hop_tu", cards, _best_n_of_rank(cards, tu, 4)))
+	if full_house.size() == 5:
+		_add(result, locked, _make_instance("tam_hoa_song_dinh", cards, full_house))
+	if not sam_ranks.is_empty():
+		var best_sam := _best_n_of_rank(cards, by_rank[sam_ranks[0]], 3)
+		_add(result, locked, _make_instance("tam_hoa_tu_dinh", cards, best_sam))
+
+	# Kích Thổ Sinh Cơ (3 đôi / 2 đôi / 1 đôi)
+	if has_six and pair_ranks.size() >= 3:
+		var three_pairs: Array = []
+		three_pairs.append_array(_best_n_of_rank(cards, by_rank[pair_ranks[0]], 2))
+		three_pairs.append_array(_best_n_of_rank(cards, by_rank[pair_ranks[1]], 2))
+		three_pairs.append_array(_best_n_of_rank(cards, by_rank[pair_ranks[2]], 2))
+		_add(result, locked, _make_instance("tam_kich_lien_hop", cards, three_pairs))
+	if pair_ranks.size() >= 2:
+		var two_pairs: Array = []
+		two_pairs.append_array(_best_n_of_rank(cards, by_rank[pair_ranks[0]], 2))
+		two_pairs.append_array(_best_n_of_rank(cards, by_rank[pair_ranks[1]], 2))
+		_add(result, locked, _make_instance("song_kich_hop", cards, two_pairs))
 	elif tu.size() >= 4:
-		_add(result, locked, _make_instance("tu_quy", cards, tu.slice(0, 4)))
-		_add_don_doi_ladder(result, locked, cards, by_rank, pairs, sam, true)
-	elif sam.size() >= 3:
-		_add(result, locked, _make_instance("sam_co", cards, sam.slice(0, 3)))
-		_add_doi(result, locked, cards, by_rank, pairs)
-	elif pairs.size() >= 2:
-		var hai: Array = []
-		hai.append_array(_best_n_of_rank(cards, by_rank[pairs[0]], 2))
-		hai.append_array(_best_n_of_rank(cards, by_rank[pairs[1]], 2))
-		_add(result, locked, _make_instance("hai_doi", cards, hai))
-		_add_doi(result, locked, cards, by_rank, pairs)
-	elif pairs.size() == 1:
-		_add_doi(result, locked, cards, by_rank, pairs)
+		# 4 lá cùng thức tự chứa 2 cặp (tương thích luật cũ: Tứ Quý kích luôn Hai Đôi).
+		_add(result, locked, _make_instance("song_kich_hop", cards, _best_n_of_rank(cards, tu, 4)))
+	if not pair_ranks.is_empty():
+		var one_pair := _best_n_of_rank(cards, by_rank[pair_ranks[0]], 2)
+		_add(result, locked, _make_instance("song_kich", cards, one_pair))
 
 	if result.is_empty():
-		# Mậu Thầu: chỉ khi không kích combo nào khác.
+		# Đơn Kích: chỉ khi không kích Hợp Chiêu nào khác.
 		var best_i := 0
 		for i in range(cards.size()):
-			if int(cards[i]["points"]) > int(cards[best_i]["points"]):
+			if PRDeck.card_power(cards[i]) > PRDeck.card_power(cards[best_i]):
 				best_i = i
-		var mau := _make_instance("mau_thau", cards, [best_i])
+		var don := _make_instance("don_kich", cards, [best_i])
 		if bool(options.get("la_don_cao", false)):
-			mau["card_points"] = int(cards[best_i]["points"])
-		_add(result, locked, mau)
+			don["card_points"] = PRDeck.card_power(cards[best_i])
+		_add(result, locked, don)
 	return result
 
 
@@ -190,43 +201,30 @@ static func _add(result: Array, locked: Array, instance: Dictionary) -> void:
 	result.append(instance)
 
 
-## Thang Đơn/Đôi thấp hơn khi đã có Tứ Quý hoặc Cù Lũ:
-## Sám Cô + Hai Đôi + Đôi (mỗi loại một lần, lấy lá điểm cao nhất).
-static func _add_don_doi_ladder(result: Array, locked: Array, cards: Array,
-		by_rank: Dictionary, pairs: Array, sam: Array, include_sam: bool) -> void:
-	if include_sam and sam.size() >= 3:
-		_add(result, locked, _make_instance("sam_co", cards, sam.slice(0, 3)))
-	if pairs.size() >= 2:
-		var hai: Array = []
-		hai.append_array(_best_n_of_rank(cards, by_rank[pairs[0]], 2))
-		hai.append_array(_best_n_of_rank(cards, by_rank[pairs[1]], 2))
-		_add(result, locked, _make_instance("hai_doi", cards, hai))
-	_add_doi(result, locked, cards, by_rank, pairs)
-
-
-static func _add_doi(result: Array, locked: Array, cards: Array,
-		by_rank: Dictionary, pairs: Array) -> void:
-	if pairs.is_empty():
-		return
-	var indices := _best_n_of_rank(cards, by_rank[pairs[0]], 2)
-	_add(result, locked, _make_instance("doi", cards, indices))
+static func _is_all_five_ranks(cards: Array, indices: Array) -> bool:
+	var seen := {}
+	for i in indices:
+		seen[int(cards[int(i)]["rank"])] = true
+	return seen.has(1) and seen.has(2) and seen.has(3) and seen.has(4) and seen.has(5)
 
 
 static func _best_n_of_rank(cards: Array, indices: Array, n: int,
 		preferred_suit: int = -1) -> Array:
 	var sorted := indices.duplicate()
 	sorted.sort_custom(func(a, b):
-		if int(cards[a]["points"]) != int(cards[b]["points"]):
-			return int(cards[a]["points"]) > int(cards[b]["points"])
-		var a_pref := int(cards[a]["suit"]) == preferred_suit
-		var b_pref := int(cards[b]["suit"]) == preferred_suit
+		var pa := PRDeck.card_power(cards[a])
+		var pb := PRDeck.card_power(cards[b])
+		if pa != pb:
+			return pa > pb
+		var a_pref := preferred_suit >= 0 and PRDeck.card_suits(cards[a]).has(preferred_suit)
+		var b_pref := preferred_suit >= 0 and PRDeck.card_suits(cards[b]).has(preferred_suit)
 		return a_pref and not b_pref)
 	return sorted.slice(0, mini(n, sorted.size()))
 
 
 static func _preferred_flush_suit(by_suit: Dictionary) -> int:
 	var best_suit := -1
-	var best_count := 3  # Chỉ ưu tiên khi thật sự có thùng 4 trở lên.
+	var best_count := 3
 	for suit in by_suit.keys():
 		if by_suit[suit].size() > best_count:
 			best_count = by_suit[suit].size()
@@ -234,13 +232,36 @@ static func _preferred_flush_suit(by_suit: Dictionary) -> int:
 	return best_suit
 
 
-static func _ranks_sorted_by_count_then_points(cards: Array, by_rank: Dictionary) -> Array:
+static func _ranks_sorted_by_count_then_power(cards: Array, by_rank: Dictionary) -> Array:
 	var ranks: Array = by_rank.keys()
 	ranks.sort_custom(func(a, b):
 		if by_rank[a].size() != by_rank[b].size():
 			return by_rank[a].size() > by_rank[b].size()
-		return int(cards[by_rank[a][0]]["points"]) > int(cards[by_rank[b][0]]["points"]))
+		return _sum_top_power(cards, by_rank[a], by_rank[a].size()) \
+			> _sum_top_power(cards, by_rank[b], by_rank[b].size()))
 	return ranks
+
+
+static func _ranks_with_min_count(cards: Array, by_rank: Dictionary, min_count: int) -> Array:
+	var out: Array = []
+	for rank in by_rank.keys():
+		if by_rank[rank].size() >= min_count:
+			out.append(rank)
+	out.sort_custom(func(a, b):
+		var pa := _sum_top_power(cards, by_rank[a], min_count)
+		var pb := _sum_top_power(cards, by_rank[b], min_count)
+		if pa != pb:
+			return pa > pb
+		return int(a) > int(b))
+	return out
+
+
+static func _sum_top_power(cards: Array, indices: Array, n: int) -> int:
+	var best := _best_n_of_rank(cards, indices, n)
+	var total := 0
+	for i in best:
+		total += PRDeck.card_power(cards[int(i)])
+	return total
 
 
 static func _indices_for_count(by_rank: Dictionary, ranks: Array, count: int) -> Array:
@@ -248,16 +269,6 @@ static func _indices_for_count(by_rank: Dictionary, ranks: Array, count: int) ->
 		if by_rank[rank].size() >= count:
 			return by_rank[rank].duplicate()
 	return []
-
-
-static func _pair_ranks(cards: Array, by_rank: Dictionary) -> Array:
-	var pairs: Array = []
-	for rank in by_rank.keys():
-		if by_rank[rank].size() >= 2:
-			pairs.append(rank)
-	pairs.sort_custom(func(a, b):
-		return int(cards[by_rank[a][0]]["points"]) > int(cards[by_rank[b][0]]["points"]))
-	return pairs
 
 
 static func _full_house_indices(cards: Array, by_rank: Dictionary) -> Array:
@@ -274,11 +285,42 @@ static func _full_house_indices(cards: Array, by_rank: Dictionary) -> Array:
 			indices.append_array(_best_n_of_rank(cards, by_rank[pair_rank], 2))
 			var pts := 0
 			for i in indices:
-				pts += int(cards[i]["points"])
+				pts += PRDeck.card_power(cards[int(i)])
 			if pts > best_points:
 				best_points = pts
 				best = indices
 	return best
+
+
+static func _quads_pair_indices(cards: Array, by_rank: Dictionary) -> Array:
+	var best: Array = []
+	var best_points := -1
+	for quad_rank in by_rank.keys():
+		if by_rank[quad_rank].size() < 4:
+			continue
+		for pair_rank in by_rank.keys():
+			if pair_rank == quad_rank or by_rank[pair_rank].size() < 2:
+				continue
+			var indices: Array = []
+			indices.append_array(_best_n_of_rank(cards, by_rank[quad_rank], 4))
+			indices.append_array(_best_n_of_rank(cards, by_rank[pair_rank], 2))
+			var pts := 0
+			for i in indices:
+				pts += PRDeck.card_power(cards[int(i)])
+			if pts > best_points:
+				best_points = pts
+				best = indices
+	return best
+
+
+static func _double_trips_indices(cards: Array, by_rank: Dictionary) -> Array:
+	var sam_ranks := _ranks_with_min_count(cards, by_rank, 3)
+	if sam_ranks.size() < 2:
+		return []
+	var indices: Array = []
+	indices.append_array(_best_n_of_rank(cards, by_rank[sam_ranks[0]], 3))
+	indices.append_array(_best_n_of_rank(cards, by_rank[sam_ranks[1]], 3))
+	return indices
 
 
 static func _straight_indices(cards: Array, by_rank: Dictionary, sequence: Array,
@@ -301,7 +343,7 @@ static func _best_straight4(cards: Array, by_rank: Dictionary,
 			continue
 		var pts := 0
 		for i in indices:
-			pts += int(cards[i]["points"])
+			pts += PRDeck.card_power(cards[int(i)])
 		if pts > best_points:
 			best_points = pts
 			best = indices
@@ -317,16 +359,14 @@ static func _flush_indices(cards: Array, by_suit: Dictionary, count: int) -> Arr
 		var indices := _best_n_of_rank(cards, by_suit[suit], count)
 		var pts := 0
 		for i in indices:
-			pts += int(cards[i]["points"])
+			pts += PRDeck.card_power(cards[int(i)])
 		if pts > best_points:
 			best_points = pts
 			best = indices
 	return best
 
 
-## Icon nhóm của từng lá: lá thuộc bao nhiêu combo thì hiện đủ bấy nhiêu
-## icon (lỗi đã sửa ở bản web 2026-12-11, giữ nguyên luật ở đây).
-## Trả về Dictionary: vị trí lá -> Array[String] các group.
+## Icon nhóm của từng lá: lá thuộc bao nhiêu Hợp Chiêu thì hiện đủ bấy nhiêu icon nhóm.
 static func groups_per_card(combos: Array, card_count: int) -> Dictionary:
 	var out := {}
 	for i in range(card_count):

@@ -57,3 +57,4 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [50. Đồng bộ thảo luận hệ thống Kiếm / Quyền / Ám Khí lên GitHub (2026-12-12)](changelog/0050-ng-b-tho-lun-h-thng-kim-quyn-m-kh-ln-github-2026-12-12.md)
 - [51. Hệ thống Kiếm/Quyền/Ám Khí: tiến trình 3 màn, Tinh Thông Võ Học, bản đồ (2026-12-12)](changelog/0051-h-thng-kim-quyn-m-kh-tin-trnh-3-mn-tinh-thng-v-hc-bn-2026-12.md)
 - [52. Bảng điểm, Giáp, đổi bài, kinh nghiệm, cân bằng màn 1, máu 2001 (2026-12-13)](changelog/0052-bng-im-gip-i-bi-kinh-nghim-cn-bng-mn-1-mu-2001-2026-12-13.md)
+- [53. Triển khai hệ thống Kiếm / Quyền / Ám Khí — Màn 1 vào Godot 4.8 (2026-12-13)](changelog/0053-trien-khai-he-thong-kiem-quyen-am-khi-man-1.md)

@@ -89,11 +89,11 @@ static func gain_shield(layers: Array, amount: int, turns: int = 1) -> Array:
 	return out
 
 
-## Giáp từ lá không đánh: tổng điểm lá không đánh x hệ số giáp.
-static func shield_from_unplayed(unplayed_cards: Array, multiplier: float = 1.0) -> int:
+## Giáp từ lá không đánh: tổng Công lá không đánh × hệ số giáp (×2 Màn 1, ×3 sau Boss 1, ×5 sau Boss 2).
+static func shield_from_unplayed(unplayed_cards: Array, multiplier: float = 2.0) -> int:
 	var pts := 0
 	for card in unplayed_cards:
-		pts += int(card["points"])
+		pts += PRDeck.card_power(card)
 	return int(round(float(pts) * multiplier))
 
 
