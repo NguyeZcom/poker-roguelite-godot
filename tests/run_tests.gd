@@ -301,14 +301,30 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 	state.redraws_left = 7
 	state.use_consumable("dan_doi_bai")
 	_check("dan_doi_bai caps redraws at 8", state.redraws_left == 8, str(state.redraws_left))
-	# Thủ (không chọn lá nào): 0 sát thương, nhận Giáp = tổng Công cả tay ×2.
+	# Thủ (không chọn lá nào): 0 sát thương, nhận Giáp = tổng Công cả tay ×2, và giữ nguyên tay bài qua lượt sau.
+	var hand_before_defend: Array = state.hand.duplicate(true)
 	var expected_defend_shield := PRStatusEffects.shield_from_unplayed(state.hand, state.shield_multiplier)
 	var def_res := state.play_cards([])
 	_check("defend (empty selection) deals 0 dmg and gains full hand shield",
 		int(def_res["total_before_shield"]) == 0
 		and int(def_res["shield_gain"]) == expected_defend_shield
 		and expected_defend_shield > 0)
-	# Ra Chiêu gây sát thương.
+	_check("unplayed cards are kept on hand across turns (defend keeps all 5)",
+		state.hand.size() == hand_before_defend.size()
+		and String(state.hand[0]["id"]) == String(hand_before_defend[0]["id"])
+		and String(state.hand[4]["id"]) == String(hand_before_defend[4]["id"]))
+	# Đánh 3 lá đầu, giữ lại lá Thần Thông ở vị trí 4 -> sang lượt sau lá Thần Thông vẫn nằm trên tay + rút bù đủ 5 lá.
+	state.hand[4] = PRDeck.make_than_thong()
+	var partial_res := state.play_cards([0, 1, 2])
+	var has_kept_wild := false
+	for c in state.hand:
+		if int(c.get("rank", -1)) == 0:
+			has_kept_wild = true
+			break
+	_check("kept Than Thong persists to next turn and hand refills to 5",
+		int(partial_res["total_before_shield"]) > 0
+		and state.hand.size() == 5 and has_kept_wild)
+	# Ra Chiêu cả 5 lá gây sát thương.
 	var res := state.play_cards([0, 1, 2, 3, 4])
 	_check("play cards deals positive damage", int(res["total_before_shield"]) > 0)
 

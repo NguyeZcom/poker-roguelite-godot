@@ -61,6 +61,7 @@ var redraw_gain_per_turn := 2
 var redraw_cap := 8
 var redraw_mode := "selected"       # "selected" | "unselected"
 var auto_damage_preview := true
+var allow_view_draw_pile := true    # Option trong ⚙: cho phép xem danh sách bài còn lại trong Chồng rút
 var guaranteed_crit_next := false
 var shield_layers: Array = []
 var shield_multiplier := 2.0        # ×2 Màn 1, ×3 sau Boss 1, ×5 sau Boss 2
@@ -426,10 +427,20 @@ func resolve_player_action(selected_indices: Array) -> Dictionary:
 	shield_layers = PRStatusEffects.gain_shield(shield_layers,
 		int(result["shield_gain"]), 1 + shield_duration_bonus)
 
-	# Bỏ cả tay bài, rút tay mới ở đầu lượt sau.
-	for card in hand:
-		discard_pile.append(card)
-	hand = []
+	# Chỉ đưa các lá ĐÃ ĐÁNH vào chồng bỏ; các lá KHÔNG ĐÁNH giữ nguyên trên tay qua lượt sau (vd: để dành Thần Thông).
+	var played_idx_set := {}
+	var clamped_indices: Array = selected_indices.slice(0, mini(play_limit, selected_indices.size()))
+	for raw_idx in clamped_indices:
+		var idx := int(raw_idx)
+		if idx >= 0 and idx < hand.size():
+			played_idx_set[idx] = true
+	var kept_hand: Array = []
+	for i in range(hand.size()):
+		if played_idx_set.has(i):
+			discard_pile.append(hand[i])
+		else:
+			kept_hand.append(hand[i])
+	hand = kept_hand
 
 	result["enemy_hp_after"] = enemy_hp
 	result["enemy_defeated"] = enemy_hp <= 0
