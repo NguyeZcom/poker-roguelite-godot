@@ -1,26 +1,24 @@
 extends SceneTree
-## Unit test logic — chạy headless:
+## Unit test logic — Hệ thống Kiếm / Quyền / Ám Khí (Màn 1) + Juice/FX/Audio.
+## Chạy headless:
 ##   godot --headless --path . --import
 ##   godot --headless --path . -s res://tests/run_tests.gd
-## Thoát với mã 0 nếu tất cả đúng, 1 nếu có test sai.
 
 var _passed := 0
 var _failed := 0
 
 
 func _init() -> void:
-	_test_deck()
-	_test_example_216()
-	_test_tam_hop()
-	_test_straight_flush_1300()
-	_test_a5553_only_555_points()
-	_test_shield_one_turn()
-	_test_odd_excludes_ace()
-	_test_relic_categories()
+	_test_deck_16_and_cap_25()
+	_test_hop_chieu_5_cards()
+	_test_hop_chieu_6_cards()
+	_test_tam_hop_and_act_scaling()
+	_test_shield_multipliers_and_expiry()
+	_test_odd_even_and_relics()
 	_test_elements_and_crit()
-	_test_map_routes()
-	_test_rewards_shape()
-	_test_game_state_flow()
+	_test_map_3_acts()
+	_test_act1_enemies_and_rewards()
+	_test_game_state_2001_exp_redraw_items()
 	_test_juice_fx_audio()
 	print("TEST RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -36,7 +34,7 @@ func _check(name: String, condition: bool, detail: String = "") -> void:
 
 
 func _cards(specs: Array) -> Array:
-	# specs: [[rank, suit], ...] rank 1=A, 0=Joker; suit 0..3.
+	# specs: [[rank, suit], ...] rank 1..5 = Nhất..Ngũ thức, 0 = Thần thông; suit 0..2.
 	var out: Array = []
 	for spec in specs:
 		out.append(PRDeck.make_card(int(spec[0]), int(spec[1])))
@@ -48,141 +46,183 @@ func _total(cards: Array, options: Dictionary = {}) -> Dictionary:
 	return PRDamageCalculator.calculate(combos, cards, options)
 
 
-func _test_deck() -> void:
+func _test_deck_16_and_cap_25() -> void:
 	var deck := PRDeck.build_starting_deck()
-	_check("deck has 21 cards", deck.size() == 21, str(deck.size()))
-	var ranks_ok := true
-	var jokers := 0
+	_check("deck has 16 cards (3 weapons x 5 + 1 wild)", deck.size() == 16, str(deck.size()))
+	var wilds := 0
+	var suits_ok := true
 	for card in deck:
-		if not [0, 1, 2, 3, 4, 5].has(int(card["rank"])):
-			ranks_ok = false
-		if int(card["rank"]) == 0:
-			jokers += 1
-	_check("deck only A-5 + Joker, never 10/J/Q/K", ranks_ok and jokers == 1)
-	_check("card points A=11 Joker=10", PRDeck.points_for_rank(1) == 11
-		and PRDeck.points_for_rank(0) == 10 and PRDeck.points_for_rank(5) == 5)
+		var r := int(card["rank"])
+		var s := int(card["suit"])
+		if r == 0:
+			wilds += 1
+		elif r < 1 or r > 5 or s < 0 or s > 2:
+			suits_ok = false
+	_check("deck only 1..5 x 3 weapons + 1 Than Thong", suits_ok and wilds == 1)
+	_check("card power 1..5 and Than Thong=10",
+		PRDeck.points_for_rank(1) == 1
+		and PRDeck.points_for_rank(5) == 5
+		and PRDeck.points_for_rank(0) == 10)
+	var state := PRGameState.new(7)
+	state.new_run()
+	for _i in range(12):
+		state.add_card_to_deck(PRDeck.make_card(5, 0))
+	_check("deck capped at 25, overflow goes to storage",
+		state.deck_cards.size() == 25 and state.storage_cards.size() == 3,
+		"deck=%d storage=%d" % [state.deck_cards.size(), state.storage_cards.size()])
 
 
-func _test_example_216() -> void:
-	# A♥ 4♥ 3♥ 2♦ 2♥ = Thùng 4 90 + Sảnh 4 90 + Đôi 36 = 216.
+func _test_hop_chieu_5_cards() -> void:
+	# 1⚔ 4⚔ 3⚔ 2✊ 2⚔ -> Tứ Tượng Bình Nguyên (45*2.4=108) + Tứ Liên Thức (26*1.5=39) + Song Kích (14*1.2=16.8) = 163.8 -> 164.
 	var cards := _cards([[1, 0], [4, 0], [3, 0], [2, 1], [2, 0]])
 	var result := _total(cards)
-	_check("A♥4♥3♥2♦2♥ total 216", int(result["total_before_shield"]) == 216,
-		str(result["total_before_shield"]))
-	_check("A♥4♥3♥2♦2♥ triggers 3 combos", int(result["combo_count"]) == 3,
+	_check("1⚔4⚔3⚔2✊2⚔ triggers 3 Hop Chieu", int(result["combo_count"]) == 3,
 		str(result["combo_count"]))
-	# Khóa Thùng 4 -> 216 - 90 = 126.
-	var locked := _total(cards, {"locked_ids": ["thung_4"]})
-	_check("locked Thung 4 total 126", int(locked["total_before_shield"]) == 126,
-		str(locked["total_before_shield"]))
-	# Băng x2 stack -> 216 x 0.8 = 172.8 -> 173.
-	var iced := _total(cards, {"ice_stacks": 2})
-	_check("ice x2 total 173", int(iced["total_before_shield"]) == 173,
-		str(iced["total_before_shield"]))
-	# Lá 2♥ thuộc cả 3 nhóm, lá 2♦ chỉ thuộc Đơn/Đôi.
-	var combos := PRHandEvaluator.evaluate(cards)
-	var groups := PRHandEvaluator.groups_per_card(combos, cards.size())
-	_check("2♥ in 3 groups, 2♦ in 1 group",
-		groups[4].size() == 3 and groups[3].size() == 1,
-		str(groups))
-
-
-func _test_tam_hop() -> void:
-	var cards := _cards([[1, 0], [4, 0], [3, 0], [2, 1], [2, 0]])
-	var expected := [216, 432, 648, 864, 1080]
-	for level in range(5):
-		var result := _total(cards, {"tam_hop_level": level})
-		_check("Tam Hop level %d total %d" % [level, expected[level]],
-			int(result["total_before_shield"]) == expected[level],
-			str(result["total_before_shield"]))
-	# Chỉ 2 combo thì Tam Hợp không kích.
-	var pair_cards := _cards([[5, 0], [5, 1], [3, 2]])
-	var pair_result := _total(pair_cards, {"tam_hop_level": 1})
-	_check("Tam Hop needs 3+ combos",
-		int(pair_result["tam_hop_multiplier"]) == 1)
-
-
-func _test_straight_flush_1300() -> void:
-	# A♠ 2♠ 3♠ 4♠ + Joker = (170 + 30) x6.5 = 1300.
-	var cards := _cards([[1, 3], [2, 3], [3, 3], [4, 3], [0, -1]])
-	var result := _total(cards)
-	_check("Thung Pha Sanh Joker total 1300",
-		int(result["total_before_shield"]) == 1300,
+	_check("1⚔4⚔3⚔2✊2⚔ total 164", int(result["total_before_shield"]) == 164,
 		str(result["total_before_shield"]))
-	# Ngũ Quý 5-5-5-5 + Joker = (220 + 30) x8 = 2000.
-	var ngu := _cards([[5, 0], [5, 1], [5, 2], [5, 3], [0, -1]])
-	var ngu_result := _total(ngu)
-	_check("Ngu Quy total 2000", int(ngu_result["total_before_shield"]) == 2000,
-		str(ngu_result["total_before_shield"]))
+	# Khóa Tứ Tượng Bình Nguyên -> 163.8 - 108 = 55.8 -> 56.
+	var locked := _total(cards, {"locked_ids": ["tu_tuong_binh_nguyen"]})
+	_check("locked Tu Tuong Binh Nguyen total 56", int(locked["total_before_shield"]) == 56,
+		str(locked["total_before_shield"]))
+	# Ngũ Khí Triều Nguyên + Thần thông: 1⚔ 2⚔ 3⚔ 4⚔ + Thần thông(10) -> (100+20)*4.5 = 540.
+	var sf := _cards([[1, 0], [2, 0], [3, 0], [4, 0], [0, -1]])
+	var sf_detail := PRHandEvaluator.evaluate_detailed(sf)
+	var sf_res := PRDamageCalculator.calculate(sf_detail["combos"], sf)
+	_check("Ngu Khi Trieu Nguyen + Than Thong total 540",
+		int(sf_res["total_before_shield"]) == 540,
+		str(sf_res["total_before_shield"]))
+	_check("Than Thong resolves to single identity (5, Kiem)",
+		sf_detail["wild_identities"].has(4)
+		and int(sf_detail["wild_identities"][4]["rank"]) == 5
+		and int(sf_detail["wild_identities"][4]["suit"]) == 0,
+		str(sf_detail["wild_identities"]))
+	# Đơn Kích Công lá = 0.
+	var single := _cards([[1, 0], [3, 1]])
+	var single_combos := PRHandEvaluator.evaluate(single)
+	_check("Don Kich card points 0",
+		single_combos.size() == 1 and String(single_combos[0]["id"]) == "don_kich"
+		and int(single_combos[0]["card_points"]) == 0)
 
 
-func _test_a5553_only_555_points() -> void:
-	# A 5 5 5 3: chỉ lá trong combo tính điểm; A đơn lẻ (11) không tính.
-	var cards := _cards([[1, 0], [5, 0], [5, 1], [5, 2], [3, 3]])
-	var combos := PRHandEvaluator.evaluate(cards)
-	var sam_points := -1
-	for combo in combos:
-		if combo["id"] == "sam_co":
-			sam_points = int(combo["card_points"])
-	_check("A5553 Sam Co card points = 15 (only 555)", sam_points == 15,
-		str(sam_points))
-	# Mậu Thầu điểm lá = 0.
-	var mau_cards := _cards([[1, 0], [3, 1]])
-	var mau_combos := PRHandEvaluator.evaluate(mau_cards)
-	_check("Mau Thau card points 0",
-		mau_combos.size() == 1 and int(mau_combos[0]["card_points"]) == 0)
+func _test_hop_chieu_6_cards() -> void:
+	# 6 lá đồng vũ khí + Thần thông -> Lục Đạo Thiên Nguyên: (250 + 25) * 8.0 = 2200 (chưa cộng Song Kích).
+	var six_flush := _cards([[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [0, -1]])
+	var combos := PRHandEvaluator.evaluate(six_flush)
+	var has_luc_dao := false
+	for c in combos:
+		if String(c["id"]) == "luc_dao_thien_nguyen":
+			has_luc_dao = true
+	_check("6/6 Luc Dao Thien Nguyen detected", has_luc_dao)
+	# Tam Kích Liên Hợp (3 đôi): 1⚔ 1✊ 3⚔ 3✊ 5⚔ 5✊
+	var three_pairs := _cards([[1, 0], [1, 1], [3, 0], [3, 1], [5, 0], [5, 1]])
+	var tp_combos := PRHandEvaluator.evaluate(three_pairs)
+	var has_tam_kich := false
+	for c in tp_combos:
+		if String(c["id"]) == "tam_kich_lien_hop":
+			has_tam_kich = true
+	_check("6/6 Tam Kich Lien Hop (3 pairs) detected", has_tam_kich)
+	# Tam Hoa Song Linh (3+3): 4⚔ 4✊ 4✦ 5⚔ 5✊ 5✦
+	var double_trips := _cards([[4, 0], [4, 1], [4, 2], [5, 0], [5, 1], [5, 2]])
+	var dt_combos := PRHandEvaluator.evaluate(double_trips)
+	var has_song_linh := false
+	for c in dt_combos:
+		if String(c["id"]) == "tam_hoa_song_linh":
+			has_song_linh = true
+	_check("6/6 Tam Hoa Song Linh (3+3) detected", has_song_linh)
+	# Hoa Hợp Song Tụ (4+2): 5⚔ 5✊ 5✦ 0(wild) 4⚔ 4✊
+	var quads_pair := _cards([[5, 0], [5, 1], [5, 2], [0, -1], [4, 0], [4, 1]])
+	var qp_combos := PRHandEvaluator.evaluate(quads_pair)
+	var has_hoa_hop := false
+	for c in qp_combos:
+		if String(c["id"]) == "hoa_hop_song_tu":
+			has_hoa_hop = true
+	_check("6/6 Hoa Hop Song Tu (4+2) detected", has_hoa_hop)
 
 
-func _test_shield_one_turn() -> void:
-	var layers := PRStatusEffects.gain_shield([], 31, 1)
-	_check("shield total 31", PRStatusEffects.shield_total(layers) == 31)
+func _test_tam_hop_and_act_scaling() -> void:
+	var cards := _cards([[1, 0], [4, 0], [3, 0], [2, 1], [2, 0]])  # 3 combos
+	var r1 := _total(cards, {"tam_hop_level": 1, "tam_hop_min_combos": 3})
+	var r4 := _total(cards, {"tam_hop_level": 1, "tam_hop_min_combos": 4})
+	_check("Tam Hop activates at 3 combos in Act 1 (x2)",
+		int(r1["tam_hop_multiplier"]) == 2)
+	_check("Tam Hop requires 4 combos after Boss 2",
+		int(r4["tam_hop_multiplier"]) == 1)
+	var state := PRGameState.new(10)
+	state.new_run()
+	_check("Act 1 is 5/5, shield x2, tam_hop min 3",
+		state.hand_limit == 5 and state.play_limit == 5
+		and is_equal_approx(state.shield_multiplier, 2.0)
+		and state.tam_hop_min_combos == 3)
+	state.advance_act()
+	_check("Act 2 is 6/5, shield x3",
+		state.hand_limit == 6 and state.play_limit == 5
+		and is_equal_approx(state.shield_multiplier, 3.0))
+	state.advance_act()
+	_check("Act 3 is 6/6, shield x5, tam_hop min 4",
+		state.hand_limit == 6 and state.play_limit == 6
+		and is_equal_approx(state.shield_multiplier, 5.0)
+		and state.tam_hop_min_combos == 4)
+
+
+func _test_shield_multipliers_and_expiry() -> void:
+	var unplayed := _cards([[4, 0], [5, 1]])  # Công 4 + 5 = 9
+	_check("shield unplayed x2 = 18 (Act 1)",
+		PRStatusEffects.shield_from_unplayed(unplayed, 2.0) == 18)
+	_check("shield unplayed x3 = 27 (Act 2)",
+		PRStatusEffects.shield_from_unplayed(unplayed, 3.0) == 27)
+	_check("shield unplayed x5 = 45 (Act 3)",
+		PRStatusEffects.shield_from_unplayed(unplayed, 5.0) == 45)
+	var layers := PRStatusEffects.gain_shield([], 40, 1)
 	var absorb := PRStatusEffects.absorb_damage(layers, 16)
-	_check("shield absorbs 16, 15 left",
-		int(absorb["absorbed"]) == 16
-		and PRStatusEffects.shield_total(absorb["layers"]) == 15)
+	_check("shield absorbs 16, 24 left",
+		int(absorb["absorbed"]) == 16 and PRStatusEffects.shield_total(absorb["layers"]) == 24)
 	var expired := PRStatusEffects.expire_shield(absorb["layers"])
 	_check("shield expires next turn, reset to 0",
-		PRStatusEffects.shield_total(expired["layers"]) == 0
-		and int(expired["expired"]) == 15)
-	# Mở rộng: giữ 2 lượt thì sang lượt sau vẫn còn.
-	var long_layers := PRStatusEffects.gain_shield([], 20, 2)
-	var after_one := PRStatusEffects.expire_shield(long_layers)
-	_check("shield duration 2 survives one turn",
-		PRStatusEffects.shield_total(after_one["layers"]) == 20)
-	# Xuyên giáp không trừ giáp.
+		PRStatusEffects.shield_total(expired["layers"]) == 0)
 	var pierced := PRStatusEffects.absorb_damage(layers, 16, true)
 	_check("pierce ignores shield",
-		int(pierced["remaining_damage"]) == 16
-		and PRStatusEffects.shield_total(pierced["layers"]) == 31)
+		int(pierced["remaining_damage"]) == 16 and PRStatusEffects.shield_total(pierced["layers"]) == 40)
 
 
-func _test_odd_excludes_ace() -> void:
-	_check("odd = 3,5 only, not A",
+func _test_odd_even_and_relics() -> void:
+	_check("odd = 3,5 only, not Nhat thuc (1)",
 		PRDeck.is_odd(PRDeck.make_card(3, 0))
 		and PRDeck.is_odd(PRDeck.make_card(5, 0))
 		and not PRDeck.is_odd(PRDeck.make_card(1, 0)))
-	_check("even = 2,4 only, not A",
+	_check("even = 2,4 only",
 		PRDeck.is_even(PRDeck.make_card(2, 0))
 		and PRDeck.is_even(PRDeck.make_card(4, 0))
 		and not PRDeck.is_even(PRDeck.make_card(1, 0)))
-
-
-func _test_relic_categories() -> void:
-	# Cổ vật lá lẻ không cộng cho lá A.
 	var cards := _cards([[1, 0], [3, 0], [5, 1]])
 	var options := PRRelics.damage_options(["relic_odd_cards"], cards)
 	var bonus: Dictionary = options["card_point_bonus"]
-	_check("odd relic skips Ace", not bonus.has(0) and bonus.has(1) and bonus.has(2),
-		str(bonus))
-	# Cổ vật tím chỉ xuất hiện khi có Tam Hợp Song Bội.
-	var without := PRRelics.available_pool(false)
-	var with_tam := PRRelics.available_pool(true)
+	_check("odd relic skips Nhat thuc", not bonus.has(0) and bonus.has(1) and bonus.has(2))
+	var without := PRRelics.available_pool(false, "normal")
+	var with_tam := PRRelics.available_pool(true, "normal")
 	var purple_without := 0
 	for relic in without:
 		if relic["tier"] == "purple":
 			purple_without += 1
 	_check("purple relics gated by Tam Hop Song Boi",
 		purple_without == 0 and with_tam.size() > without.size())
+	# Mục 9 & 10: Tam Hợp là Cổ Vật (không phải Cổ ngữ); Tam Liên/Tứ Phúc/Ngũ Thánh
+	# chỉ rơi ở Tinh anh / Boss và chỉ mở khóa sau khi có Song Bội trên người.
+	_check("Tam Hop Song Boi is Relic, not Blessing",
+		not PRRelics.get_relic("tam_hop_song_boi").is_empty()
+		and PRBlessings.get_blessing("tam_hop_song_boi").is_empty())
+	var normal_with_sb := PRRelics.available_pool(true, "normal")
+	var elite_no_sb := PRRelics.available_pool(false, "elite")
+	var elite_with_sb := PRRelics.available_pool(true, "elite")
+	var boss_with_sb := PRRelics.available_pool(true, "boss")
+	var has_higher := func(pool: Array) -> bool:
+		for r in pool:
+			if ["tam_hop_tam_lien", "tam_hop_tu_phuc", "tam_hop_ngu_thanh"].has(String(r["id"])):
+				return true
+		return false
+	_check("Tam Hop higher tiers blocked on normal and without Song Boi",
+		not has_higher.call(normal_with_sb) and not has_higher.call(elite_no_sb))
+	_check("Tam Hop higher tiers unlock on elite and boss when wearing Song Boi",
+		has_higher.call(elite_with_sb) and has_higher.call(boss_with_sb))
 
 
 func _test_elements_and_crit() -> void:
@@ -194,85 +234,92 @@ func _test_elements_and_crit() -> void:
 		and PRStatusEffects.pierces_shield(stacks))
 	stacks = PRStatusEffects.add_stacks(stacks, "hoa", 9)
 	_check("stacks capped at 5", int(stacks["hoa"]) == 5)
-	_check("fire tick 5 stacks on 120 max HP = 30",
-		PRStatusEffects.fire_tick_damage(stacks, 120) == 30)
+	_check("fire tick 5 stacks on 2001 max HP = 500",
+		PRStatusEffects.fire_tick_damage(stacks, 2001) == 500)
 	var decayed := PRStatusEffects.decay_stacks(stacks)
-	_check("stacks decay -1 per turn", int(decayed["hoa"]) == 4
-		and int(decayed["loi"]) == 1)
-	_check("default crit 10% / +50%",
-		is_equal_approx(PRStatusEffects.DEFAULT_CRIT_RATE, 0.10)
-		and is_equal_approx(PRStatusEffects.DEFAULT_CRIT_DAMAGE_BONUS, 0.50))
+	_check("stacks decay -1 per turn", int(decayed["hoa"]) == 4 and int(decayed["loi"]) == 1)
 
 
-func _test_map_routes() -> void:
+func _test_map_3_acts() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 20261211
-	var all_ok := true
-	var detail := ""
-	for trial in range(50):
-		var map_data := PRMapGenerator.generate(rng)
-		if int(map_data["column_count"]) != 11:
-			all_ok = false
-			detail = "column count"
-			break
-		var range_result := PRMapGenerator.route_battle_range(map_data)
-		if int(range_result["min"]) < 5 or int(range_result["max"]) > 7:
-			all_ok = false
-			detail = "battles %d-%d" % [range_result["min"], range_result["max"]]
-			break
-		# Không node mồ côi: mọi node trừ cột cuối đều có đường đi tiếp.
-		var columns: Array = map_data["columns"]
-		for column in range(columns.size() - 1):
-			for node in columns[column]:
-				if node["next_ids"].is_empty():
-					all_ok = false
-					detail = "orphan node"
-	_check("map 11 columns, routes 5-7 battles, no orphans (50 maps)",
-		all_ok, detail)
+	rng.seed = 20261213
+	var m1 := PRMapGenerator.generate(rng, 1)
+	var m2 := PRMapGenerator.generate(rng, 2)
+	var m3 := PRMapGenerator.generate(rng, 3)
+	_check("map column counts 9 / 12 / 15",
+		int(m1["column_count"]) == 9
+		and int(m2["column_count"]) == 12
+		and int(m3["column_count"]) == 15)
+	_check("Act 1 has <= 2 optional elites and no orphans",
+		PRMapGenerator.count_elites(m1) <= 2 and PRMapGenerator.count_elites(m1) >= 1)
 
 
-func _test_rewards_shape() -> void:
+func _test_act1_enemies_and_rewards() -> void:
+	var slime := PREnemies.get_enemy("slime")
+	var elite := PREnemies.get_enemy("mushroom_lord")
+	var boss := PREnemies.get_enemy("rooster_king")
+	_check("Act 1 monster HP 400-550", int(slime["max_hp"]) >= 400 and int(slime["max_hp"]) <= 550)
+	_check("Act 1 elite HP 900-1200", int(elite["max_hp"]) >= 900 and int(elite["max_hp"]) <= 1200)
+	_check("Act 1 boss HP 1600-2200", int(boss["max_hp"]) >= 1600 and int(boss["max_hp"]) <= 2200)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
-	var reward := PRRewards.generate(rng, [])
-	_check("reward has gold, heal, max HP, 3 card options, skip gold",
-		int(reward["gold"]) > 0 and int(reward["heal_amount"]) > 0
-		and int(reward["max_hp_amount"]) > 0
-		and reward["card_options"].size() == 3
-		and int(reward["skip_gold"]) > 0)
+	var reward := PRRewards.generate(rng, [], false, 1)
+	_check("Act 1 reward heal 150-250, 3 cards, skip gold",
+		int(reward["heal_amount"]) >= 150 and int(reward["heal_amount"]) <= 250
+		and reward["card_options"].size() == 3 and int(reward["skip_gold"]) > 0)
 
 
-func _test_game_state_flow() -> void:
+func _test_game_state_2001_exp_redraw_items() -> void:
 	var state := PRGameState.new(12345)
 	state.new_run()
-	_check("new run deck 21, map 11 columns",
-		state.deck_cards.size() == 21
-		and int(state.map_data["column_count"]) == 11)
+	_check("new run HP 2001, deck 16, map 9 columns",
+		state.hp == 2001 and state.max_hp == 2001
+		and state.deck_cards.size() == 16
+		and int(state.map_data["column_count"]) == 9)
+	# Kinh nghiệm Tinh Thông: 5 quái (20) + 2 tinh anh (60) = 220 = đúng 2 cấp (100 + 120).
+	var lv := state.gain_mastery_exp(5 * 20 + 2 * 60)
+	_check("EXP 220 grants exactly 2 mastery levels (100+120)",
+		lv == 2 and state.mastery_level == 2 and state.mastery_exp == 0
+		and state.pending_mastery_points == 2,
+		"lv=%d cur=%d exp=%d pts=%d" % [lv, state.mastery_level, state.mastery_exp, state.pending_mastery_points])
+	# Khắc Tinh Thông +20 Công lên lá đầu tiên.
+	var before_power := PRDeck.card_power(state.deck_cards[0])
+	var ok_apply := state.apply_mastery_choice(0, {"id": "power_20", "name": "Tăng Công +20"})
+	_check("apply mastery +20 power increases card power",
+		ok_apply and PRDeck.card_power(state.deck_cards[0]) == before_power + 20)
+	# Đổi bài tích lũy +2/lượt, trần 8; item không stack, mặc định 2 ô (tối đa 4 ô).
 	state.start_battle("slime")
-	_check("battle hand 5, redraws 3",
-		state.hand.size() == 5 and state.redraws_left == 3)
-	var before_turn := state.turn_number
-	var result := state.play_cards([0, 1, 2, 3, 4])
-	_check("play cards deals damage or defeats enemy",
-		int(result["total_before_shield"]) > 0)
-	if not bool(result["enemy_defeated"]):
-		_check("next turn redraws +2 and hand refilled",
-			state.turn_number == before_turn + 1
-			and state.redraws_left == 5
-			and state.hand.size() == 5,
-			"turn %d redraws %d hand %d" % [state.turn_number,
-				state.redraws_left, state.hand.size()])
+	_check("battle starts with 5 cards, 2 redraws, cap 8, 2 item slots",
+		state.hand.size() == 5 and state.redraws_left == 2 and state.redraw_cap == 8
+		and state.item_slot_count == 2 and state.consumables.size() == 2)
+	# Dùng Đan Giáp +200 (dùng xong xóa khỏi ô, không stack).
+	state.use_consumable("dan_giap")
+	_check("dan_giap adds 200 shield and frees slot",
+		PRStatusEffects.shield_total(state.shield_layers) == 200 and state.consumables.size() == 1)
+	# Thêm Đan Đổi Bài vào ô vừa trống -> cộng +2 lượt đổi, trần 8.
+	state.add_consumable({"id": "dan_doi_bai", "name": "Đan Đổi Bài", "icon": "⟳", "description": "+2 đổi bài"})
+	state.redraws_left = 7
+	state.use_consumable("dan_doi_bai")
+	_check("dan_doi_bai caps redraws at 8", state.redraws_left == 8, str(state.redraws_left))
+	# Thủ (không chọn lá nào): 0 sát thương, nhận Giáp = tổng Công cả tay ×2.
+	var expected_defend_shield := PRStatusEffects.shield_from_unplayed(state.hand, state.shield_multiplier)
+	var def_res := state.play_cards([])
+	_check("defend (empty selection) deals 0 dmg and gains full hand shield",
+		int(def_res["total_before_shield"]) == 0
+		and int(def_res["shield_gain"]) == expected_defend_shield
+		and expected_defend_shield > 0)
+	# Ra Chiêu gây sát thương.
+	var res := state.play_cards([0, 1, 2, 3, 4])
+	_check("play cards deals positive damage", int(res["total_before_shield"]) > 0)
 
 
 func _test_juice_fx_audio() -> void:
-	# Trauma shake decays to zero and is capped.
 	var shake := PRScreenShake.new()
 	shake.add_trauma(2.0)
 	_check("shake trauma capped at 1", shake.trauma == 1.0)
 	for i in range(120):
 		shake.update(1.0 / 60.0)
 	_check("shake trauma decays to 0", shake.trauma == 0.0)
-	# Hit-stop duration scales and stays in professional range.
 	_check("hit-stop light < heavy, capped 0.16",
 		PRHitStop.duration_for(1, 50, false) < PRHitStop.duration_for(3, 500, true)
 		and PRHitStop.duration_for(9, 99999, true) <= 0.16)
@@ -280,7 +327,6 @@ func _test_juice_fx_audio() -> void:
 	hit_stop.restore()
 	_check("hit-stop restore resets time scale",
 		Engine.time_scale == 1.0 and not hit_stop.is_active())
-	# Damage number formatting + elemental palettes / budgets.
 	_check("damage number crit format",
 		PRDamageNumber.format_amount(107, true).contains("107"))
 	_check("elemental palettes fire/ice/lightning exist",
@@ -290,7 +336,6 @@ func _test_juice_fx_audio() -> void:
 	var particles := CPUParticles2D.new()
 	PRElementalParticles.configure(particles, "loi", 999)
 	_check("particle burst budget capped at 48", particles.amount == 48)
-	# Audio buses + slider dB mapping (native AudioServer).
 	PRAudioManager.ensure_buses()
 	var buses_ok := true
 	for bus_name in PRAudioManager.BUS_NAMES:

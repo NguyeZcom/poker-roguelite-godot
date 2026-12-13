@@ -1,43 +1,69 @@
 class_name PRGameState
 extends RefCounted
-## Trạng thái một run + một trận. UI chỉ hiển thị và gọi vào đây;
-## logic tính điểm nằm ở PRHandEvaluator / PRDamageCalculator.
+## Trạng thái một run + một trận — Hệ thống Kiếm / Quyền / Ám Khí (Màn 1).
+## NGUỒN: docs/he-thong-kiem-quyen-am-khi.md mục 7–18, docs/TONG-HOP.md.
 ##
-## Luật đã chốt được cài ở đây:
-## - Đầu trận 3 lượt Đổi bài, sau mỗi lượt +2 lượt Đổi bài.
-## - Đổi bài: đổi lá đã chọn HOẶC lá không chọn (tuỳ chọn bánh răng).
-## - Giáp chỉ 1 turn, đầu lượt sau hết hạn; mở rộng bằng hệ số /
-##   giữ thêm lượt / giáp sẵn đầu lượt (mặc định x1 / +0 / 0).
-## - Chí mạng mặc định 10% / +50% cả hai bên.
-## - Nguyên tố Băng/Hỏa/Lôi: max 5 stack, -1 mỗi turn,
-##   Hỏa rút máu đầu lượt theo HP tối đa.
+## Luật đã chốt triển khai:
+## - Khởi đầu: 16 lá (Nhất–Ngũ thức × Kiếm/Quyền/Ám Khí + 1 Thần thông Công 10),
+##   trần bộ bài 25 lá, kho lưu trữ không tính vào trần.
+## - Máu khởi đầu chốt tạm: 2001 HP.
+## - Tiến trình: Màn 1 rút 5 dùng 5/5 (Giáp ×2); qua Boss 1 rút 6 dùng 5/6 (Giáp ×3);
+##   qua Boss 2 rút 6 dùng 6/6 (Giáp ×5, Tam Hợp mốc 4).
+## - Đổi bài: +2/lượt, tích lũy tối đa 8 (có thể sửa bởi cổ ngữ/lời nguyền/cổ vật).
+## - Tinh Thông Võ Học: ống EXP [100,120,150,190,240,300,370,450,540,650] max cấp 10;
+##   quái thường 20, tinh anh 60, sự kiện 30, Boss 80.
+## - Item tiêu hao: tối đa 3/trận (Đan Hồi Máu 300, Đan Giáp 200, Đan Đổi Bài +2).
+
+const STARTING_HP := 2001
+const MASTERY_EXP_TABLE: Array[int] = [100, 120, 150, 190, 240, 300, 370, 450, 540, 650]
+const MAX_MASTERY_LEVEL := 10
+const EXP_BY_SOURCE := {"monster": 20, "elite": 60, "event": 30, "boss": 80}
+const DEFAULT_ITEM_SLOTS := 2
+const MAX_ITEM_SLOTS := 4
 
 var rng := RandomNumberGenerator.new()
 
 # --- Run ---
 var player_name := "NguyeZ.com"
-var max_hp := 120
-var hp := 120
+var act := 1
+var hand_limit := 5
+var play_limit := 5
+var tam_hop_min_combos := 3
+var max_hp := STARTING_HP
+var hp := STARTING_HP
 var gold := 30
-var deck_cards: Array = []       # toàn bộ bộ bài của run
+var than_vat := 0                   # Thần vật — dùng trong quá trình chơi (bàn chi tiết sau)
+var linh_hon := 0                   # Linh hồn — nâng cấp roguelite ngoài trận (bàn chi tiết sau)
+var item_slot_count := DEFAULT_ITEM_SLOTS  # Mặc định 2 ô, tối đa 4 ô
+var deck_cards: Array = []          # tối đa 25 lá
+var storage_cards: Array = []       # kho lưu trữ, không tính vào trần 25
 var relic_ids: Array[String] = []
 var blessing_ids: Array[String] = []
 var curse_ids: Array[String] = []
-var consumables: Array = []      # kho đồ tiêu dùng, 4 slot ở UI
+var consumables: Array = []         # không stack, mỗi ô chứa 1 item
 var map_data: Dictionary = {}
 var map_column := 0
 var losses := 0
+
+# --- Tinh Thông Võ Học ---
+var mastery_level := 0
+var mastery_exp := 0
+var pending_mastery_points := 0
 
 # --- Trận ---
 var draw_pile: Array = []
 var discard_pile: Array = []
 var hand: Array = []
+var last_redrawn_indices: Array[int] = []
 var turn_number := 1
-var redraws_left := 3
-var redraw_mode := "selected"    # "selected" | "unselected"
+var redraws_left := 2
+var redraw_gain_per_turn := 2
+var redraw_cap := 8
+var redraw_mode := "selected"       # "selected" | "unselected"
 var auto_damage_preview := true
+var guaranteed_crit_next := false
 var shield_layers: Array = []
-var shield_multiplier := 1.0
+var shield_multiplier := 2.0        # ×2 Màn 1, ×3 sau Boss 1, ×5 sau Boss 2
 var shield_duration_bonus := 0
 var shield_at_turn_start := 0
 var player_stacks: Dictionary = PRStatusEffects.empty_stacks()
@@ -59,22 +85,70 @@ func _init(seed_value: int = 0) -> void:
 
 
 func new_run() -> void:
-	max_hp = 120
+	act = 1
+	hand_limit = 5
+	play_limit = 5
+	tam_hop_min_combos = 3
+	max_hp = STARTING_HP
 	hp = max_hp
 	gold = 30
+	than_vat = 0
+	item_slot_count = DEFAULT_ITEM_SLOTS
 	deck_cards = PRDeck.build_starting_deck()
+	storage_cards = []
 	relic_ids = []
 	blessing_ids = []
 	curse_ids = []
+	mastery_level = 0
+	mastery_exp = 0
+	pending_mastery_points = 0
+	# Không stack: mỗi ô chứa 1 item riêng lẻ; mặc định 2 ô (tối đa 4 ô khi nâng cấp).
 	consumables = [
-		{"id": "cake_heal", "name": "Bánh hồi máu", "count": 1},
-		{"id": "shield_candy", "name": "Kẹo Khiên", "count": 1},
+		{
+			"id": "dan_hoi_mau",
+			"name": "Đan Hồi Máu",
+			"icon": "💊",
+			"description": "Dùng không tốn lượt: hồi ngay 300 HP.",
+		},
+		{
+			"id": "dan_giap",
+			"name": "Đan Giáp",
+			"icon": "🛡",
+			"description": "Dùng không tốn lượt: nhận ngay 200 Giáp trong 1 lượt.",
+		},
 	]
-	map_data = PRMapGenerator.generate(rng)
+	map_data = PRMapGenerator.generate(rng, act)
 	map_column = 0
-	shield_multiplier = 1.0
+	redraw_gain_per_turn = 2
+	redraw_cap = 8
+	shield_multiplier = 2.0
 	shield_duration_bonus = 0
 	shield_at_turn_start = 0
+	guaranteed_crit_next = false
+
+
+## Chuyển màn sau khi hạ Boss 1 hoặc Boss 2 (giữ kiến trúc sẵn cho 3 màn).
+func advance_act() -> void:
+	act = mini(act + 1, 3)
+	if act == 2:
+		hand_limit = 6
+		play_limit = 5
+		shield_multiplier = maxf(shield_multiplier, 3.0)
+	elif act == 3:
+		hand_limit = 6
+		play_limit = 6
+		shield_multiplier = maxf(shield_multiplier, 5.0)
+		tam_hop_min_combos = 4
+	map_data = PRMapGenerator.generate(rng, act)
+	map_column = 0
+
+
+func add_card_to_deck(card: Dictionary) -> bool:
+	if deck_cards.size() < PRDeck.MAX_DECK_SIZE:
+		deck_cards.append(card)
+		return true
+	storage_cards.append(card)
+	return false
 
 
 func start_battle(enemy_id: String) -> void:
@@ -87,14 +161,15 @@ func start_battle(enemy_id: String) -> void:
 	discard_pile = []
 	hand = []
 	turn_number = 1
-	redraws_left = 3
+	redraws_left = mini(redraw_cap, redraw_gain_per_turn)
+	guaranteed_crit_next = false
 	shield_layers = []
 	player_stacks = PRStatusEffects.empty_stacks()
-	_draw_to_five()
+	_draw_to_hand_limit()
 
 
-func _draw_to_five() -> void:
-	while hand.size() < 5:
+func _draw_to_hand_limit() -> void:
+	while hand.size() < hand_limit:
 		if draw_pile.is_empty():
 			if discard_pile.is_empty():
 				break
@@ -103,10 +178,9 @@ func _draw_to_five() -> void:
 		hand.append(draw_pile.pop_back())
 
 
-## Đổi bài: selected_indices là các lá đang chọn trên tay.
-## Chế độ "selected" đổi đúng các lá đó; "unselected" đổi phần còn lại.
-## Chỉ lá được đổi mới thay đổi vị trí; lá không đổi giữ nguyên.
+## Đổi bài mù đúng luật: selected_indices là các lá đang chọn trên tay.
 func redraw(selected_indices: Array) -> bool:
+	last_redrawn_indices = []
 	if redraws_left <= 0:
 		return false
 	var to_replace: Array[int] = []
@@ -118,29 +192,139 @@ func redraw(selected_indices: Array) -> bool:
 	if to_replace.is_empty():
 		return false
 	redraws_left -= 1
+	last_redrawn_indices = to_replace.duplicate()
 	for i in to_replace:
 		discard_pile.append(hand[i])
 		hand[i] = null
 	for i in to_replace:
 		if draw_pile.is_empty():
+			if discard_pile.is_empty():
+				break
 			draw_pile = PRDeck.shuffle_cards(discard_pile, rng)
 			discard_pile = []
 		hand[i] = draw_pile.pop_back()
 	return true
 
 
+## Thêm 1 item vào ô trống (không stack, giới hạn bởi item_slot_count <= 4).
+func add_consumable(item: Dictionary) -> bool:
+	if consumables.size() >= clampi(item_slot_count, 1, MAX_ITEM_SLOTS):
+		return false
+	consumables.append(item.duplicate(true))
+	return true
+
+
+## Dùng item tiêu hao theo vị trí ô hoặc theo id (không tốn lượt đánh, dùng xong mất ô đó).
+func use_consumable(item_id: String, slot_index: int = -1) -> bool:
+	var idx := -1
+	if slot_index >= 0 and slot_index < consumables.size() and String(consumables[slot_index]["id"]) == item_id:
+		idx = slot_index
+	else:
+		for i in range(consumables.size()):
+			if String(consumables[i]["id"]) == item_id:
+				idx = i
+				break
+	if idx == -1:
+		return false
+	consumables.remove_at(idx)
+	match item_id:
+		"dan_hoi_mau":
+			hp = mini(max_hp, hp + 300)
+		"dan_giap":
+			shield_layers = PRStatusEffects.gain_shield(
+				shield_layers, 200, 1 + shield_duration_bonus)
+		"dan_doi_bai":
+			redraws_left = mini(redraw_cap, redraws_left + 2)
+		"dan_bao_kich":
+			guaranteed_crit_next = true
+	return true
+
+
+## Cộng kinh nghiệm Tinh Thông Võ Học (mục 15).
+func gain_mastery_exp(amount: int) -> int:
+	if amount <= 0 or mastery_level >= MAX_MASTERY_LEVEL:
+		return 0
+	mastery_exp += amount
+	var levels_gained := 0
+	while mastery_level < MAX_MASTERY_LEVEL:
+		var need := MASTERY_EXP_TABLE[mastery_level]
+		if mastery_exp < need:
+			break
+		mastery_exp -= need
+		mastery_level += 1
+		pending_mastery_points += 1
+		levels_gained += 1
+	return levels_gained
+
+
+func current_exp_requirement() -> int:
+	if mastery_level >= MAX_MASTERY_LEVEL:
+		return MASTERY_EXP_TABLE[MAX_MASTERY_LEVEL - 1]
+	return MASTERY_EXP_TABLE[mastery_level]
+
+
+## Sinh 3 lựa chọn ngẫu nhiên từ kho Tinh Thông Võ Học (mục 10) cho 1 lá bài.
+func generate_mastery_choices(card: Dictionary) -> Array:
+	var pool: Array = [
+		{"id": "power_20", "name": "Tăng Công +20", "description": "Cộng vĩnh viễn +20 Công cho lá này."},
+		{"id": "nhat_thuc_van_tinh", "name": "Nhất Thức Vạn Tinh", "description": "Nhân ×3 Công cơ bản của lá này."},
+		{"id": "bao_ho", "name": "Phù Phép Bảo Hộ", "description": "Khi lá nằm trong ≥2 Hợp Chiêu, tạo Giáp = 10% sát thương lá."},
+		{"id": "hap_tinh", "name": "Hấp Tinh Đại Pháp", "description": "Khi lá nằm trong ≥3 Hợp Chiêu, hồi máu = 10% sát thương lá."},
+	]
+	if int(card.get("rank", 0)) > 0:
+		var cur_suit := int(card.get("suit", 0))
+		var other_suit := (cur_suit + 1) % PRDeck.WEAPON_COUNT
+		pool.append({
+			"id": "chuyen_doi_%d" % other_suit,
+			"extra_suit": other_suit,
+			"name": "Thuật Thức Chuyển Đổi (%s)" % PRDeck.SUIT_NAMES[other_suit],
+			"description": "Lá này đồng thời được tính là vũ khí %s." % PRDeck.SUIT_NAMES[other_suit],
+		})
+	var shuffled := PRDeck.shuffle_cards(pool, rng)
+	return shuffled.slice(0, mini(3, shuffled.size()))
+
+
+func apply_mastery_choice(deck_index: int, choice: Dictionary) -> bool:
+	if pending_mastery_points <= 0 or deck_index < 0 or deck_index >= deck_cards.size():
+		return false
+	var card: Dictionary = deck_cards[deck_index]
+	var cid := String(choice.get("id", ""))
+	if cid == "power_20":
+		card["bonus_points"] = int(card.get("bonus_points", 0)) + 20
+	elif cid == "nhat_thuc_van_tinh":
+		card["base_mult_factor"] = maxi(1, int(card.get("base_mult_factor", 1))) * 3
+	elif cid == "bao_ho" or cid == "hap_tinh":
+		var tags: Array = card.get("mastery_tags", [])
+		if not tags.has(cid):
+			tags.append(cid)
+			card["mastery_tags"] = tags
+	elif cid.begins_with("chuyen_doi_"):
+		var extra_suit := int(choice.get("extra_suit", -1))
+		if extra_suit >= 0:
+			var extras: Array = card.get("extra_suits", [])
+			if not extras.has(extra_suit):
+				extras.append(extra_suit)
+				card["extra_suits"] = extras
+	card["star_tier"] = mini(5, int(card.get("star_tier", 1)) + 1)
+	pending_mastery_points -= 1
+	return true
+
+
 ## Tính trước sát thương cho các lá đã chọn (preview ở giữa màn hình).
 func preview(selected_indices: Array) -> Dictionary:
+	var clamped: Array = selected_indices.slice(0, mini(play_limit, selected_indices.size()))
 	var cards: Array = []
-	for i in selected_indices:
+	for i in clamped:
 		cards.append(hand[int(i)])
 	var locked := _locked_combo_ids()
-	var combos := PRHandEvaluator.evaluate(cards, {
+	var eval_detail := PRHandEvaluator.evaluate_detailed(cards, {
 		"locked_ids": locked,
 		"la_don_cao": blessing_ids.has("la_don_cao"),
 	})
+	var combos: Array = eval_detail["combos"]
 	var options := PRRelics.damage_options(relic_ids, cards)
-	options["tam_hop_level"] = PRBlessings.tam_hop_level(blessing_ids)
+	options["tam_hop_level"] = PRRelics.tam_hop_level(relic_ids)
+	options["tam_hop_min_combos"] = tam_hop_min_combos
 	options["ice_stacks"] = int(player_stacks.get("bang", 0))
 	options["enemy_shield"] = PRStatusEffects.shield_total(enemy_shield_layers)
 	options["pierce_shield"] = PRStatusEffects.pierces_shield(player_stacks)
@@ -149,10 +333,11 @@ func preview(selected_indices: Array) -> Dictionary:
 	var result := PRDamageCalculator.calculate(combos, cards, options)
 	result["combos"] = combos
 	result["cards"] = cards
-	# Giáp nhận từ lá không đánh, chỉ 1 lượt.
+	result["wild_identities"] = eval_detail["wild_identities"]
+	# Giáp nhận từ lá không đánh: tổng Công lá giữ lại × hệ số (×2 Màn 1).
 	var unplayed: Array = []
 	for i in range(hand.size()):
-		if not selected_indices.has(i):
+		if not clamped.has(i):
 			unplayed.append(hand[i])
 	result["shield_gain"] = PRStatusEffects.shield_from_unplayed(
 		unplayed, shield_multiplier)
@@ -160,15 +345,27 @@ func preview(selected_indices: Array) -> Dictionary:
 
 
 ## Ra Chiêu: đánh các lá đã chọn, lá không đánh thành Giáp 1 lượt,
+## kích hoạt hồi máu/giáp theo lá (Chúc phúc hồi máu 10–20%, Bảo hộ, Hấp Tinh),
 ## rồi quái hành động theo intent (nếu chưa chết).
-## Trả về Dictionary mô tả mọi chuyện đã xảy ra để UI diễn hoạt ảnh.
 func play_cards(selected_indices: Array) -> Dictionary:
+	var result := resolve_player_action(selected_indices)
+	if not bool(result["enemy_defeated"]):
+		result["enemy_action"] = resolve_enemy_turn()
+	return result
+
+
+## Pha 1 của lượt giao tranh: xử lý hành động người chơi (Ra Chiêu hoặc Thủ),
+## chưa để quái phản công và chưa rút bài lượt mới để UI thể hiện rõ nhịp đánh qua lại.
+func resolve_player_action(selected_indices: Array) -> Dictionary:
 	var result := preview(selected_indices)
-	var is_crit := rng.randf() < PRStatusEffects.crit_rate(crit_rate, player_stacks)
+	var is_crit := guaranteed_crit_next \
+		or rng.randf() < PRStatusEffects.crit_rate(crit_rate, player_stacks)
+	guaranteed_crit_next = false
 	if is_crit:
 		var cards: Array = result["cards"]
 		var options := PRRelics.damage_options(relic_ids, cards)
-		options["tam_hop_level"] = PRBlessings.tam_hop_level(blessing_ids)
+		options["tam_hop_level"] = PRRelics.tam_hop_level(relic_ids)
+		options["tam_hop_min_combos"] = tam_hop_min_combos
 		options["ice_stacks"] = int(player_stacks.get("bang", 0))
 		options["enemy_shield"] = PRStatusEffects.shield_total(enemy_shield_layers)
 		options["pierce_shield"] = PRStatusEffects.pierces_shield(player_stacks)
@@ -179,7 +376,39 @@ func play_cards(selected_indices: Array) -> Dictionary:
 		crit_result["combos"] = result["combos"]
 		crit_result["cards"] = cards
 		crit_result["shield_gain"] = result["shield_gain"]
+		crit_result["wild_identities"] = result["wild_identities"]
 		result = crit_result
+
+	# Tính đóng góp sát thương & số Hợp Chiêu từng lá để kích hồi máu / Bảo hộ / Hấp Tinh.
+	var card_combo_counts := {}
+	var card_damage_share := {}
+	for line in result["lines"]:
+		var idxs: Array = line["card_indices"]
+		if idxs.is_empty():
+			continue
+		var share := float(line["damage"]) / float(idxs.size())
+		for idx in idxs:
+			card_combo_counts[idx] = int(card_combo_counts.get(idx, 0)) + 1
+			card_damage_share[idx] = float(card_damage_share.get(idx, 0.0)) + share
+	var heal_from_cards := 0
+	var extra_shield_from_cards := 0
+	var played_cards: Array = result["cards"]
+	for i in range(played_cards.size()):
+		var c: Dictionary = played_cards[i]
+		var dmg_i := float(card_damage_share.get(i, 0.0))
+		var cnt_i := int(card_combo_counts.get(i, 0))
+		var heal_pct := float(c.get("heal_blessing_pct", 0.0))
+		if heal_pct > 0.0 and dmg_i > 0.0:
+			heal_from_cards += int(round(dmg_i * heal_pct))
+		var tags: Array = c.get("mastery_tags", [])
+		if tags.has("bao_ho") and cnt_i >= 2 and dmg_i > 0.0:
+			extra_shield_from_cards += int(round(dmg_i * 0.10))
+		if tags.has("hap_tinh") and cnt_i >= 3 and dmg_i > 0.0:
+			heal_from_cards += int(round(dmg_i * 0.10))
+	if heal_from_cards > 0:
+		hp = mini(max_hp, hp + heal_from_cards)
+	result["heal_from_cards"] = heal_from_cards
+	result["shield_gain"] = int(result["shield_gain"]) + extra_shield_from_cards
 
 	# Giáp quái chặn trước (trừ khi xuyên giáp).
 	var absorb := PRStatusEffects.absorb_damage(enemy_shield_layers,
@@ -188,12 +417,12 @@ func play_cards(selected_indices: Array) -> Dictionary:
 	enemy_hp = maxi(0, enemy_hp - int(absorb["remaining_damage"]))
 
 	# Lá nguyên tố đã đánh gây stack lên quái.
-	for card in result["cards"]:
+	for card in played_cards:
 		var element := String(card.get("element", ""))
 		if element != "":
 			enemy_stacks = PRStatusEffects.add_stacks(enemy_stacks, element, 1)
 
-	# Giáp từ lá không đánh (1 lượt + bonus giữ giáp nếu có).
+	# Giáp từ lá không đánh + Bảo hộ (1 lượt + bonus giữ giáp nếu có).
 	shield_layers = PRStatusEffects.gain_shield(shield_layers,
 		int(result["shield_gain"]), 1 + shield_duration_bonus)
 
@@ -205,10 +434,22 @@ func play_cards(selected_indices: Array) -> Dictionary:
 	result["enemy_hp_after"] = enemy_hp
 	result["enemy_defeated"] = enemy_hp <= 0
 	result["enemy_action"] = {}
-	if enemy_hp > 0:
-		result["enemy_action"] = _enemy_act()
-		_start_next_turn()
+	result["exp_gained"] = 0
+	result["mastery_levels_gained"] = 0
+	if enemy_hp <= 0:
+		var exp_gain := int(enemy.get("exp", EXP_BY_SOURCE.get(String(enemy.get("tier", "monster")), 20)))
+		result["exp_gained"] = exp_gain
+		result["mastery_levels_gained"] = gain_mastery_exp(exp_gain)
+		if String(enemy.get("tier", "")) == "elite":
+			pending_mastery_points += 1
 	return result
+
+
+## Pha 2 của lượt giao tranh: quái phản công rồi chuyển sang lượt tiếp theo & rút tay bài mới.
+func resolve_enemy_turn() -> Dictionary:
+	var action := _enemy_act()
+	_start_next_turn()
+	return action
 
 
 func _enemy_act() -> Dictionary:
@@ -221,7 +462,6 @@ func _enemy_act() -> Dictionary:
 	match String(step.get("kind", "")):
 		"attack":
 			var amount := int(step["amount"])
-			# Băng của quái giảm dmg quái gây ra; chí mạng của quái 10%/+50%.
 			var ice := clampi(int(enemy_stacks.get("bang", 0)), 0, PRStatusEffects.MAX_STACKS)
 			amount = int(round(float(amount) * (1.0 - 0.10 * float(ice))))
 			var enemy_crit := rng.randf() < PRStatusEffects.crit_rate(
@@ -249,8 +489,7 @@ func _enemy_act() -> Dictionary:
 
 func _start_next_turn() -> void:
 	turn_number += 1
-	redraws_left += 2
-	# Giáp hết hạn: lớp 1 lượt biến mất, không cộng dồn.
+	redraws_left = mini(redraw_cap, redraws_left + redraw_gain_per_turn)
 	var expired := PRStatusEffects.expire_shield(shield_layers)
 	shield_layers = expired["layers"]
 	var enemy_expired := PRStatusEffects.expire_shield(enemy_shield_layers)
@@ -258,18 +497,15 @@ func _start_next_turn() -> void:
 	if shield_at_turn_start > 0:
 		shield_layers = PRStatusEffects.gain_shield(
 			shield_layers, shield_at_turn_start, 1 + shield_duration_bonus)
-	# Hỏa rút máu đầu lượt, rồi nguyên tố -1 stack.
 	hp = maxi(0, hp - PRStatusEffects.fire_tick_damage(player_stacks, max_hp))
 	enemy_hp = maxi(0, enemy_hp - PRStatusEffects.fire_tick_damage(
 		enemy_stacks, int(enemy.get("max_hp", enemy_hp))))
 	player_stacks = PRStatusEffects.decay_stacks(player_stacks)
 	enemy_stacks = PRStatusEffects.decay_stacks(enemy_stacks)
-	_draw_to_five()
+	_draw_to_hand_limit()
 
 
 func _locked_combo_ids() -> Array:
-	# Chú nguyền khóa combo: dữ liệu đầy đủ ở PRBlessings.USER_CURSES;
-	# bản khung này khóa theo id dạng "lock_combo:<combo_id>" nếu có.
 	var locked: Array = []
 	for curse_id in curse_ids:
 		if curse_id.begins_with("lock_combo:"):
@@ -277,21 +513,29 @@ func _locked_combo_ids() -> Array:
 	return locked
 
 
-## Áp dụng chúc phúc nhận được (phần thưởng / tượng cổ ngữ).
+## Áp dụng cổ ngữ nhận được (phần thưởng / tượng võ học).
 func apply_blessing(blessing_id: String) -> void:
-	if blessing_ids.has(blessing_id):
+	if blessing_ids.has(blessing_id) and blessing_id != "hoi_mau_la_10":
 		return
-	blessing_ids.append(blessing_id)
+	if not blessing_ids.has(blessing_id):
+		blessing_ids.append(blessing_id)
 	var blessing := PRBlessings.get_blessing(blessing_id)
 	match String(blessing.get("kind", "")):
-		"transform_card":
-			for i in range(deck_cards.size()):
-				if int(deck_cards[i]["rank"]) == 5:
-					deck_cards[i] = PRDeck.make_card(1, int(deck_cards[i]["suit"]),
-						String(deck_cards[i].get("element", "")))
+		"card_heal_blessing":
+			# Khắc chúc phúc hồi máu 10% (hoặc nâng lên 15% -> 20%) lên 1 lá bài.
+			for card in deck_cards:
+				var cur := float(card.get("heal_blessing_pct", 0.0))
+				if cur <= 0.0:
+					card["heal_blessing_pct"] = 0.10
+					break
+				elif cur < 0.15:
+					card["heal_blessing_pct"] = 0.15
+					break
+				elif cur < 0.20:
+					card["heal_blessing_pct"] = 0.20
 					break
 		"add_card":
-			deck_cards.append(PRDeck.make_joker())
+			add_card_to_deck(PRDeck.make_than_thong())
 		"element_card":
 			if not deck_cards.is_empty():
 				var i := rng.randi_range(0, deck_cards.size() - 1)

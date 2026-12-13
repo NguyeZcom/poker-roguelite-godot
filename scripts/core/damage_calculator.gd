@@ -37,8 +37,9 @@ const TAM_HOP_TIERS := ["", "green", "purple", "yellow", "rainbow"]
 const TAM_HOP_MIN_COMBOS := 3
 
 
-static func tam_hop_multiplier(level: int, combo_count: int) -> int:
-	if level <= 0 or combo_count < TAM_HOP_MIN_COMBOS:
+static func tam_hop_multiplier(level: int, combo_count: int,
+		min_combos: int = TAM_HOP_MIN_COMBOS) -> int:
+	if level <= 0 or combo_count < min_combos:
 		return 1
 	return TAM_HOP_MULTIPLIERS[clampi(level, 0, 4)]
 
@@ -81,7 +82,8 @@ static func calculate(combos: Array, _cards: Array, options: Dictionary = {}) ->
 		})
 
 	var level := int(options.get("tam_hop_level", 0))
-	var tam_mult := tam_hop_multiplier(level, combos.size())
+	var min_combos := int(options.get("tam_hop_min_combos", TAM_HOP_MIN_COMBOS))
+	var tam_mult := tam_hop_multiplier(level, combos.size(), min_combos)
 	var after_tam := subtotal * float(tam_mult)
 
 	var ice_stacks := clampi(int(options.get("ice_stacks", 0)), 0, PRStatusEffects.MAX_STACKS)
@@ -123,7 +125,7 @@ static func format_preview(result: Dictionary) -> String:
 		var bonus_text := ""
 		if int(line["point_bonus"]) != 0:
 			bonus_text = " %+d cộng thêm" % int(line["point_bonus"])
-		parts.append("%s = (%d nền + %d lá%s) x%.1f = %d" % [
+		parts.append("%s = (%d nền + %d Công%s) x%.1f = %d" % [
 			line["name"], line["base_points"], line["card_points"],
 			bonus_text, line["total_mult"], int(round(line["damage"]))])
 	if int(result["tam_hop_multiplier"]) > 1:
