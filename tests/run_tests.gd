@@ -287,16 +287,20 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 	var ok_apply := state.apply_mastery_choice(0, {"id": "power_20", "name": "Tăng Công +20"})
 	_check("apply mastery +20 power increases card power",
 		ok_apply and PRDeck.card_power(state.deck_cards[0]) == before_power + 20)
-	# Đổi bài tích lũy +2/lượt, trần 8.
+	# Đổi bài tích lũy +2/lượt, trần 8; item không stack, mặc định 2 ô (tối đa 4 ô).
 	state.start_battle("slime")
-	_check("battle starts with 5 cards, 2 redraws, cap 8",
-		state.hand.size() == 5 and state.redraws_left == 2 and state.redraw_cap == 8)
+	_check("battle starts with 5 cards, 2 redraws, cap 8, 2 item slots",
+		state.hand.size() == 5 and state.redraws_left == 2 and state.redraw_cap == 8
+		and state.item_slot_count == 2 and state.consumables.size() == 2)
+	# Dùng Đan Giáp +200 (dùng xong xóa khỏi ô, không stack).
+	state.use_consumable("dan_giap")
+	_check("dan_giap adds 200 shield and frees slot",
+		PRStatusEffects.shield_total(state.shield_layers) == 200 and state.consumables.size() == 1)
+	# Thêm Đan Đổi Bài vào ô vừa trống -> cộng +2 lượt đổi, trần 8.
+	state.add_consumable({"id": "dan_doi_bai", "name": "Đan Đổi Bài", "icon": "⟳", "description": "+2 đổi bài"})
 	state.redraws_left = 7
 	state.use_consumable("dan_doi_bai")
 	_check("dan_doi_bai caps redraws at 8", state.redraws_left == 8, str(state.redraws_left))
-	# Dùng Đan Giáp +200.
-	state.use_consumable("dan_giap")
-	_check("dan_giap adds 200 shield", PRStatusEffects.shield_total(state.shield_layers) == 200)
 	# Thủ (không chọn lá nào): 0 sát thương, nhận Giáp = tổng Công cả tay ×2.
 	var expected_defend_shield := PRStatusEffects.shield_from_unplayed(state.hand, state.shield_multiplier)
 	var def_res := state.play_cards([])

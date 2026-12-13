@@ -33,13 +33,17 @@ var _card_detail_box: VBoxContainer
 
 var _resource_box: HBoxContainer
 var _gold_label: Label
-var _mastery_label: Label
+var _than_vat_label: Label
+var _linh_hon_label: Label
+var _mastery_exp_bar: ProgressBar
+var _mastery_exp_text: Label
 var _mastery_button: Button
 var _consumable_box: HBoxContainer
 var _item_tooltip_panel: PanelContainer
 var _item_tooltip_title: Label
 var _item_tooltip_desc: Label
 var _item_use_button: Button
+var _selected_consumable_slot := -1
 var _selected_consumable_id := ""
 var _map_label: Label
 var _turn_label: Label
@@ -162,30 +166,64 @@ func _build_ui() -> void:
 	_grid_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_grid_bg)
 
-	# Hàng 1 góc trái trên: tài nguyên (Vàng + Tinh Thông Võ Học, chiếm 1 dòng).
-	_resource_box = HBoxContainer.new()
-	_resource_box.add_theme_constant_override("separation", 18)
-	_gold_label = _label("", 24)
-	_gold_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_gold_label.tooltip_text = "Vàng: dùng tại Chợ đen (bài/nâng cấp bài) hoặc Cửa hàng (item/cổ vật)."
-	_gold_label.mouse_filter = Control.MOUSE_FILTER_STOP
-	_resource_box.add_child(_gold_label)
-	_mastery_label = _label("", 22, Color(0.18, 0.26, 0.14))
-	_mastery_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_mastery_label.tooltip_text = "Kinh nghiệm Tinh Thông Võ Học (tối đa cấp 10): đầy thanh chọn 1 lá bài thăng tiến."
-	_mastery_label.mouse_filter = Control.MOUSE_FILTER_STOP
-	_resource_box.add_child(_mastery_label)
-	_mastery_button = _button("✦ Thăng tiến", "Bấm để dùng điểm Tinh Thông Võ Học khắc lên 1 lá bài.", 18)
-	_mastery_button.custom_minimum_size = Vector2(130, 36)
+	# Dòng 1 góc trái trên: Thanh EXP Tinh Thông dạng Bar (số nằm trong ống) + nút Thăng tiến khi đủ điểm.
+	var exp_row := HBoxContainer.new()
+	exp_row.add_theme_constant_override("separation", 8)
+	var exp_holder := Control.new()
+	exp_holder.custom_minimum_size = Vector2(240, 24)
+	_mastery_exp_bar = ProgressBar.new()
+	_mastery_exp_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mastery_exp_bar.show_percentage = false
+	_mastery_exp_bar.tooltip_text = "Kinh nghiệm Tinh Thông Võ Học (tối đa cấp 10): đầy ống chọn 1 lá bài thăng tiến."
+	var exp_bg := StyleBoxFlat.new()
+	exp_bg.bg_color = Color(0.14, 0.17, 0.16, 0.88)
+	exp_bg.border_color = Color(0.38, 0.48, 0.44, 0.95)
+	exp_bg.set_border_width_all(1)
+	exp_bg.set_corner_radius_all(5)
+	var exp_fill := StyleBoxFlat.new()
+	exp_fill.bg_color = Color(0.30, 0.58, 0.86, 0.96)
+	exp_fill.set_corner_radius_all(4)
+	_mastery_exp_bar.add_theme_stylebox_override("background", exp_bg)
+	_mastery_exp_bar.add_theme_stylebox_override("fill", exp_fill)
+	exp_holder.add_child(_mastery_exp_bar)
+	_mastery_exp_text = _label("Cấp 0 · 0/100", 14, Color(0.98, 0.98, 0.96))
+	_mastery_exp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mastery_exp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_mastery_exp_text.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mastery_exp_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	exp_holder.add_child(_mastery_exp_text)
+	exp_row.add_child(exp_holder)
+	_mastery_button = _button("✦ Thăng tiến", "Bấm để dùng điểm Tinh Thông Võ Học khắc lên 1 lá bài.", 16)
+	_mastery_button.custom_minimum_size = Vector2(120, 28)
 	_mastery_button.visible = false
 	_mastery_button.pressed.connect(_open_mastery_panel)
-	_resource_box.add_child(_mastery_button)
-	_place(_resource_box, 24, 18, 620, 40)
+	exp_row.add_child(_mastery_button)
+	_place(exp_row, 24, 16, 400, 28)
 
-	# Hàng 2 góc trái trên ngay dưới tài nguyên: 4 ô nhỏ bằng nhau chứa vật phẩm sử dụng.
+	# Dòng 2 góc trái trên: Vàng | Thần vật | Linh hồn (icon + số).
+	_resource_box = HBoxContainer.new()
+	_resource_box.add_theme_constant_override("separation", 18)
+	_gold_label = _label("", 20)
+	_gold_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_gold_label.tooltip_text = "Vàng: dùng trong run tại Chợ đen / Cửa hàng."
+	_gold_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_resource_box.add_child(_gold_label)
+	_than_vat_label = _label("", 20)
+	_than_vat_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_than_vat_label.tooltip_text = "Thần vật: tài nguyên dùng trong quá trình chơi (bàn chi tiết sau)."
+	_than_vat_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_resource_box.add_child(_than_vat_label)
+	_linh_hon_label = _label("", 20)
+	_linh_hon_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_linh_hon_label.tooltip_text = "Linh hồn: tài nguyên vĩnh viễn nâng cấp ngoài game kiểu roguelite (bàn chi tiết sau)."
+	_linh_hon_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_resource_box.add_child(_linh_hon_label)
+	_place(_resource_box, 24, 48, 420, 30)
+
+	# Dòng 3 góc trái trên: ô vật phẩm sử dụng (không stack, mặc định 2 ô, tối đa 4 ô khi mở rộng).
 	_consumable_box = HBoxContainer.new()
 	_consumable_box.add_theme_constant_override("separation", 10)
-	_place(_consumable_box, 24, 66, 320, 68)
+	_place(_consumable_box, 24, 84, 300, 66)
 
 	# Hàng trên giữa & phải: icon Bản đồ + tên Ải, lượt, bánh răng, dấu ? Võ Học Toàn Thư.
 	var stage_box := HBoxContainer.new()
@@ -253,27 +291,45 @@ func _build_ui() -> void:
 	_stone_count_label.size = Vector2(168, 22)
 	stone_container.add_child(_stone_count_label)
 
-	# Mèo trái, quái phải. Máu + giáp chung một hàng, hiển thị rõ số HP.
-	_cat_label = _place(_label("🐱 Mèo kiếm sĩ\n(placeholder art)", 34), 240, 435, 320, 110)
-	_place(_label(state.player_name, 28), 240, 336, 320, 40)
-	_player_hp = ProgressBar.new()
-	_player_hp.custom_minimum_size = Vector2(360, 36)
-	_player_hp.show_percentage = false
-	_place(_player_hp, 240, 382, 360, 36)
-	_player_hp_text = _place(_label("", 20, Color(1, 1, 1)), 240, 386, 360, 28)
-	_player_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_player_shield_label = _place(_label("", 26), 612, 382, 160, 36)
+	# Mèo trái, quái phải. Thanh HP cao 25px (-30%), người chơi ngắn hơn quái 33% (240 vs 360), xanh lá vs đỏ.
+	var hp_bg := StyleBoxFlat.new()
+	hp_bg.bg_color = Color(0.15, 0.15, 0.15, 0.85)
+	hp_bg.border_color = Color(0.08, 0.08, 0.08, 0.95)
+	hp_bg.set_border_width_all(1)
+	hp_bg.set_corner_radius_all(5)
+	var player_hp_fill := StyleBoxFlat.new()
+	player_hp_fill.bg_color = Color(0.18, 0.72, 0.28, 0.98)
+	player_hp_fill.set_corner_radius_all(4)
+	var enemy_hp_fill := StyleBoxFlat.new()
+	enemy_hp_fill.bg_color = Color(0.82, 0.20, 0.20, 0.98)
+	enemy_hp_fill.set_corner_radius_all(4)
 
-	_enemy_label = _place(_label("👾 Quái\n(placeholder art)", 34), 1060, 435, 320, 110)
-	_enemy_name = _place(_label("", 28), 1020, 336, 420, 40)
+	_cat_label = _place(_label("🐱 Mèo kiếm sĩ\n(placeholder art)", 34), 240, 425, 320, 110)
+	_place(_label(state.player_name, 26), 240, 344, 300, 34)
+	_player_hp = ProgressBar.new()
+	_player_hp.custom_minimum_size = Vector2(240, 25)
+	_player_hp.show_percentage = false
+	_player_hp.add_theme_stylebox_override("background", hp_bg)
+	_player_hp.add_theme_stylebox_override("fill", player_hp_fill)
+	_place(_player_hp, 240, 384, 240, 25)
+	_player_hp_text = _place(_label("", 16, Color(1, 1, 1)), 240, 385, 240, 23)
+	_player_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_player_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_player_shield_label = _place(_label("", 22), 490, 382, 140, 28)
+
+	_enemy_label = _place(_label("👾 Quái\n(placeholder art)", 34), 1060, 425, 320, 110)
+	_enemy_name = _place(_label("", 26), 1020, 344, 400, 34)
 	_enemy_hp = ProgressBar.new()
-	_enemy_hp.custom_minimum_size = Vector2(380, 36)
+	_enemy_hp.custom_minimum_size = Vector2(360, 25)
 	_enemy_hp.show_percentage = false
-	_place(_enemy_hp, 1020, 382, 380, 36)
-	_enemy_hp_text = _place(_label("", 20, Color(1, 1, 1)), 1020, 386, 380, 28)
+	_enemy_hp.add_theme_stylebox_override("background", hp_bg.duplicate())
+	_enemy_hp.add_theme_stylebox_override("fill", enemy_hp_fill)
+	_place(_enemy_hp, 1020, 384, 360, 25)
+	_enemy_hp_text = _place(_label("", 16, Color(1, 1, 1)), 1020, 385, 360, 23)
 	_enemy_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_enemy_shield_label = _place(_label("", 26), 1410, 382, 110, 36)
-	_intent_label = _place(_label("", 22), 1020, 426, 460, 36)
+	_enemy_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_enemy_shield_label = _place(_label("", 22), 1390, 382, 120, 28)
+	_intent_label = _place(_label("", 22), 1020, 416, 460, 34)
 
 	_build_combo_table()
 	_preview_label = _place(_label("", 22), 450, 520, 960, 145)
@@ -696,24 +752,34 @@ func _build_settings_panel() -> void:
 # ---------------------------------------------------------------- refresh
 
 func _refresh() -> void:
-	_gold_label.text = "● Vàng %d" % state.gold
-	_mastery_label.text = "✦ Tinh Thông Cấp %d (%d/%d)" % [
+	_mastery_exp_bar.max_value = state.current_exp_requirement()
+	_mastery_exp_bar.value = state.mastery_exp
+	_mastery_exp_text.text = "Cấp %d · %d/%d" % [
 		state.mastery_level, state.mastery_exp, state.current_exp_requirement()]
 	_mastery_button.visible = state.pending_mastery_points > 0
 	if state.pending_mastery_points > 0:
 		_mastery_button.text = "✦ Thăng tiến (%d)" % state.pending_mastery_points
+	_gold_label.text = "🪙 %d" % state.gold
+	_than_vat_label.text = "💎 %d" % state.than_vat
+	_linh_hon_label.text = "🔮 %d" % state.linh_hon
 	_map_label.text = "Ải %d - Rừng rậm u mê" % (state.map_column + 1)
 	_turn_label.text = "Lượt %d" % state.turn_number
 	_player_hp.max_value = state.max_hp
 	_player_hp.value = state.hp
 	_player_hp_text.text = "%d / %d" % [state.hp, state.max_hp]
-	_player_shield_label.text = "🛡 %d" % PRStatusEffects.shield_total(state.shield_layers)
-	_player_shield_label.tooltip_text = "Giáp = tổng Công lá giữ lại ×%.0f (tồn tại 1 lượt)." % state.shield_multiplier
+	var p_shield := PRStatusEffects.shield_total(state.shield_layers)
+	_player_shield_label.visible = p_shield > 0
+	if p_shield > 0:
+		_player_shield_label.text = "🛡 %d" % p_shield
+		_player_shield_label.tooltip_text = "Giáp = tổng Công lá giữ lại ×%.0f (tồn tại 1 lượt)." % state.shield_multiplier
 	_enemy_name.text = String(state.enemy.get("name", ""))
 	_enemy_hp.max_value = int(state.enemy.get("max_hp", 1))
 	_enemy_hp.value = state.enemy_hp
 	_enemy_hp_text.text = "%d / %d" % [state.enemy_hp, int(state.enemy.get("max_hp", 1))]
-	_enemy_shield_label.text = "🛡 %d" % PRStatusEffects.shield_total(state.enemy_shield_layers)
+	var e_shield := PRStatusEffects.shield_total(state.enemy_shield_layers)
+	_enemy_shield_label.visible = e_shield > 0
+	if e_shield > 0:
+		_enemy_shield_label.text = "🛡 %d" % e_shield
 	var intent: Array = state.enemy.get("intent", [])
 	if not intent.is_empty():
 		_intent_label.text = PREnemies.intent_label(
@@ -891,31 +957,27 @@ func _refresh() -> void:
 func _refresh_consumables() -> void:
 	for child in _consumable_box.get_children():
 		child.queue_free()
-	var active_items: Array = []
-	for item in state.consumables:
-		if int(item.get("count", 0)) > 0:
-			active_items.append(item)
+	var slot_limit := clampi(state.item_slot_count, 1, PRGameState.MAX_ITEM_SLOTS)
 	var still_exists := false
-	for i in range(4):
-		if i < active_items.size():
-			var item: Dictionary = active_items[i]
+	for i in range(slot_limit):
+		if i < state.consumables.size():
+			var item: Dictionary = state.consumables[i]
 			var item_id := String(item.get("id", ""))
 			var icon := String(item.get("icon", "✦"))
-			var count := int(item.get("count", 0))
-			var slot := _button("%s\nx%d" % [icon, count], "", 18)
-			slot.custom_minimum_size = Vector2(68, 68)
+			var slot := _button(icon, "", 28)
+			slot.custom_minimum_size = Vector2(64, 64)
 			slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			slot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			if item_id == _selected_consumable_id:
+			if i == _selected_consumable_slot and item_id == _selected_consumable_id:
 				still_exists = true
 				slot.modulate = Color(1.15, 1.10, 0.85)
 			slot.mouse_entered.connect(_show_item_tooltip.bind(item, slot))
 			slot.mouse_exited.connect(_hide_item_tooltip)
-			slot.pressed.connect(_on_consumable_slot_pressed.bind(item, slot))
+			slot.pressed.connect(_on_consumable_slot_pressed.bind(i, item, slot))
 			_consumable_box.add_child(slot)
 		else:
 			var empty := _button("", "", 18)
-			empty.custom_minimum_size = Vector2(68, 68)
+			empty.custom_minimum_size = Vector2(64, 64)
 			empty.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			empty.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			empty.modulate = Color(1, 1, 1, 0.35)
@@ -929,9 +991,8 @@ func _refresh_consumables() -> void:
 
 func _show_item_tooltip(item: Dictionary, slot: Control) -> void:
 	var item_name := String(item.get("name", "Vật phẩm"))
-	var count := int(item.get("count", 0))
 	var desc := String(item.get("description", "Vật phẩm tiêu dùng. Click để mở nút Sử dụng."))
-	_item_tooltip_title.text = "%s (x%d)" % [item_name, count]
+	_item_tooltip_title.text = item_name
 	_item_tooltip_desc.text = desc
 	var rect := slot.get_global_rect()
 	_item_tooltip_panel.position = Vector2(rect.position.x + rect.size.x + 10.0, rect.position.y)
@@ -941,7 +1002,7 @@ func _show_item_tooltip(item: Dictionary, slot: Control) -> void:
 
 func _show_empty_item_tooltip(slot: Control) -> void:
 	_item_tooltip_title.text = "Ô vật phẩm trống"
-	_item_tooltip_desc.text = "Chứa vật phẩm tiêu dùng (tối đa 3 item/trận, dùng không tốn lượt)."
+	_item_tooltip_desc.text = "Mỗi ô chứa 1 vật phẩm sử dụng (không cộng dồn, dùng không tốn lượt)."
 	var rect := slot.get_global_rect()
 	_item_tooltip_panel.position = Vector2(rect.position.x + rect.size.x + 10.0, rect.position.y)
 	_item_tooltip_panel.reset_size()
@@ -1242,16 +1303,18 @@ func _refresh_combo_highlights(preview: Dictionary) -> void:
 
 
 func _hide_item_use_button() -> void:
+	_selected_consumable_slot = -1
 	_selected_consumable_id = ""
 	if _item_use_button:
 		_item_use_button.visible = false
 
 
-func _on_consumable_slot_pressed(item: Dictionary, slot: Button) -> void:
+func _on_consumable_slot_pressed(slot_index: int, item: Dictionary, slot: Button) -> void:
 	var item_id := String(item.get("id", ""))
-	if _item_use_button.visible and _selected_consumable_id == item_id:
+	if _item_use_button.visible and _selected_consumable_slot == slot_index and _selected_consumable_id == item_id:
 		_hide_item_use_button()
 		return
+	_selected_consumable_slot = slot_index
 	_selected_consumable_id = item_id
 	var rect := slot.get_global_rect()
 	var btn_w := 96.0
@@ -1263,11 +1326,12 @@ func _on_consumable_slot_pressed(item: Dictionary, slot: Button) -> void:
 
 
 func _on_use_selected_consumable_pressed() -> void:
+	var slot_idx := _selected_consumable_slot
 	var item_id := _selected_consumable_id
 	_hide_item_use_button()
 	_hide_item_tooltip()
 	if item_id != "":
-		_on_consumable_pressed(item_id)
+		_on_consumable_pressed(item_id, slot_idx)
 
 
 func _refresh_stone_list() -> void:
@@ -1468,8 +1532,8 @@ func _on_gear_pressed() -> void:
 		PRCardJuice.pop(_settings_panel, 1.03, 0.18)
 
 
-func _on_consumable_pressed(item_id: String) -> void:
-	if not state.use_consumable(item_id):
+func _on_consumable_pressed(item_id: String, slot_index: int = -1) -> void:
+	if not state.use_consumable(item_id, slot_index):
 		return
 	match item_id:
 		"dan_hoi_mau":
@@ -1521,9 +1585,17 @@ func _on_map_node_pressed(node: Dictionary) -> void:
 				_status_label.text = "Chợ đen: không đủ 30 vàng để mua bài."
 		"shop":
 			if state.gold >= 30:
-				state.gold -= 30
-				state.consumables[0]["count"] = int(state.consumables[0]["count"]) + 1
-				_status_label.text = "Cửa hàng: mua Đan Hồi Máu (-30 vàng)."
+				var added := state.add_consumable({
+					"id": "dan_hoi_mau",
+					"name": "Đan Hồi Máu",
+					"icon": "💊",
+					"description": "Dùng không tốn lượt: hồi ngay 300 HP.",
+				})
+				if added:
+					state.gold -= 30
+					_status_label.text = "Cửa hàng: mua Đan Hồi Máu (-30 vàng)."
+				else:
+					_status_label.text = "Cửa hàng: túi vật phẩm đã đầy (%d/%d ô)." % [state.consumables.size(), state.item_slot_count]
 			else:
 				_status_label.text = "Cửa hàng: không đủ 30 vàng."
 		"camp":

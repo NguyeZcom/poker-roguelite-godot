@@ -18,7 +18,8 @@ const STARTING_HP := 2001
 const MASTERY_EXP_TABLE: Array[int] = [100, 120, 150, 190, 240, 300, 370, 450, 540, 650]
 const MAX_MASTERY_LEVEL := 10
 const EXP_BY_SOURCE := {"monster": 20, "elite": 60, "event": 30, "boss": 80}
-const MAX_CONSUMABLE_SLOTS := 3
+const DEFAULT_ITEM_SLOTS := 2
+const MAX_ITEM_SLOTS := 4
 
 var rng := RandomNumberGenerator.new()
 
@@ -31,12 +32,15 @@ var tam_hop_min_combos := 3
 var max_hp := STARTING_HP
 var hp := STARTING_HP
 var gold := 30
+var than_vat := 0                   # Thần vật — dùng trong quá trình chơi (bàn chi tiết sau)
+var linh_hon := 0                   # Linh hồn — nâng cấp roguelite ngoài trận (bàn chi tiết sau)
+var item_slot_count := DEFAULT_ITEM_SLOTS  # Mặc định 2 ô, tối đa 4 ô
 var deck_cards: Array = []          # tối đa 25 lá
 var storage_cards: Array = []       # kho lưu trữ, không tính vào trần 25
 var relic_ids: Array[String] = []
 var blessing_ids: Array[String] = []
 var curse_ids: Array[String] = []
-var consumables: Array = []         # tối đa 3 item/trận
+var consumables: Array = []         # không stack, mỗi ô chứa 1 item
 var map_data: Dictionary = {}
 var map_column := 0
 var losses := 0
@@ -88,6 +92,8 @@ func new_run() -> void:
 	max_hp = STARTING_HP
 	hp = max_hp
 	gold = 30
+	than_vat = 0
+	item_slot_count = DEFAULT_ITEM_SLOTS
 	deck_cards = PRDeck.build_starting_deck()
 	storage_cards = []
 	relic_ids = []
@@ -96,27 +102,19 @@ func new_run() -> void:
 	mastery_level = 0
 	mastery_exp = 0
 	pending_mastery_points = 0
+	# Không stack: mỗi ô chứa 1 item riêng lẻ; mặc định 2 ô (tối đa 4 ô khi nâng cấp).
 	consumables = [
 		{
 			"id": "dan_hoi_mau",
 			"name": "Đan Hồi Máu",
 			"icon": "💊",
 			"description": "Dùng không tốn lượt: hồi ngay 300 HP.",
-			"count": 1,
 		},
 		{
 			"id": "dan_giap",
 			"name": "Đan Giáp",
 			"icon": "🛡",
 			"description": "Dùng không tốn lượt: nhận ngay 200 Giáp trong 1 lượt.",
-			"count": 1,
-		},
-		{
-			"id": "dan_doi_bai",
-			"name": "Đan Đổi Bài",
-			"icon": "⟳",
-			"description": "Dùng không tốn lượt: +2 lượt Đổi bài tích lũy (tối đa 8).",
-			"count": 1,
 		},
 	]
 	map_data = PRMapGenerator.generate(rng, act)
@@ -208,23 +206,38 @@ func redraw(selected_indices: Array) -> bool:
 	return true
 
 
-## Dùng item tiêu hao không tốn lượt đánh.
-func use_consumable(item_id: String) -> bool:
-	for item in consumables:
-		if String(item["id"]) == item_id and int(item["count"]) > 0:
-			item["count"] = int(item["count"]) - 1
-			match item_id:
-				"dan_hoi_mau":
-					hp = mini(max_hp, hp + 300)
-				"dan_giap":
-					shield_layers = PRStatusEffects.gain_shield(
-						shield_layers, 200, 1 + shield_duration_bonus)
-				"dan_doi_bai":
-					redraws_left = mini(redraw_cap, redraws_left + 2)
-				"dan_bao_kich":
-					guaranteed_crit_next = true
-			return true
-	return false
+## Thêm 1 item vào ô trống (không stack, giới hạn bởi item_slot_count <= 4).
+func add_consumable(item: Dictionary) -> bool:
+	if consumables.size() >= clampi(item_slot_count, 1, MAX_ITEM_SLOTS):
+		return false
+	consumables.append(item.duplicate(true))
+	return true
+
+
+## Dùng item tiêu hao theo vị trí ô hoặc theo id (không tốn lượt đánh, dùng xong mất ô đó).
+func use_consumable(item_id: String, slot_index: int = -1) -> bool:
+	var idx := -1
+	if slot_index >= 0 and slot_index < consumables.size() and String(consumables[slot_index]["id"]) == item_id:
+		idx = slot_index
+	else:
+		for i in range(consumables.size()):
+			if String(consumables[i]["id"]) == item_id:
+				idx = i
+				break
+	if idx == -1:
+		return false
+	consumables.remove_at(idx)
+	match item_id:
+		"dan_hoi_mau":
+			hp = mini(max_hp, hp + 300)
+		"dan_giap":
+			shield_layers = PRStatusEffects.gain_shield(
+				shield_layers, 200, 1 + shield_duration_bonus)
+		"dan_doi_bai":
+			redraws_left = mini(redraw_cap, redraws_left + 2)
+		"dan_bao_kich":
+			guaranteed_crit_next = true
+	return true
 
 
 ## Cộng kinh nghiệm Tinh Thông Võ Học (mục 15).
