@@ -76,8 +76,10 @@ var _combo_toggle_button: Button
 var _combo_tooltip_panel: PanelContainer
 var _combo_tooltip_title: Label
 var _combo_tooltip_group: Label
-var _combo_tooltip_stats: Label
+var _combo_tooltip_sep1: ColorRect
 var _combo_tooltip_desc: Label
+var _combo_tooltip_sep2: ColorRect
+var _combo_tooltip_stats: Label
 var _card_textures: Dictionary = {}
 var _status_label: Label
 var _cat_label: Label
@@ -149,13 +151,33 @@ func _label(text: String, size: int = 24, color: Color = Color(0.16, 0.10, 0.05)
 func _button(text: String, tooltip: String, font_size: int = 24) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.tooltip_text = tooltip
+	button.tooltip_text = ""
 	button.add_theme_font_size_override("font_size", font_size)
 	button.custom_minimum_size = Vector2(72, 56)
 	PRUiPop.attach(button)
 	button.mouse_entered.connect(func() -> void: AudioMan.play_ui("ui_hover"))
-	button.pressed.connect(func() -> void: AudioMan.play_ui("ui_click"))
+	button.pressed.connect(func() -> void:
+		_hide_combo_tooltip()
+		AudioMan.play_ui("ui_click"))
+	if tooltip != "":
+		var clean_title := text.replace("\n", " ").strip_edges()
+		var body_text := tooltip
+		if clean_title == "" and tooltip.contains(":"):
+			var idx := tooltip.find(":")
+			clean_title = tooltip.substr(0, idx).strip_edges()
+			body_text = tooltip.substr(idx + 1).strip_edges()
+		_attach_hover_tooltip(button, clean_title, body_text)
 	return button
+
+
+func _attach_hover_tooltip(control: Control, title: String, body: String,
+		subtitle: String = "", stats: String = "", prefer_side: String = "auto") -> void:
+	control.tooltip_text = ""
+	if control.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+		control.mouse_filter = Control.MOUSE_FILTER_STOP
+	control.mouse_entered.connect(func() -> void:
+		_show_unified_tooltip(title, subtitle, stats, body, control, prefer_side))
+	control.mouse_exited.connect(_hide_combo_tooltip)
 
 
 func _place(control: Control, x: float, y: float, w: float, h: float) -> Control:
@@ -179,7 +201,8 @@ func _build_ui() -> void:
 	_mastery_exp_bar = ProgressBar.new()
 	_mastery_exp_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_mastery_exp_bar.show_percentage = false
-	_mastery_exp_bar.tooltip_text = "Kinh nghiệm Tinh Thông Võ Học (tối đa cấp 10): đầy ống chọn 1 lá bài thăng tiến."
+	_attach_hover_tooltip(_mastery_exp_bar, "✦ Tinh Thông Võ Học",
+		"Đầy ống EXP chọn 1 lá bài thăng tiến (tối đa cấp 10).", "Kinh nghiệm nâng cấp", "", "right")
 	var exp_bg := StyleBoxFlat.new()
 	exp_bg.bg_color = Color(0.14, 0.17, 0.16, 0.88)
 	exp_bg.border_color = Color(0.38, 0.48, 0.44, 0.95)
@@ -210,18 +233,15 @@ func _build_ui() -> void:
 	_resource_box.add_theme_constant_override("separation", 18)
 	_gold_label = _label("", 20)
 	_gold_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_gold_label.tooltip_text = "Vàng: dùng trong run tại Chợ đen / Cửa hàng."
-	_gold_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_attach_hover_tooltip(_gold_label, "🪙 Vàng", "Dùng trong run tại Chợ đen / Cửa hàng.", "Tài nguyên trong trận", "", "bottom")
 	_resource_box.add_child(_gold_label)
 	_than_vat_label = _label("", 20)
 	_than_vat_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_than_vat_label.tooltip_text = "Thần vật: tài nguyên dùng trong quá trình chơi (bàn chi tiết sau)."
-	_than_vat_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_attach_hover_tooltip(_than_vat_label, "💎 Thần vật", "Tài nguyên dùng trong quá trình chơi.", "Tài nguyên trong trận", "", "bottom")
 	_resource_box.add_child(_than_vat_label)
 	_linh_hon_label = _label("", 20)
 	_linh_hon_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_linh_hon_label.tooltip_text = "Linh hồn: tài nguyên vĩnh viễn nâng cấp ngoài game kiểu roguelite (bàn chi tiết sau)."
-	_linh_hon_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_attach_hover_tooltip(_linh_hon_label, "🔮 Linh hồn", "Tài nguyên vĩnh viễn nâng cấp ngoài game kiểu roguelite.", "Tài nguyên ngoài trận", "", "bottom")
 	_resource_box.add_child(_linh_hon_label)
 	_place(_resource_box, 24, 48, 420, 30)
 
@@ -615,16 +635,16 @@ func _build_item_overlays() -> void:
 	_item_use_button.pressed.connect(_on_use_selected_consumable_pressed)
 	add_child(_item_use_button)
 
-	# Tooltip có viền rõ nét cho từng dòng trong Bảng Hợp Chiêu:
-	# Dòng 1: [icon] Tên chiêu (size lớn) · Dòng 2: [icon] Tên nhóm (size nhỏ) · Dòng 3: số × số · Dưới: mô tả nhiều dòng.
+	# Tooltip thống nhất toàn game (nền tối bo góc, viền vàng 2px, co giãn chiều rộng ôm sát chữ):
+	# Dùng chung cho Hợp Chiêu, Cổ vật, Vật phẩm, Lá bài, Tài nguyên, Đá Cổ Ngữ và mọi nút bấm.
 	_combo_tooltip_panel = PanelContainer.new()
 	var ctip_style := tip_style.duplicate()
 	_combo_tooltip_panel.add_theme_stylebox_override("panel", ctip_style)
 	_combo_tooltip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combo_tooltip_panel.z_index = 55
+	_combo_tooltip_panel.z_index = 90
 	_combo_tooltip_panel.visible = false
 	var ctip_box := VBoxContainer.new()
-	ctip_box.add_theme_constant_override("separation", 4)
+	ctip_box.add_theme_constant_override("separation", 5)
 	ctip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combo_tooltip_title = _label("", 20, Color(1.0, 0.91, 0.56))
 	_combo_tooltip_title.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -632,16 +652,26 @@ func _build_item_overlays() -> void:
 	_combo_tooltip_group = _label("", 15, Color(0.84, 0.78, 0.64))
 	_combo_tooltip_group.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_combo_tooltip_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combo_tooltip_sep1 = ColorRect.new()
+	_combo_tooltip_sep1.custom_minimum_size = Vector2(0, 1)
+	_combo_tooltip_sep1.color = Color(0.92, 0.80, 0.48, 0.28)
+	_combo_tooltip_sep1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combo_tooltip_desc = _label("", 17, Color(0.95, 0.94, 0.90))
+	_combo_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_combo_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_combo_tooltip_sep2 = ColorRect.new()
+	_combo_tooltip_sep2.custom_minimum_size = Vector2(0, 1)
+	_combo_tooltip_sep2.color = Color(0.92, 0.80, 0.48, 0.28)
+	_combo_tooltip_sep2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combo_tooltip_stats = _label("", 19, Color(0.68, 0.95, 0.74))
 	_combo_tooltip_stats.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_combo_tooltip_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combo_tooltip_desc = _label("", 17, Color(0.95, 0.94, 0.90))
-	_combo_tooltip_desc.custom_minimum_size = Vector2(336, 0)
-	_combo_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ctip_box.add_child(_combo_tooltip_title)
 	ctip_box.add_child(_combo_tooltip_group)
-	ctip_box.add_child(_combo_tooltip_stats)
+	ctip_box.add_child(_combo_tooltip_sep1)
 	ctip_box.add_child(_combo_tooltip_desc)
+	ctip_box.add_child(_combo_tooltip_sep2)
+	ctip_box.add_child(_combo_tooltip_stats)
 	_combo_tooltip_panel.add_child(ctip_box)
 	add_child(_combo_tooltip_panel)
 
@@ -734,12 +764,12 @@ func _build_settings_panel() -> void:
 	box.add_child(_label("Cài đặt", 32, Color(1.0, 0.92, 0.65)))
 	var shake_check := CheckBox.new()
 	shake_check.text = "Giảm rung màn hình"
-	shake_check.tooltip_text = "Tắt rung khi trúng đòn (accessibility)."
+	_attach_hover_tooltip(shake_check, "Giảm rung màn hình", "Tắt rung khi trúng đòn (accessibility).", "", "", "right")
 	shake_check.toggled.connect(func(on: bool) -> void: Fx.settings.reduce_shake = on)
 	box.add_child(shake_check)
 	var flash_check := CheckBox.new()
 	flash_check.text = "Giảm chớp sáng"
-	flash_check.tooltip_text = "Giảm flash toàn màn và hit-flash."
+	_attach_hover_tooltip(flash_check, "Giảm chớp sáng", "Giảm flash toàn màn và hit-flash.", "", "", "right")
 	flash_check.toggled.connect(func(on: bool) -> void: Fx.settings.reduce_flash = on)
 	box.add_child(flash_check)
 	for entry in [["Nhạc (Music)", "Music", 0.0], ["Hiệu ứng (SFX)", "SFX", 0.9]]:
@@ -773,7 +803,7 @@ func _build_settings_panel() -> void:
 	box.add_child(auto_check)
 	var view_draw_check := CheckBox.new()
 	view_draw_check.text = "Cho phép xem bài còn lại trong Chồng rút"
-	view_draw_check.tooltip_text = "Bật để bấm vào Chồng rút xem chi tiết các lá còn lại (không lộ thứ tự rút)."
+	_attach_hover_tooltip(view_draw_check, "Xem bài còn lại", "Bật để bấm vào Chồng rút xem chi tiết các lá còn lại (không lộ thứ tự rút).", "", "", "right")
 	view_draw_check.button_pressed = state.allow_view_draw_pile
 	view_draw_check.toggled.connect(func(on: bool) -> void:
 		state.allow_view_draw_pile = on
@@ -854,21 +884,27 @@ func _refresh() -> void:
 
 	_refresh_consumables()
 
-	# Cổ vật: slot có đồ rõ, slot trống mờ.
+	# Cổ vật: slot có đồ rõ, slot trống mờ — hover hiện tooltip thống nhất bên phải.
 	for child in _relic_box.get_children():
 		child.queue_free()
 	for i in range(maxi(4, state.relic_ids.size())):
 		if i < state.relic_ids.size():
 			var relic := PRRelics.get_relic(state.relic_ids[i])
-			var slot := _button(String(relic.get("name", state.relic_ids[i])),
-				String(relic.get("description", "")), 18)
+			var r_name := String(relic.get("name", state.relic_ids[i]))
+			var r_desc := String(relic.get("description", ""))
+			var r_tier := String(relic.get("tier", ""))
+			var slot := _button(r_name, "", 18)
 			slot.custom_minimum_size = Vector2(120, 72)
+			_attach_hover_tooltip(slot, "◈ " + r_name, r_desc,
+				"◇ Cổ vật" + ((" · " + r_tier) if r_tier != "" else ""), "", "right")
 			_relic_box.add_child(slot)
 		else:
-			var empty := _button("+", "Ô cổ vật trống.", 24)
+			var empty := _button("+", "", 24)
 			empty.custom_minimum_size = Vector2(120, 72)
 			empty.modulate = Color(1, 1, 1, 0.35)
 			empty.disabled = true
+			_attach_hover_tooltip(empty, "Ô Cổ Vật trống",
+				"Săn Cổ Vật từ Tinh anh, Boss hoặc Cửa hàng để tăng sức mạnh bị động.", "◇ Cổ vật", "", "right")
 			_relic_box.add_child(empty)
 
 	# Tay bài giữa dưới:
@@ -1066,47 +1102,108 @@ func _refresh_consumables() -> void:
 		_hide_item_use_button()
 
 
+func _show_unified_tooltip(title: String, subtitle: String, stats: String, body: String,
+		anchor: Control, prefer_side: String = "auto") -> void:
+	if not is_instance_valid(_combo_tooltip_panel) or not is_instance_valid(anchor):
+		return
+	_combo_tooltip_title.text = title
+	_combo_tooltip_title.visible = title != ""
+	_combo_tooltip_group.text = subtitle
+	_combo_tooltip_group.visible = subtitle != ""
+	_combo_tooltip_desc.text = body
+	_combo_tooltip_desc.visible = body != ""
+	_combo_tooltip_stats.text = stats
+	_combo_tooltip_stats.visible = stats != ""
+	var has_header := title != "" or subtitle != ""
+	_combo_tooltip_sep1.visible = has_header and (body != "" or stats != "")
+	_combo_tooltip_sep2.visible = body != "" and stats != ""
+
+	# Tự co giãn chiều rộng ôm sát nội dung; chỉ bật xuống dòng khi có dòng vượt quá 360px.
+	var max_body_w := 360.0
+	var font := _combo_tooltip_desc.get_theme_default_font()
+	var longest_line := 0.0
+	if font and body != "":
+		for line in body.split("\n"):
+			var lw := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			if lw > longest_line:
+				longest_line = lw
+	if longest_line > max_body_w:
+		_combo_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_combo_tooltip_desc.custom_minimum_size = Vector2(max_body_w, 0)
+	else:
+		_combo_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_combo_tooltip_desc.custom_minimum_size = Vector2.ZERO
+
+	_combo_tooltip_panel.size = Vector2.ZERO
+	_combo_tooltip_panel.reset_size()
+	var tip_size := _combo_tooltip_panel.get_combined_minimum_size()
+	_combo_tooltip_panel.size = tip_size
+
+	var rect := anchor.get_global_rect()
+	var side := prefer_side
+	if side == "auto":
+		if rect.position.x + rect.size.x * 0.5 > 1350.0:
+			side = "left"
+		elif rect.position.y > 680.0:
+			side = "top"
+		elif rect.position.x < 320.0:
+			side = "right"
+		else:
+			side = "bottom"
+
+	var x := rect.position.x
+	var y := rect.position.y
+	match side:
+		"left":
+			x = rect.position.x - tip_size.x - 12.0
+			y = rect.position.y - 6.0
+		"right":
+			x = rect.position.x + rect.size.x + 12.0
+			y = rect.position.y
+		"top":
+			x = rect.position.x + (rect.size.x - tip_size.x) * 0.5
+			y = rect.position.y - tip_size.y - 12.0
+		_:
+			x = rect.position.x + (rect.size.x - tip_size.x) * 0.5
+			y = rect.position.y + rect.size.y + 10.0
+
+	x = clampf(x, 16.0, 1920.0 - tip_size.x - 16.0)
+	y = clampf(y, 16.0, 1080.0 - tip_size.y - 16.0)
+	_combo_tooltip_panel.position = Vector2(x, y)
+	_combo_tooltip_panel.visible = true
+
+
 func _show_item_tooltip(item: Dictionary, slot: Control) -> void:
 	var item_name := String(item.get("name", "Vật phẩm"))
 	var desc := String(item.get("description", "Vật phẩm tiêu dùng. Click để mở nút Sử dụng."))
-	_item_tooltip_title.text = item_name
-	_item_tooltip_desc.text = desc
-	var rect := slot.get_global_rect()
-	_item_tooltip_panel.position = Vector2(rect.position.x + rect.size.x + 10.0, rect.position.y)
-	_item_tooltip_panel.reset_size()
-	_item_tooltip_panel.visible = true
+	_show_unified_tooltip("◈ " + item_name, "◇ Vật phẩm sử dụng", "", desc, slot, "right")
 
 
 func _show_empty_item_tooltip(slot: Control) -> void:
-	_item_tooltip_title.text = "Ô vật phẩm trống"
-	_item_tooltip_desc.text = "Mỗi ô chứa 1 vật phẩm sử dụng (không cộng dồn, dùng không tốn lượt)."
-	var rect := slot.get_global_rect()
-	_item_tooltip_panel.position = Vector2(rect.position.x + rect.size.x + 10.0, rect.position.y)
-	_item_tooltip_panel.reset_size()
-	_item_tooltip_panel.visible = true
+	_show_unified_tooltip("Ô vật phẩm trống", "◇ Vật phẩm sử dụng", "",
+		"Mỗi ô chứa 1 vật phẩm (không cộng dồn, dùng không tốn lượt).", slot, "right")
 
 
 func _hide_item_tooltip() -> void:
-	if _item_tooltip_panel:
-		_item_tooltip_panel.visible = false
+	_hide_combo_tooltip()
 
 
 func _show_combo_tooltip(data: Dictionary, row: Control) -> void:
 	if bool(data.get("requires_six", false)) and state.play_limit < 6:
 		return
 	var group_name := String(PRComboData.GROUP_NAMES.get(String(data.get("group", "")), ""))
-	_combo_tooltip_title.text = "◈ %s" % String(data["name"])
-	_combo_tooltip_group.text = "◇ %s" % group_name
-	_combo_tooltip_stats.text = "%d  ×  %.1f" % [
-		int(data["base_points"]), float(data["base_mult"])]
-	_combo_tooltip_desc.text = String(data.get("description", ""))
-	_combo_tooltip_panel.reset_size()
-	var rect := row.get_global_rect()
-	var panel_w := maxf(364.0, _combo_tooltip_panel.size.x)
-	var x := maxf(24.0, _combo_panel.global_position.x - panel_w - 14.0)
-	var y := clampf(rect.position.y - 12.0, 24.0, 900.0)
-	_combo_tooltip_panel.position = Vector2(x, y)
-	_combo_tooltip_panel.visible = true
+	var base_pts := int(data["base_points"])
+	var base_mult := float(data["base_mult"])
+	var base_total := int(round(float(base_pts) * base_mult))
+	_show_unified_tooltip(
+		"◈ %s" % String(data["name"]),
+		"◇ %s" % group_name,
+		"⚔ %d = %d × %.1f" % [base_total, base_pts, base_mult],
+		String(data.get("description", "")),
+		row, "left")
+	# Căn sát bên trái Bảng Hợp Chiêu (không đè lên bảng).
+	var tip_size := _combo_tooltip_panel.size
+	_combo_tooltip_panel.position.x = maxf(16.0, _combo_panel.global_position.x - tip_size.x - 14.0)
 
 
 func _hide_combo_tooltip() -> void:
@@ -1370,26 +1467,18 @@ func _show_preview_line_tooltip(line: Dictionary, tam_mult: int, anchor: Control
 	var grp := String(line.get("group", ""))
 	var ginfo: Dictionary = GROUP_ICONS.get(grp, {"symbol": "◈", "color": Color.WHITE})
 	var group_name := String(PRComboData.GROUP_NAMES.get(grp, grp))
-	_combo_tooltip_title.text = "%s %s" % [String(ginfo["symbol"]), String(line.get("name", ""))]
-	_combo_tooltip_group.text = "◇ %s" % group_name
 	var pts_part := "%d + %d" % [int(line.get("base_points", 0)), int(line.get("card_points", 0))]
 	var pbonus := int(line.get("point_bonus", 0))
 	if pbonus != 0:
 		pts_part += " + %d" % pbonus
-	var formula := "(%s) × %.1f = %d" % [pts_part, float(line.get("total_mult", 1.0)), int(round(float(line.get("damage", 0.0))))]
-	_combo_tooltip_stats.text = formula
+	var formula := "⚔ %d = (%s) × %.1f" % [int(round(float(line.get("damage", 0.0)))), pts_part, float(line.get("total_mult", 1.0))]
 	var data := PRComboData.get_combo(String(line.get("id", "")))
 	var desc := String(data.get("description", ""))
 	if tam_mult > 1:
 		desc += "\nĐang kích Tam Hợp ×%d tổng sát thương." % tam_mult
-	_combo_tooltip_desc.text = desc
-	_combo_tooltip_panel.reset_size()
-	var rect := anchor.get_global_rect()
-	var x := clampf(rect.position.x + (rect.size.x - _combo_tooltip_panel.size.x) * 0.5,
-		24.0, 1920.0 - _combo_tooltip_panel.size.x - 24.0)
-	var y := maxf(24.0, rect.position.y - _combo_tooltip_panel.size.y - 10.0)
-	_combo_tooltip_panel.position = Vector2(x, y)
-	_combo_tooltip_panel.visible = true
+	_show_unified_tooltip(
+		"%s %s" % [String(ginfo["symbol"]), String(line.get("name", ""))],
+		"◇ %s" % group_name, formula, desc, anchor, "top")
 
 
 ## Hiện icon đại diện từng cụm combo trên đầu lá bài (kích 2 chiêu cùng cụm -> hiện 2 icon gần nhau,
@@ -1455,22 +1544,16 @@ func _refresh_card_combo_icons(eval_indices: Array[int], preview: Dictionary) ->
 func _show_group_combo_tooltip(grp: String, grp_combos: Array, anchor: Control) -> void:
 	var ginfo: Dictionary = GROUP_ICONS.get(grp, {"symbol": "◇", "color": Color.WHITE})
 	var group_name := String(PRComboData.GROUP_NAMES.get(grp, grp))
-	_combo_tooltip_title.text = "%s %s" % [String(ginfo["symbol"]), group_name]
-	_combo_tooltip_group.text = "Đang kích %d chiêu" % grp_combos.size()
 	var stat_lines: Array[String] = []
 	var desc_lines: Array[String] = []
 	for combo in grp_combos:
 		stat_lines.append("%s: %d × %.1f" % [String(combo["name"]), int(combo["base_points"]), float(combo["base_mult"])])
 		var data := PRComboData.get_combo(String(combo["id"]))
 		desc_lines.append("• %s: %s" % [String(combo["name"]), String(data.get("description", "")).replace("\n", " / ")])
-	_combo_tooltip_stats.text = "\n".join(stat_lines)
-	_combo_tooltip_desc.text = "\n".join(desc_lines)
-	_combo_tooltip_panel.reset_size()
-	var rect := anchor.get_global_rect()
-	var x := clampf(rect.position.x - 80.0, 24.0, 1920.0 - _combo_tooltip_panel.size.x - 24.0)
-	var y := maxf(24.0, rect.position.y - _combo_tooltip_panel.size.y - 10.0)
-	_combo_tooltip_panel.position = Vector2(x, y)
-	_combo_tooltip_panel.visible = true
+	_show_unified_tooltip(
+		"%s %s" % [String(ginfo["symbol"]), group_name],
+		"Đang kích %d chiêu" % grp_combos.size(),
+		"\n".join(stat_lines), "\n".join(desc_lines), anchor, "top")
 
 
 func _on_card_hover(index: int, entered: bool, card_root: Control) -> void:
@@ -1524,31 +1607,26 @@ func _card_buff_lines(card: Dictionary) -> Array[String]:
 
 
 func _show_card_tooltip(card: Dictionary, anchor: Control) -> void:
-	_card_tooltip_title.text = PRDeck.card_full_name(card)
-	var lines: Array[String] = [
-		"Công: %d · Cấp sao: %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 1))],
-	]
+	var weapon_name := "Vạn năng (Thần Thông)" if int(card.get("rank", 0)) == 0 \
+		else String(PRDeck.SUIT_NAMES[int(card.get("suit", 0))])
+	var stats := "Công %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 1))]
+	var lines: Array[String] = []
 	if int(card.get("rank", 0)) == 0:
-		lines.append("Lá đặc biệt: tự biến thành chiêu thức mạnh nhất lượt này.")
+		lines.append("Tự biến thành Thức mạnh nhất lượt này.")
 	var buffs := _card_buff_lines(card)
 	if buffs.is_empty():
 		lines.append("Chưa khắc cổ ngữ / Tinh Thông.")
 	else:
 		lines.append_array(buffs)
 	lines.append("Click phải để xem chi tiết.")
-	_card_tooltip_body.text = "\n".join(lines)
-	_card_tooltip_panel.reset_size()
-	var rect := anchor.get_global_rect()
-	var x := clampf(rect.position.x + (rect.size.x - _card_tooltip_panel.size.x) * 0.5,
-		24.0, 1920.0 - _card_tooltip_panel.size.x - 24.0)
-	var y := maxf(24.0, rect.position.y - _card_tooltip_panel.size.y - 46.0)
-	_card_tooltip_panel.position = Vector2(x, y)
-	_card_tooltip_panel.visible = true
+	_show_unified_tooltip("◈ " + PRDeck.card_full_name(card), "◇ " + weapon_name,
+		stats, "\n".join(lines), anchor, "top")
+	# Nâng cao hơn hàng icon trên đầu lá bài để không che icon combo.
+	_combo_tooltip_panel.position.y = maxf(16.0, anchor.get_global_rect().position.y - _combo_tooltip_panel.size.y - 46.0)
 
 
 func _hide_card_tooltip() -> void:
-	if _card_tooltip_panel:
-		_card_tooltip_panel.visible = false
+	_hide_combo_tooltip()
 
 
 func _show_card_detail_popup(card: Dictionary) -> void:
@@ -2131,8 +2209,10 @@ func _refresh_pile_panel(kind: String) -> void:
 			cvbox.add_child(bot_lbl)
 			chip.add_child(cvbox)
 			var buffs := _card_buff_lines(card)
-			if not buffs.is_empty():
-				chip.tooltip_text = "\n".join(buffs)
+			var chip_desc := "\n".join(buffs) if not buffs.is_empty() else "Chưa khắc cổ ngữ / Tinh Thông."
+			_attach_hover_tooltip(chip, "◈ " + PRDeck.card_full_name(card), chip_desc,
+				"◇ " + ("Vạn năng" if int(card.get("rank", 0)) == 0 else String(PRDeck.SUIT_NAMES[int(card.get("suit", 0))])),
+				"Công %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 1))], "top")
 			grid.add_child(chip)
 		_pile_box.add_child(grid)
 
