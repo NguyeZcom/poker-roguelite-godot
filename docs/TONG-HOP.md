@@ -58,6 +58,12 @@ Sát thương trung vị/lượt: 73 không đổi bài, 134 đổi 2 lần, 166
 cân bằng bằng hồi máu, item, cổ ngữ, bài thưởng, không giảm sát thương
 quái. Màn 2–3 thiết kế sau khi màn 1 chơi thử.
 
+## Cổ vật mới và icon Công
+
+Nhất Kích Tất Sát: Nhất thức +30 Công. Đòn Kết Liễu: Ngũ thức +30 Công.
+Công biểu hiện bằng icon một cây Kiếm đơn, dùng tạm, vẽ lại sau. Bốc chỉ
+góp ý tưởng và chỉnh tài liệu, không đụng code.
+
 ## Còn treo
 
 Nguyền rủa/giải nguyền chi tiết, kinh tế vàng và giá cả, kho cổ vật/item và

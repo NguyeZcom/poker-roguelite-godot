@@ -57,3 +57,5 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [50. Đồng bộ thảo luận hệ thống Kiếm / Quyền / Ám Khí lên GitHub (2026-12-12)](changelog/0050-ng-b-tho-lun-h-thng-kim-quyn-m-kh-ln-github-2026-12-12.md)
 - [51. Hệ thống Kiếm/Quyền/Ám Khí: tiến trình 3 màn, Tinh Thông Võ Học, bản đồ (2026-12-12)](changelog/0051-h-thng-kim-quyn-m-kh-tin-trnh-3-mn-tinh-thng-v-hc-bn-2026-12.md)
 - [52. Bảng điểm, Giáp, đổi bài, kinh nghiệm, cân bằng màn 1, máu 2001 (2026-12-13)](changelog/0052-bng-im-gip-i-bi-kinh-nghim-cn-bng-mn-1-mu-2001-2026-12-13.md)
+- [69. Cổ vật Nhất Kích Tất Sát, Đòn Kết Liễu; icon Công là Kiếm đơn (2026-12-13)](changelog/0069-co-vat-nhat-kich-tat-sat-don-ket-lieu-icon-cong.md)
+- [70. Bốn cổ vật nhóm Hợp Chiêu 4 cấp, cổ ngữ Vạn Kiếp Bất Phục (2026-12-13)](changelog/0070-co-vat-nhom-hop-chieu-4-cap-van-kiep-bat-phuc.md)

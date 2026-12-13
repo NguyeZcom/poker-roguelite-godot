@@ -356,3 +356,43 @@ Sát thương quái màn 1 mỗi lượt, giữ nguyên không giảm:
   lượt, giảm sát thương nhận — hướng build Giáp dần theo mục 14.
 - Người chơi tham sát thương bỏ qua hồi máu có thể chết ở tinh anh hoặc
   Boss 1, đúng vòng lặp roguelite.
+
+## 19. Cổ vật mới và biểu tượng Công (2026-12-13)
+
+- **Nhất Kích Tất Sát** (cổ vật): Nhất thức +30 Công.
+- **Đòn Kết Liễu** (cổ vật): Ngũ thức +30 Công.
+- Hai cổ vật đối xứng hai đầu thang thức: Nhất Kích Tất Sát biến lá yếu nhất
+  thành lá chủ lực và nuôi hướng build Nhất thức, Giáp từ lá giữ lại và chúc
+  phúc hồi máu; Đòn Kết Liễu dồn vào lá Ngũ thức vốn đã mạnh nhất, hướng
+  kết liễu Boss. Cộng +30 Công áp cho mọi lá thuộc thức tương ứng khi đeo
+  cổ vật.
+- **Biểu tượng Công:** từ giờ Công biểu hiện bằng icon một cây Kiếm đơn,
+  dùng tạm, vẽ lại sau. Áp dụng mọi nơi hiển thị Công: trên lá bài, bảng
+  Hợp Chiêu, xem trước sát thương, cổ vật và Tinh Thông.
+- Phân vai: Bốc chỉ góp ý tưởng và chỉnh sửa tài liệu, không đụng code;
+  người code chính triển khai.
+
+## 20. Bốn cổ vật nhóm Hợp Chiêu 4 cấp và cổ ngữ Vạn Kiếp Bất Phục (2026-12-13)
+
+Bốn cổ vật tăng hệ số của mọi Hợp Chiêu thuộc nhóm tương ứng, thăng cấp dần
+4 cấp, tên đổi theo cấp. Không dùng chữ Phù/Lệnh trong tên cổ vật nhóm này.
+Hệ số dưới đây là tạm tính, chốt số sau khi chơi thử; nguyên tắc Ngài chốt:
+cổ vật chiếm ô đeo giá trị cao nên hệ số phải đủ lớn mới đáng, nhóm càng
+hiếm hệ số cộng càng cao.
+
+| Cấp | Kích Thổ Sinh Cơ | Liên Kích Khai Diệp | Bách Hoa Tụ Hợp | Linh Khí Quy Nguyên |
+|---|---|---|---|---|
+| 1 | Mầm Tức Thổ (+0,3) | Nhất Diệp Khai Sơ (+0,4) | Bách Hoa Khai Sơ (+0,5) | Căn Nguyên Sơ Khí (+0,7) |
+| 2 | Thổ Khai Nguyên (+0,5) | Diệp Vũ Liên Hoàn (+0,6) | Bách Hoa Chi Vụ (+0,8) | Tán Nguyên Chi Khí (+1,1) |
+| 3 | Thổ Linh Tâm (+0,8) | Vạn Diệp Triều Tông (+1,0) | Bách Hoa Sát Trận (+1,2) | Thiên Nguyên Chi Địa (+1,6) |
+| 4 | Tức Nhưỡng (+1,2) | Thiên Diệp Tuyệt Diệt (+1,5) | Bách Hoa Tàn Diệt (+1,8) | Hỗn Nguyên Thần Công (+2,4) |
+
+Log giả lập 8.000 tay màn 1 chưa đổi bài: nền trung vị 73/trung bình 106;
+Thổ cấp 1 trung vị 88 (+20%); Thổ cấp 4 trung vị 127 (+74%); Diệp cấp 4
+trung vị 96, p90 305; Hoa cấp 4 trung vị 78, p90 290; Khí cấp 4 trung vị
+73, p90 350; cả 4 cấp 1 trung vị 88/trung bình 131 (+24%); cả 4 cấp 4
+trung vị 138/trung bình 198 (+87%). Thổ mạnh nhất vì kích hoạt gần như mọi
+lượt; Khí mạo hiểm cao thưởng cao.
+
+- **Vạn Kiếp Bất Phục** (cổ ngữ): chết sẽ sống lại với 1/4 máu tối đa,
+  khoảng 500 HP ở máu 2001. Cứu mạng một lần, bậc hiếm cao nhất.

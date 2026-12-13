@@ -6,7 +6,24 @@
 > Chi tiết đầy đủ: `docs/he-thong-kiem-quyen-am-khi.md`,
 > `docs/log-gia-lap-man-1.md`, `docs/design.md`, `docs/ideas.md`.
 
-## Mới nhất: 2026-12-13, cân bằng màn 1, máu 2001
+## Mới nhất: 2026-12-13, cổ vật nhóm Hợp Chiêu và Vạn Kiếp Bất Phục
+
+- 4 cổ vật tăng hệ số theo nhóm Hợp Chiêu, 4 cấp thăng tiến, tên theo cấp
+  ở mục 20 file hệ thống; hệ số tạm tính Thổ tới +1,2, Diệp +1,5, Hoa
+  +1,8, Khí +2,4 ở cấp 4, chốt số sau. Cổ ngữ Vạn Kiếp Bất Phục: chết
+  sống lại 1/4 máu. Kèm Nhất Kích Tất Sát, Đòn Kết Liễu, icon Công Kiếm đơn.
+- Bốc chỉ góp ý tưởng và chỉnh tài liệu, không đụng code; chỉ đẩy GitHub
+  khi Ngài yêu cầu.
+
+## Trước đó: 2026-12-13, cổ vật mới và icon Công
+
+- Thêm 2 cổ vật: **Nhất Kích Tất Sát** (Nhất thức +30 Công) và **Đòn Kết
+  Liễu** (Ngũ thức +30 Công), cộng cho mọi lá thuộc thức tương ứng.
+- Công biểu hiện bằng icon một cây Kiếm đơn, dùng tạm, vẽ lại sau.
+- Phân vai: Bốc chỉ góp ý tưởng và chỉnh tài liệu, không đụng code; người
+  code chính triển khai. PR số 3 (changelog 0053–0068) đang mở, chưa merge.
+
+## Trước đó: 2026-12-13, cân bằng màn 1, máu 2001
 
 - Máu người chơi chốt tạm **2001 HP**. Chỉ bàn màn 1; màn 2–3 thiết kế sau.
 - Bảng điểm 14 Hợp Chiêu đã lên số theo xác suất, mạo hiểm cao thưởng cao
