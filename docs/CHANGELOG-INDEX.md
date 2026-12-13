@@ -59,3 +59,4 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [52. Bảng điểm, Giáp, đổi bài, kinh nghiệm, cân bằng màn 1, máu 2001 (2026-12-13)](changelog/0052-bng-im-gip-i-bi-kinh-nghim-cn-bng-mn-1-mu-2001-2026-12-13.md)
 - [69. Cổ vật Nhất Kích Tất Sát, Đòn Kết Liễu; icon Công là Kiếm đơn (2026-12-13)](changelog/0069-co-vat-nhat-kich-tat-sat-don-ket-lieu-icon-cong.md)
 - [70. Bốn cổ vật nhóm Hợp Chiêu 4 cấp, cổ ngữ Vạn Kiếp Bất Phục (2026-12-13)](changelog/0070-co-vat-nhom-hop-chieu-4-cap-van-kiep-bat-phuc.md)
+- [74. Đồng bộ main bắt buộc và nhiệm vụ triển khai cổ vật/cổ ngữ mới (2026-12-14)](changelog/0074-dong-bo-main-nhiem-vu-trien-khai-co-vat-co-ngu.md)

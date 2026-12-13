@@ -1,5 +1,44 @@
 # HANDOFF — đọc file này trước
 
+## NHIỆM VỤ BẮT BUỘC CHO AGENT CODE CHÍNH: đồng bộ main và triển khai cổ vật/cổ ngữ mới
+
+> Ngài ra lệnh 2026-12-14: bàn và chốt xong, đẩy GitHub, thì agent code
+> chính kéo về phải đọc hiểu và áp dụng. Không được để thiết kế nằm trên
+> main còn nhánh code không biết.
+
+1. **Merge main mới nhất vào nhánh đang làm** trước khi code tiếp. Main
+   chứa mục 19–20 của `docs/he-thong-kiem-quyen-am-khi.md`, changelog
+   0069–0070 và nhiệm vụ này. Nếu xung đột changelog, giữ cả hai phía,
+   đánh số tiếp nối, không xóa mục của phía nào.
+2. **Triển khai Nhất Kích Tất Sát** (Nhất thức +30 Công) và **Đòn Kết
+   Liễu** (Ngũ thức +30 Công) thành cổ vật thật: vào kho cổ vật, rơi/mua
+   được, đeo vào ô cổ vật, cộng Công cho mọi lá thuộc thức tương ứng,
+   hiển thị trong xem trước sát thương và Giáp.
+3. **Icon Công là một cây Kiếm đơn** dùng tạm, vẽ lại sau: thay mọi nơi
+   hiển thị Công (lá bài, bảng Hợp Chiêu, xem trước sát thương, cổ vật,
+   Tinh Thông) bằng icon Kiếm đơn kèm số.
+4. **Triển khai 4 cổ vật nhóm Hợp Chiêu 4 cấp** đúng bảng tên và hệ số tạm
+   tính ở mục 20: Thổ Mầm Tức Thổ → Tức Nhưỡng (+0,3/+0,5/+0,8/+1,2);
+   Diệp Nhất Diệp Khai Sơ → Thiên Diệp Tuyệt Diệt (+0,4/+0,6/+1,0/+1,5);
+   Hoa Bách Hoa Khai Sơ → Bách Hoa Tàn Diệt (+0,5/+0,8/+1,2/+1,8);
+   Khí Căn Nguyên Sơ Khí → Hỗn Nguyên Thần Công (+0,7/+1,1/+1,6/+2,4).
+   Tên hiển thị đổi theo cấp, hệ số cộng vào mọi Hợp Chiêu thuộc nhóm,
+   thăng cấp khi nhặt trùng cổ vật cùng nhóm. Số là tạm tính, để trong
+   dữ liệu cấu hình sửa được, không hardcode rải rác.
+5. **Triển khai cổ ngữ Vạn Kiếp Bất Phục**: chết sống lại với 1/4 máu tối
+   đa, một lần, có hiệu ứng và ghi nhận đã dùng, vào kho cổ ngữ bậc hiếm
+   cao nhất.
+6. **Nghiệm thu:** test tự động cho từng cổ vật/cổ ngữ trên (cộng Công,
+   cộng hệ số theo nhóm và cấp, thăng cấp đổi tên, hồi sinh 1/4 máu),
+   test toàn bộ đạt 100%, chụp ảnh giao diện có cổ vật mới đeo trên người,
+   cập nhật changelog mục riêng và mục Mới nhất của HANDOFF này, báo cáo
+   tiếng Việt cho Ngài phần nào chưa kiểm chứng bằng mắt/chuột trên Windows.
+7. **Quy tắc đồng bộ từ nay:** mỗi phiên bắt đầu bằng kéo main mới nhất và
+   đọc mục Mới nhất của HANDOFF; thiết kế mới trên main là nhiệm vụ triển
+   khai, không phải tài liệu tham khảo. Bốc chỉ góp ý tưởng và chỉnh tài
+   liệu, không đụng code; chỉ đẩy GitHub khi Ngài yêu cầu.
+
+
 > Agent vào phiên mới CHỈ đọc file này + mục changelog mới nhất trong
 > `docs/changelog/`. Không đọc toàn bộ changelog/design trừ khi cần tra cứu.
 > Khi hết ngữ cảnh hoặc duyệt lại toàn bộ, đọc `docs/TONG-HOP.md` (gọn, đủ).
