@@ -66,3 +66,4 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [59. Bỏ khung bọc số lá bài, đổi màu Ám Khí, thêm kiểu Xòe bài trong ⚙, tỉ lệ cụm 3×3 vs 4×4 & lưới caro tọa độ (2026-12-13)](changelog/0059-bo-khung-so-doi-mau-am-khi-kieu-xoe-bai-cum-3x3-4x4-luoi-toa-do.md)
 - [60. Căn tọa độ chuẩn lưới (N1560-P1860, A60-C240, O1680-P1860), bài to + xòe đè 20%, hover preview + click phải chi tiết & icon cụm combo trên đầu lá (2026-12-13)](changelog/0060-can-toa-do-chuan-luoi-xoe-bai-20-hover-preview-icon-cum-combo.md)
 - [61. Góc trái trên (Thanh EXP bar, Tài nguyên Vàng/Thần vật/Linh hồn, 2 ô Item không stack), Thanh HP xanh/đỏ & Ẩn Giáp 0 (2026-12-13)](changelog/0061-thanh-exp-tai-nguyen-2-o-item-thanh-hp-an-giap-0.md)
+- [62. Sửa chiều cao nền Bảng Hợp Chiêu, đổi màu Bách Hoa/Linh Khí, Kích Thổ nâu đất & Cụm nút 840–1020 (2026-12-13)](changelog/0062-sua-chieu-cao-nen-hop-chieu-mau-nhom-cum-nut-1020.md)

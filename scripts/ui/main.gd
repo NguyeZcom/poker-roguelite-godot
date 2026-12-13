@@ -9,10 +9,10 @@ extends Control
 const PREVIEW_RANDOM_STAR_TIERS := true
 
 const GROUP_ICONS := {
-	"kich_tho": {"symbol": "◈", "color": Color(0.92, 0.72, 0.28)},
+	"kich_tho": {"symbol": "◈", "color": Color(0.76, 0.52, 0.28)},
 	"lien_kich": {"symbol": "❖", "color": Color(0.32, 0.88, 0.48)},
-	"bach_hoa": {"symbol": "✿", "color": Color(0.92, 0.48, 0.84)},
-	"linh_khi": {"symbol": "✦", "color": Color(0.36, 0.82, 0.98)},
+	"bach_hoa": {"symbol": "✿", "color": Color(0.36, 0.82, 0.98)},
+	"linh_khi": {"symbol": "✦", "color": Color(0.92, 0.48, 0.84)},
 }
 const GROUP_ORDER: Array[String] = ["kich_tho", "lien_kich", "bach_hoa", "linh_khi"]
 
@@ -341,32 +341,32 @@ func _build_ui() -> void:
 	_hand_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_place(_hand_box, 290, 706, 1340, 360)
 
-	# Cụm 3 nút ĐỔI BÀI (trái dưới): chính xác A60-C240 (w=180), y=840..1000 (h=160).
+	# Cụm 3 nút ĐỔI BÀI (trái dưới): chính xác A60-C240 (w=180), y=840..1020 (h=180).
 	var left_cluster := HBoxContainer.new()
 	left_cluster.add_theme_constant_override("separation", 6)
 	var left_col1 := VBoxContainer.new()
 	left_col1.add_theme_constant_override("separation", 6)
 	_draw_button = _button("▭+", "Chồng rút: số lá còn lại. Hết thì xào lại chồng bỏ.", 17)
-	_draw_button.custom_minimum_size = Vector2(66, 77)
+	_draw_button.custom_minimum_size = Vector2(66, 87)
 	left_col1.add_child(_draw_button)
 	_discard_button = _button("▭✕", "Chồng bỏ: số lá đã bỏ.", 17)
-	_discard_button.custom_minimum_size = Vector2(66, 77)
+	_discard_button.custom_minimum_size = Vector2(66, 87)
 	left_col1.add_child(_discard_button)
 	left_cluster.add_child(left_col1)
 	_redraw_button = _button("Đổi\n⟳2/8", "Đổi bài: mỗi lượt +2, tích lũy tối đa 8. Chế độ đổi nằm trong bánh răng.", 18)
-	_redraw_button.custom_minimum_size = Vector2(108, 160)
+	_redraw_button.custom_minimum_size = Vector2(108, 180)
 	_redraw_button.pressed.connect(_on_redraw_pressed)
 	left_cluster.add_child(_redraw_button)
-	_place(left_cluster, 60, 840, 180, 160)
+	_place(left_cluster, 60, 840, 180, 180)
 
-	# Cụm 3 nút THỦ / RA CHIÊU (phải dưới): chính xác O1680-P1860 (w=180), y=840..1000 (h=160).
+	# Cụm 3 nút THỦ / RA CHIÊU (phải dưới): chính xác O1680-P1860 (w=180), y=840..1020 (h=180).
 	# Hàng 1 chia 2:1 (Chọn hết | Bỏ); hàng 2 full 3 (Thủ / Ra Chiêu).
 	var right_cluster := VBoxContainer.new()
 	right_cluster.add_theme_constant_override("separation", 6)
 	var right_row1 := HBoxContainer.new()
 	right_row1.add_theme_constant_override("separation", 6)
 	var all_button := _button("Chọn hết", "Chọn tối đa số lá được đánh trong lượt.", 16)
-	all_button.custom_minimum_size = Vector2(116, 52)
+	all_button.custom_minimum_size = Vector2(116, 56)
 	all_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	all_button.size_flags_stretch_ratio = 2.0
 	all_button.pressed.connect(func() -> void:
@@ -376,7 +376,7 @@ func _build_ui() -> void:
 		_refresh())
 	right_row1.add_child(all_button)
 	var clear_button := _button("Bỏ", "Bỏ chọn mọi lá.", 16)
-	clear_button.custom_minimum_size = Vector2(58, 52)
+	clear_button.custom_minimum_size = Vector2(58, 56)
 	clear_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	clear_button.size_flags_stretch_ratio = 1.0
 	clear_button.pressed.connect(func() -> void:
@@ -385,11 +385,11 @@ func _build_ui() -> void:
 	right_row1.add_child(clear_button)
 	right_cluster.add_child(right_row1)
 	_play_button = _button("🛡 Thủ", "Chưa chọn lá nào: bấm Thủ để biến cả tay bài thành Giáp 1 lượt. Chọn lá để Ra Chiêu!", 20)
-	_play_button.custom_minimum_size = Vector2(180, 102)
+	_play_button.custom_minimum_size = Vector2(180, 118)
 	_play_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_play_button.pressed.connect(_on_play_pressed)
 	right_cluster.add_child(_play_button)
-	_place(right_cluster, 1680, 840, 180, 160)
+	_place(right_cluster, 1680, 840, 180, 180)
 
 	_status_label = _place(_label("", 22), 510, 672, 860, 36)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -423,9 +423,10 @@ func _build_combo_table() -> void:
 				spacer.custom_minimum_size = Vector2(0, 14)
 				box.add_child(spacer)
 			last_group = String(data["group"])
-			var gicon: Dictionary = GROUP_ICONS.get(last_group, {"symbol": "◇", "color": Color(0.95, 0.74, 0.34)})
+			var gicon: Dictionary = GROUP_ICONS.get(last_group, {"symbol": "◇", "color": Color(0.76, 0.52, 0.28)})
 			var group_lbl := _label("%s %s" % [String(gicon["symbol"]), String(PRComboData.GROUP_NAMES[last_group])], 18,
 				gicon["color"])
+			group_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 			box.add_child(group_lbl)
 		var req_six := bool(data.get("requires_six", false))
 		var row_panel := PanelContainer.new()
@@ -446,6 +447,7 @@ func _build_combo_table() -> void:
 		var dot := _label("·", 15, Color(0.55, 0.55, 0.52))
 		dot.custom_minimum_size = Vector2(14, 0)
 		dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		dot.autowrap_mode = TextServer.AUTOWRAP_OFF
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var base_color := Color(0.96, 0.96, 0.94)
 		var name_lbl := _label(String(data["name"]), 15, base_color)
@@ -480,11 +482,11 @@ func _build_combo_table() -> void:
 			"requires_six": req_six,
 		}
 	_combo_panel.add_child(box)
-	# Chính xác N1560-P1860 (rộng 300px), tự co giãn chiều cao theo nội dung.
+	# Chính xác N1560-P1860 (rộng 300px), tự co giãn chiều cao sát nội dung (không tràn xuống đáy).
+	_combo_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_combo_panel.position = Vector2(1560, 78)
 	add_child(_combo_panel)
-	_combo_panel.size = Vector2(300, 0)
-	_combo_panel.reset_size()
+	_fit_combo_panel_size()
 
 
 func _build_panels() -> void:
@@ -1297,9 +1299,22 @@ func _refresh_combo_highlights(preview: Dictionary) -> void:
 			name_lbl.add_theme_color_override("font_color", entry["base_color"])
 			pow_lbl.add_theme_color_override("font_color", Color(0.92, 0.94, 0.88))
 			mult_lbl.add_theme_color_override("font_color", Color(0.76, 0.94, 0.78))
-	if _combo_panel:
-		_combo_panel.size = Vector2(300, 0)
-		_combo_panel.reset_size()
+	_fit_combo_panel_size()
+
+
+func _fit_combo_panel_size() -> void:
+	if not is_instance_valid(_combo_panel):
+		return
+	var min_size := _combo_panel.get_combined_minimum_size()
+	_combo_panel.size = Vector2(300.0, min_size.y)
+	call_deferred("_fit_combo_panel_size_deferred")
+
+
+func _fit_combo_panel_size_deferred() -> void:
+	if not is_instance_valid(_combo_panel):
+		return
+	var min_size := _combo_panel.get_combined_minimum_size()
+	_combo_panel.size = Vector2(300.0, min_size.y)
 
 
 func _hide_item_use_button() -> void:
