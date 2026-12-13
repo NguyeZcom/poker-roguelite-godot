@@ -197,14 +197,32 @@ func _test_odd_even_and_relics() -> void:
 	var options := PRRelics.damage_options(["relic_odd_cards"], cards)
 	var bonus: Dictionary = options["card_point_bonus"]
 	_check("odd relic skips Nhat thuc", not bonus.has(0) and bonus.has(1) and bonus.has(2))
-	var without := PRRelics.available_pool(false)
-	var with_tam := PRRelics.available_pool(true)
+	var without := PRRelics.available_pool(false, "normal")
+	var with_tam := PRRelics.available_pool(true, "normal")
 	var purple_without := 0
 	for relic in without:
 		if relic["tier"] == "purple":
 			purple_without += 1
 	_check("purple relics gated by Tam Hop Song Boi",
 		purple_without == 0 and with_tam.size() > without.size())
+	# Mục 9 & 10: Tam Hợp là Cổ Vật (không phải Cổ ngữ); Tam Liên/Tứ Phúc/Ngũ Thánh
+	# chỉ rơi ở Tinh anh / Boss và chỉ mở khóa sau khi có Song Bội trên người.
+	_check("Tam Hop Song Boi is Relic, not Blessing",
+		not PRRelics.get_relic("tam_hop_song_boi").is_empty()
+		and PRBlessings.get_blessing("tam_hop_song_boi").is_empty())
+	var normal_with_sb := PRRelics.available_pool(true, "normal")
+	var elite_no_sb := PRRelics.available_pool(false, "elite")
+	var elite_with_sb := PRRelics.available_pool(true, "elite")
+	var boss_with_sb := PRRelics.available_pool(true, "boss")
+	var has_higher := func(pool: Array) -> bool:
+		for r in pool:
+			if ["tam_hop_tam_lien", "tam_hop_tu_phuc", "tam_hop_ngu_thanh"].has(String(r["id"])):
+				return true
+		return false
+	_check("Tam Hop higher tiers blocked on normal and without Song Boi",
+		not has_higher.call(normal_with_sb) and not has_higher.call(elite_no_sb))
+	_check("Tam Hop higher tiers unlock on elite and boss when wearing Song Boi",
+		has_higher.call(elite_with_sb) and has_higher.call(boss_with_sb))
 
 
 func _test_elements_and_crit() -> void:

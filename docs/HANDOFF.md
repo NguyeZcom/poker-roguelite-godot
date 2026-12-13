@@ -6,12 +6,13 @@
 > Chi tiết đầy đủ: `docs/he-thong-kiem-quyen-am-khi.md`,
 > `docs/log-gia-lap-man-1.md`, `docs/design.md`, `docs/ideas.md`.
 
-## Mới nhất: 2026-12-13, ĐÃ TRIỂN KHAI hệ thống Kiếm / Quyền / Ám Khí — Màn 1 + 7 nâng cấp UI (nhánh `feat/kiem-quyen-am-khi-act1`)
+## Mới nhất: 2026-12-13, ĐÃ TRIỂN KHAI hệ thống Kiếm / Quyền / Ám Khí — Màn 1 + 10 nâng cấp UI/Luật (nhánh `feat/kiem-quyen-am-khi-act1`)
 
-- Đã hoàn tất cả 2 đợt trên nhánh `feat/kiem-quyen-am-khi-act1` (`docs/changelog/0053-...` & `0054-...`):
+- Đã hoàn tất 3 đợt trên nhánh `feat/kiem-quyen-am-khi-act1` (`docs/changelog/0053`, `0054`, `0055`):
   - Hệ thống 16 lá Kiếm/Quyền/Ám Khí + Thần thông Công 10, 14 Hợp Chiêu, 2001 HP, Giáp ×2/×3/×5, Đổi bài +2 trần 8, EXP Tinh Thông Võ Học 100–650, bản đồ 9/12/15 nút, quái Màn 1, 3 Đan Dược.
-  - 7 nâng cấp UI theo ảnh Ngài gửi: cụm nút phải 2 cột (`Đánh tất cả`/`Bỏ chọn` + `Ra Chiêu!` cao > ×2), cụm nút trái 2 cột 2 hàng (`Bài rút`/`Bài bỏ` + `Đổi bài` ngang 1,74×), Đá Cổ Ngữ `168×168` khắc vết chém xanh/đỏ (`PRRuneStoneView`), mặc định tắt nhạc nền, lắp đủ 8 asset thẻ bài 5.2 tại `assets/art/cards/` và giữ nguyên kích thước thẻ khi chọn, nút toggle `📜 Hợp Chiêu` + tooltip viền rõ từng combo, Đổi bài chỉ lật đúng các lá được đổi.
-- **Kiểm chứng:** Godot 4.8 headless `--import` PASS (0 lỗi), `tests/run_tests.gd` **57/57 PASS**, smoke cảnh chính 30 frame PASS (0 lỗi runtime). Chưa kiểm trực tiếp bằng mắt/chuột trên Windows (chờ Ngài test bằng shortcut).
+  - 7 nâng cấp UI: cụm nút phải 2 cột (`Đánh tất cả`/`Bỏ chọn` + `Ra Chiêu!` cao > ×2), cụm nút trái 2 cột 2 hàng (`Bài rút`/`Bài bỏ` + `Đổi bài` ngang 1,74×), Đá Cổ Ngữ `168×168` khắc vết chém xanh/đỏ, mặc định tắt nhạc nền, lắp đủ 8 asset thẻ bài 5.2 tại `assets/art/cards/` giữ nguyên kích thước khi chọn, nút toggle `📜 Hợp Chiêu` + tooltip viền rõ, Đổi bài chỉ lật đúng các lá được đổi.
+  - Mục 8–10: Sáng đầu dòng (`◆` + viền trái vàng + nền xanh sáng) trên Bảng Hợp Chiêu cho các combo đang kích khi chọn bài; chuyển toàn bộ dòng **Tam Hợp** sang **Cổ Vật** (`PRRelics`); Tam Hợp bậc cao (Tam Liên / Tứ Phúc / Ngũ Thánh) **chỉ rơi ở Tinh anh / Boss** và **chỉ mở khóa sau khi có Tam Hợp Song Bội trên người**.
+- **Kiểm chứng:** Godot 4.8 headless `--import` PASS (0 lỗi), `tests/run_tests.gd` **60/60 PASS**, smoke cảnh chính 30 frame PASS (0 lỗi runtime). Chưa kiểm trực tiếp bằng mắt/chuột trên Windows (chờ Ngài test bằng shortcut).
 - **Trạng thái Git:** Commit cục bộ trên nhánh `feat/kiem-quyen-am-khi-act1`, chưa push GitHub (chờ lệnh đẩy từ Ngài).
 
 ## Trước đó: 2026-12-13, cân bằng màn 1, máu 2001

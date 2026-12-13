@@ -25,18 +25,6 @@ const USER_BLESSINGS := [
 	{"id": "sanh_mult", "name": "Liên Kích +0.5 Hệ Số", "tier": "green", "source": "user",
 		"kind": "group_mult", "group": "lien_kich", "amount": 0.5,
 		"description": "Liên Kích Khai Diệp hệ số tăng 0.5."},
-	{"id": "tam_hop_song_boi", "name": "Tam Hợp Song Bội", "tier": "green",
-		"source": "user", "kind": "tam_hop", "tam_hop_level": 1,
-		"description": "Kích từ 3 Hợp Chiêu cùng lúc: tổng sát thương x2. Mở điều kiện xuất hiện cổ vật tím."},
-	{"id": "tam_hop_tam_lien", "name": "Tam Hợp Tam Liên", "tier": "purple",
-		"source": "user", "kind": "tam_hop", "tam_hop_level": 2,
-		"description": "Kích từ 3 Hợp Chiêu cùng lúc: tổng sát thương x3."},
-	{"id": "tam_hop_tu_phuc", "name": "Tam Hợp Tứ Phúc", "tier": "yellow",
-		"source": "user", "kind": "tam_hop", "tam_hop_level": 3,
-		"description": "Kích từ 3 Hợp Chiêu cùng lúc: tổng sát thương x4."},
-	{"id": "tam_hop_ngu_thanh", "name": "Tam Hợp Ngũ Thánh", "tier": "rainbow",
-		"source": "user", "kind": "tam_hop", "tam_hop_level": 4,
-		"description": "Kích từ 3 Hợp Chiêu cùng lúc: tổng sát thương x5."},
 ]
 
 ## ============================================================

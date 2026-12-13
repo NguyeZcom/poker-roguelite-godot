@@ -37,6 +37,7 @@ var _stone_view: PRRuneStoneView
 var _stone_button: Button
 var _stone_count_label: Label
 var _combo_panel: PanelContainer
+var _combo_rows: Dictionary = {}
 var _combo_toggle_button: Button
 var _combo_tooltip_panel: PanelContainer
 var _combo_tooltip_title: Label
@@ -320,6 +321,7 @@ func _build_ui() -> void:
 
 func _build_combo_table() -> void:
 	_combo_panel = PanelContainer.new()
+	_combo_rows.clear()
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	box.add_child(_label("BẢNG HỢP CHIÊU", 22, Color(1.0, 0.92, 0.65)))
@@ -330,17 +332,46 @@ func _build_combo_table() -> void:
 			last_group = String(data["group"])
 			box.add_child(_label(PRComboData.GROUP_NAMES[last_group], 18,
 				Color(0.95, 0.72, 0.32)))
-		var suffix := " (6 lá)" if bool(data.get("requires_six", false)) else ""
-		var text_color := Color(0.75, 0.75, 0.75) if bool(data.get("requires_six", false)) else Color(0.96, 0.96, 0.94)
-		var row := _label("%s%s  %d  x%.1f" % [data["name"], suffix,
-			int(data["base_points"]), float(data["base_mult"])], 18, text_color)
-		row.tooltip_text = ""
-		row.mouse_filter = Control.MOUSE_FILTER_STOP
-		row.mouse_entered.connect(_show_combo_tooltip.bind(data, row))
-		row.mouse_exited.connect(_hide_combo_tooltip)
-		box.add_child(row)
+		var req_six := bool(data.get("requires_six", false))
+		var suffix := " (6 lá)" if req_six else ""
+		var row_panel := PanelContainer.new()
+		var idle_style := StyleBoxFlat.new()
+		idle_style.bg_color = Color(0, 0, 0, 0)
+		idle_style.content_margin_left = 4
+		idle_style.content_margin_right = 4
+		idle_style.content_margin_top = 1
+		idle_style.content_margin_bottom = 1
+		row_panel.add_theme_stylebox_override("panel", idle_style)
+		row_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		row_panel.mouse_entered.connect(_show_combo_tooltip.bind(data, row_panel))
+		row_panel.mouse_exited.connect(_hide_combo_tooltip)
+
+		var hbox := HBoxContainer.new()
+		hbox.add_theme_constant_override("separation", 6)
+		hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var dot := _label("·", 18, Color(0.55, 0.55, 0.52))
+		dot.custom_minimum_size = Vector2(18, 0)
+		dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var base_color := Color(0.75, 0.75, 0.75) if req_six else Color(0.96, 0.96, 0.94)
+		var text_lbl := _label("%s%s  %d  x%.1f" % [data["name"], suffix,
+			int(data["base_points"]), float(data["base_mult"])], 18, base_color)
+		text_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		text_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hbox.add_child(dot)
+		hbox.add_child(text_lbl)
+		row_panel.add_child(hbox)
+		box.add_child(row_panel)
+
+		_combo_rows[combo_id] = {
+			"panel": row_panel,
+			"dot": dot,
+			"label": text_lbl,
+			"idle_style": idle_style,
+			"base_color": base_color,
+		}
 	_combo_panel.add_child(box)
-	_place(_combo_panel, 1520, 92, 380, 600)
+	_place(_combo_panel, 1520, 92, 380, 620)
 
 
 func _build_panels() -> void:
@@ -718,6 +749,8 @@ func _refresh() -> void:
 
 		_hand_box.add_child(slot)
 
+	_refresh_combo_highlights(preview)
+
 	if selected.is_empty():
 		_preview_label.text = "Chọn lá để xem Hợp Chiêu"
 		_play_button.text = "⚔ Ra Chiêu!"
@@ -819,6 +852,38 @@ func _show_combo_tooltip(data: Dictionary, row: Control) -> void:
 func _hide_combo_tooltip() -> void:
 	if _combo_tooltip_panel:
 		_combo_tooltip_panel.visible = false
+
+
+## Làm sáng đầu dòng các Hợp Chiêu đang kích hoạt trên Bảng Hợp Chiêu khi chọn bài.
+func _refresh_combo_highlights(preview: Dictionary) -> void:
+	var active_ids := {}
+	if not preview.is_empty():
+		for combo in preview.get("combos", []):
+			active_ids[String(combo["id"])] = true
+	for combo_id in _combo_rows.keys():
+		var entry: Dictionary = _combo_rows[combo_id]
+		var panel: PanelContainer = entry["panel"]
+		var dot: Label = entry["dot"]
+		var lbl: Label = entry["label"]
+		if active_ids.has(combo_id):
+			var lit := StyleBoxFlat.new()
+			lit.bg_color = Color(0.24, 0.44, 0.22, 0.88)
+			lit.border_color = Color(1.0, 0.88, 0.32, 1.0)
+			lit.border_width_left = 4
+			lit.set_corner_radius_all(4)
+			lit.content_margin_left = 6
+			lit.content_margin_right = 4
+			lit.content_margin_top = 1
+			lit.content_margin_bottom = 1
+			panel.add_theme_stylebox_override("panel", lit)
+			dot.text = "◆"
+			dot.add_theme_color_override("font_color", Color(1.0, 0.92, 0.35))
+			lbl.add_theme_color_override("font_color", Color(1.0, 0.98, 0.82))
+		else:
+			panel.add_theme_stylebox_override("panel", entry["idle_style"])
+			dot.text = "·"
+			dot.add_theme_color_override("font_color", Color(0.55, 0.55, 0.52))
+			lbl.add_theme_color_override("font_color", entry["base_color"])
 
 
 func _hide_item_use_button() -> void:
@@ -1080,7 +1145,7 @@ func _on_map_node_pressed(node: Dictionary) -> void:
 			state.start_battle(PREnemies.BOSS_ID)
 		"chest":
 			var pool := PRRelics.available_pool(
-				PRBlessings.has_tam_hop_song_boi(state.blessing_ids))
+				PRRelics.has_tam_hop_song_boi(state.relic_ids), "normal")
 			var relic: Dictionary = pool[state.rng.randi_range(0, pool.size() - 1)]
 			if not state.relic_ids.has(String(relic["id"])):
 				state.relic_ids.append(String(relic["id"]))
@@ -1117,8 +1182,20 @@ func _on_map_node_pressed(node: Dictionary) -> void:
 
 
 func _show_reward() -> void:
-	var is_elite := String(state.enemy.get("tier", "")) == "elite"
+	var tier := String(state.enemy.get("tier", "monster"))
+	var is_elite := tier == "elite"
 	_pending_reward = PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act)
+	if tier == "elite" or tier == "boss":
+		var relic_pool := PRRelics.available_pool(
+			PRRelics.has_tam_hop_song_boi(state.relic_ids), tier)
+		var unowned: Array = []
+		for r in relic_pool:
+			if not state.relic_ids.has(String(r["id"])):
+				unowned.append(r)
+		if not unowned.is_empty():
+			var dropped: Dictionary = unowned[state.rng.randi_range(0, unowned.size() - 1)]
+			state.relic_ids.append(String(dropped["id"]))
+			_pending_reward["relic_drop"] = dropped
 	_reward_part1_done = false
 	_reward_part3_done = false
 	state.gold += int(_pending_reward["gold"])

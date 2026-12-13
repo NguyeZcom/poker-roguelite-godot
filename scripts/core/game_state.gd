@@ -309,7 +309,7 @@ func preview(selected_indices: Array) -> Dictionary:
 	})
 	var combos: Array = eval_detail["combos"]
 	var options := PRRelics.damage_options(relic_ids, cards)
-	options["tam_hop_level"] = PRBlessings.tam_hop_level(blessing_ids)
+	options["tam_hop_level"] = PRRelics.tam_hop_level(relic_ids)
 	options["tam_hop_min_combos"] = tam_hop_min_combos
 	options["ice_stacks"] = int(player_stacks.get("bang", 0))
 	options["enemy_shield"] = PRStatusEffects.shield_total(enemy_shield_layers)
@@ -341,7 +341,7 @@ func play_cards(selected_indices: Array) -> Dictionary:
 	if is_crit:
 		var cards: Array = result["cards"]
 		var options := PRRelics.damage_options(relic_ids, cards)
-		options["tam_hop_level"] = PRBlessings.tam_hop_level(blessing_ids)
+		options["tam_hop_level"] = PRRelics.tam_hop_level(relic_ids)
 		options["tam_hop_min_combos"] = tam_hop_min_combos
 		options["ice_stacks"] = int(player_stacks.get("bang", 0))
 		options["enemy_shield"] = PRStatusEffects.shield_total(enemy_shield_layers)
