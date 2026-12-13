@@ -10,6 +10,8 @@ const PREVIEW_RANDOM_STAR_TIERS := true
 
 var state: PRGameState
 var selected: Array[int] = []
+var _grid_bg: PRGridBackground
+var _fan_hand_layout := false
 
 var _resource_box: HBoxContainer
 var _gold_label: Label
@@ -137,12 +139,12 @@ func _place(control: Control, x: float, y: float, w: float, h: float) -> Control
 
 
 func _build_ui() -> void:
-	var background := ColorRect.new()
-	background.color = Color(0.62, 0.82, 0.58)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	_place(_label("Rừng Nấm — placeholder nền, thay art thật tại assets/art/", 22,
-		Color(0.25, 0.45, 0.25)), 620, 110, 680, 36)
+	_grid_bg = PRGridBackground.new()
+	_grid_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_grid_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_grid_bg)
+	_place(_label("Rừng Nấm — lưới tọa độ 120px (16×9: A..P × 1..9, tắt trong ⚙)", 18,
+		Color(0.20, 0.36, 0.20)), 620, 108, 680, 32)
 
 	# Hàng 1 góc trái trên: tài nguyên (Vàng + Tinh Thông Võ Học, chiếm 1 dòng).
 	_resource_box = HBoxContainer.new()
@@ -260,38 +262,39 @@ func _build_ui() -> void:
 	_preview_label = _place(_label("", 22), 450, 520, 960, 145)
 	_preview_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	# Tay bài xoè quạt giữa dưới (+20% kích thước -> 204x312 mỗi lá, nằm gọn giữa 2 cụm nút).
+	# Tay bài giữa dưới (chế độ thẳng 204x312 hoặc xòe quạt to hơn 230x352 — chỉnh trong ⚙).
 	_hand_box = HBoxContainer.new()
 	_hand_box.add_theme_constant_override("separation", 10)
 	_hand_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	_place(_hand_box, 392, 730, 1080, 312)
+	_place(_hand_box, 360, 728, 1180, 320)
 
-	# Cụm nút TRÁI DƯỚI: 3 nút 2 cột 2 hàng, thu gọn ngang ~30% (tổng ~246px).
-	# Cột 1 hàng 1 = Bài rút, cột 1 hàng 2 = Bài bỏ; cột 2 chiếm 2 hàng = Đổi bài (~1.75x cột 1).
+	# Cụm nút TRÁI DƯỚI: tỉ lệ 3×3 (162×162, đáy y=1056).
+	# Cột 1 hàng 1 = Bài rút, cột 1 hàng 2 = Bài bỏ; cột 2 chiếm 2 hàng = Đổi bài (~1.6x cột 1).
 	var left_cluster := HBoxContainer.new()
-	left_cluster.add_theme_constant_override("separation", 8)
+	left_cluster.add_theme_constant_override("separation", 6)
 	var left_col1 := VBoxContainer.new()
-	left_col1.add_theme_constant_override("separation", 8)
-	_draw_button = _button("▭ +", "Chồng rút: số lá còn lại. Hết thì xào lại chồng bỏ.", 19)
-	_draw_button.custom_minimum_size = Vector2(86, 68)
+	left_col1.add_theme_constant_override("separation", 6)
+	_draw_button = _button("▭+", "Chồng rút: số lá còn lại. Hết thì xào lại chồng bỏ.", 17)
+	_draw_button.custom_minimum_size = Vector2(60, 78)
 	left_col1.add_child(_draw_button)
-	_discard_button = _button("▭ ✕", "Chồng bỏ: số lá đã bỏ.", 19)
-	_discard_button.custom_minimum_size = Vector2(86, 68)
+	_discard_button = _button("▭✕", "Chồng bỏ: số lá đã bỏ.", 17)
+	_discard_button.custom_minimum_size = Vector2(60, 78)
 	left_col1.add_child(_discard_button)
 	left_cluster.add_child(left_col1)
-	_redraw_button = _button("Đổi bài\n⟳ 2/8", "Đổi bài: mỗi lượt +2, tích lũy tối đa 8. Chế độ đổi lá đã chọn / không chọn nằm trong bánh răng.", 20)
-	_redraw_button.custom_minimum_size = Vector2(152, 144)
+	_redraw_button = _button("Đổi\n⟳2/8", "Đổi bài: mỗi lượt +2, tích lũy tối đa 8. Chế độ đổi nằm trong bánh răng.", 18)
+	_redraw_button.custom_minimum_size = Vector2(96, 162)
 	_redraw_button.pressed.connect(_on_redraw_pressed)
 	left_cluster.add_child(_redraw_button)
-	_place(left_cluster, 24, 896, 250, 148)
+	_place(left_cluster, 24, 894, 162, 162)
 
-	# Cụm nút PHẢI DƯỚI: layout 2 hàng (hàng 1 chia 2:1 = Đánh tất cả | Bỏ chọn; hàng 2 full 3 = Ra Chiêu / Thủ).
+	# Cụm nút PHẢI DƯỚI: tỉ lệ 4×4 (216×216, đáy y=1056, đúng tỉ lệ 4:3 so với cụm trái 3×3).
+	# Hàng 1 chia 2:1 (Đánh tất cả | Bỏ chọn); hàng 2 full 3 (Ra Chiêu / Thủ).
 	var right_cluster := VBoxContainer.new()
 	right_cluster.add_theme_constant_override("separation", 8)
 	var right_row1 := HBoxContainer.new()
-	right_row1.add_theme_constant_override("separation", 8)
-	var all_button := _button("Đánh tất cả", "Chọn tối đa số lá được đánh trong lượt.", 20)
-	all_button.custom_minimum_size = Vector2(220, 52)
+	right_row1.add_theme_constant_override("separation", 6)
+	var all_button := _button("Đánh hết", "Chọn tối đa số lá được đánh trong lượt.", 17)
+	all_button.custom_minimum_size = Vector2(140, 68)
 	all_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	all_button.size_flags_stretch_ratio = 2.0
 	all_button.pressed.connect(func() -> void:
@@ -300,8 +303,8 @@ func _build_ui() -> void:
 			selected.append(i)
 		_refresh())
 	right_row1.add_child(all_button)
-	var clear_button := _button("Bỏ chọn", "Bỏ chọn mọi lá.", 19)
-	clear_button.custom_minimum_size = Vector2(110, 52)
+	var clear_button := _button("Bỏ", "Bỏ chọn mọi lá.", 17)
+	clear_button.custom_minimum_size = Vector2(70, 68)
 	clear_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	clear_button.size_flags_stretch_ratio = 1.0
 	clear_button.pressed.connect(func() -> void:
@@ -309,12 +312,12 @@ func _build_ui() -> void:
 		_refresh())
 	right_row1.add_child(clear_button)
 	right_cluster.add_child(right_row1)
-	_play_button = _button("🛡 Thủ", "Chưa chọn lá nào: bấm Thủ để biến cả tay bài thành Giáp 1 lượt. Chọn lá để Ra Chiêu!", 26)
-	_play_button.custom_minimum_size = Vector2(338, 92)
+	_play_button = _button("🛡 Thủ", "Chưa chọn lá nào: bấm Thủ để biến cả tay bài thành Giáp 1 lượt. Chọn lá để Ra Chiêu!", 22)
+	_play_button.custom_minimum_size = Vector2(216, 140)
 	_play_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_play_button.pressed.connect(_on_play_pressed)
 	right_cluster.add_child(_play_button)
-	_place(right_cluster, 1558, 892, 338, 152)
+	_place(right_cluster, 1680, 840, 216, 216)
 
 	_status_label = _place(_label("", 22), 510, 672, 860, 36)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -597,6 +600,20 @@ func _build_settings_panel() -> void:
 		state.auto_damage_preview = on
 		_refresh())
 	box.add_child(auto_check)
+	var fan_check := CheckBox.new()
+	fan_check.text = "Kiểu xòe bài hình quạt (lá to hơn)"
+	fan_check.button_pressed = _fan_hand_layout
+	fan_check.toggled.connect(func(on: bool) -> void:
+		_fan_hand_layout = on
+		_refresh())
+	box.add_child(fan_check)
+	var grid_check := CheckBox.new()
+	grid_check.text = "Hiện lưới caro tọa độ (120px)"
+	grid_check.button_pressed = true
+	grid_check.toggled.connect(func(on: bool) -> void:
+		if _grid_bg:
+			_grid_bg.set_show_grid(on))
+	box.add_child(grid_check)
 	var restart_button := _button("Chơi lại từ đầu (Màn 1)", "Khởi tạo run mới 2001 HP, bộ bài 16 lá.", 22)
 	restart_button.pressed.connect(func() -> void:
 		_settings_panel.visible = false
@@ -637,8 +654,8 @@ func _refresh() -> void:
 	if not intent.is_empty():
 		_intent_label.text = PREnemies.intent_label(
 			intent[state.enemy_intent_index % intent.size()])
-	_draw_button.text = "▭ +%d" % state.draw_pile.size()
-	_discard_button.text = "▭ ✕%d" % state.discard_pile.size()
+	_draw_button.text = "▭+%d" % state.draw_pile.size()
+	_discard_button.text = "▭✕%d" % state.discard_pile.size()
 	_redraw_button.text = "Đổi bài\n⟳ %d/%d" % [state.redraws_left, state.redraw_cap]
 	if _stone_view:
 		_stone_view.set_counts(state.blessing_ids.size(), state.curse_ids.size())
@@ -664,8 +681,8 @@ func _refresh() -> void:
 			empty.disabled = true
 			_relic_box.add_child(empty)
 
-	# Tay bài xoè quạt dùng asset 5.2 (+20% -> 204x312), KHÔNG phình kích thước khi chọn.
-	# Layer chuẩn: nền giấy -> góc trái trên (số to trên, icon dưới cùng tông màu chất) -> khung sao -> tên chỉ hiện khi hover.
+	# Tay bài giữa dưới: hỗ trợ 2 kiểu trong ⚙ — Thẳng hàng (204x312) hoặc Xòe quạt to hơn (230x352).
+	# Bỏ khung bọc số góc trái trên; số & icon to rõ đặt gọn bên trong lòng khung (dịch xuống + sang phải).
 	for child in _hand_box.get_children():
 		child.queue_free()
 	var preview := state.preview(selected) if not selected.is_empty() else {}
@@ -675,7 +692,10 @@ func _refresh() -> void:
 		groups = PRHandEvaluator.groups_per_card(preview["combos"], mini(state.play_limit, selected.size()))
 	var hand_count := state.hand.size()
 	var center_offset := float(hand_count - 1) * 0.5
-	var card_size := Vector2(204, 312)
+	var card_size := Vector2(230, 352) if _fan_hand_layout else Vector2(204, 312)
+	_hand_box.add_theme_constant_override("separation", -12 if _fan_hand_layout else 10)
+	_hand_box.position = Vector2(340, 692) if _fan_hand_layout else Vector2(360, 728)
+	_hand_box.size = Vector2(1220, 356) if _fan_hand_layout else Vector2(1180, 320)
 	for i in range(hand_count):
 		var card: Dictionary = state.hand[i]
 		var is_sel := selected.has(i)
@@ -683,12 +703,15 @@ func _refresh() -> void:
 		slot.custom_minimum_size = card_size
 		slot.size = card_size
 
+		var d := float(i) - center_offset
+		var arch_y := (d * d * 9.0) if _fan_hand_layout else 0.0
+		var sel_lift := -30.0 if _fan_hand_layout else -26.0
 		var card_root := Control.new()
 		card_root.size = card_size
-		card_root.position = Vector2(0, -26.0 if is_sel else 0.0)
-		card_root.rotation_degrees = 0.0
-		card_root.pivot_offset = Vector2(card_size.x * 0.5, card_size.y * 0.5)
-		card_root.z_index = 6 if is_sel else 1
+		card_root.position = Vector2(0, arch_y + (sel_lift if is_sel else 0.0))
+		card_root.rotation_degrees = (d * 5.0) if _fan_hand_layout else 0.0
+		card_root.pivot_offset = Vector2(card_size.x * 0.5, card_size.y * 0.85 if _fan_hand_layout else card_size.y * 0.5)
+		card_root.z_index = 10 + i if is_sel else (1 + i)
 		slot.add_child(card_root)
 
 		var suit_ink := PRDeck.card_color(card)
@@ -710,27 +733,23 @@ func _refresh() -> void:
 			fallback_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card_root.add_child(fallback_bg)
 
-		# Lớp 2 (NẰM DƯỚI KHUNG VIỀN BÀI): khung góc trái trên + SỐ TO Ở TRÊN, ICON VŨ KHÍ Ở DƯỚI (cùng màu chất).
-		if _card_textures.has("corner"):
-			var corner_rect := TextureRect.new()
-			corner_rect.texture = _card_textures["corner"]
-			corner_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			corner_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			corner_rect.position = Vector2(12, 16)
-			corner_rect.size = Vector2(68, 114)
-			corner_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			card_root.add_child(corner_rect)
+		# Lớp 2 (NẰM DƯỚI KHUNG VIỀN, KHÔNG KHUNG BỌC SỐ):
+		# Số & icon vũ khí TO, đặt dịch xuống & sang phải để không dính viền khung lá bài.
 		var weapon_sym: String = "❖" if int(card.get("rank", 0)) == 0 else String(PRDeck.SUIT_SYMBOLS[int(card.get("suit", 0))])
-		var num_lbl := _label(str(PRDeck.card_power(card)), 34, suit_ink)
+		var num_font := 50 if _fan_hand_layout else 44
+		var icon_font := 40 if _fan_hand_layout else 34
+		var corner_x := 28.0 if _fan_hand_layout else 24.0
+		var corner_y := 38.0 if _fan_hand_layout else 34.0
+		var num_lbl := _label(str(PRDeck.card_power(card)), num_font, suit_ink)
 		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		num_lbl.position = Vector2(14, 24)
-		num_lbl.size = Vector2(64, 44)
+		num_lbl.position = Vector2(corner_x, corner_y)
+		num_lbl.size = Vector2(58, 56)
 		num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_root.add_child(num_lbl)
-		var icon_lbl := _label(weapon_sym, 26, suit_ink)
+		var icon_lbl := _label(weapon_sym, icon_font, suit_ink)
 		icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		icon_lbl.position = Vector2(14, 68)
-		icon_lbl.size = Vector2(64, 38)
+		icon_lbl.position = Vector2(corner_x, corner_y + (52.0 if _fan_hand_layout else 46.0))
+		icon_lbl.size = Vector2(58, 46)
 		icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_root.add_child(icon_lbl)
 
@@ -750,8 +769,8 @@ func _refresh() -> void:
 		if not mid_lines.is_empty():
 			var mid_lbl := _label("\n".join(mid_lines), 15, suit_ink)
 			mid_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			mid_lbl.position = Vector2(18, 134)
-			mid_lbl.size = Vector2(168, 86)
+			mid_lbl.position = Vector2(20, card_size.y * 0.45)
+			mid_lbl.size = Vector2(card_size.x - 40.0, 90)
 			mid_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card_root.add_child(mid_lbl)
 
@@ -769,9 +788,12 @@ func _refresh() -> void:
 			card_root.add_child(frame_rect)
 
 		# Lớp 4: Khung thẻ tên (CHỈ HIỆN KHI HOVER vào thẻ, có animation trượt + fade).
+		var banner_w := card_size.x - 28.0
+		var banner_show_y := card_size.y - 80.0
+		var banner_hide_y := card_size.y - 62.0
 		var banner_root := Control.new()
-		banner_root.position = Vector2(14, 248)
-		banner_root.size = Vector2(176, 48)
+		banner_root.position = Vector2(14, banner_hide_y)
+		banner_root.size = Vector2(banner_w, 48)
 		banner_root.modulate.a = 0.0
 		banner_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_root.add_child(banner_root)
@@ -795,8 +817,8 @@ func _refresh() -> void:
 		hit_btn.flat = true
 		hit_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
 		hit_btn.tooltip_text = ""
-		hit_btn.mouse_entered.connect(_animate_card_banner.bind(banner_root, true))
-		hit_btn.mouse_exited.connect(_animate_card_banner.bind(banner_root, false))
+		hit_btn.mouse_entered.connect(_animate_card_banner.bind(banner_root, true, banner_show_y, banner_hide_y))
+		hit_btn.mouse_exited.connect(_animate_card_banner.bind(banner_root, false, banner_show_y, banner_hide_y))
 		hit_btn.pressed.connect(_on_card_pressed.bind(i))
 		card_root.add_child(hit_btn)
 
@@ -910,7 +932,8 @@ func _hide_combo_tooltip() -> void:
 		_combo_tooltip_panel.visible = false
 
 
-func _animate_card_banner(banner: Control, show: bool) -> void:
+func _animate_card_banner(banner: Control, show: bool,
+		show_y: float = 232.0, hide_y: float = 248.0) -> void:
 	if not is_instance_valid(banner):
 		return
 	var tw := banner.create_tween()
@@ -918,7 +941,7 @@ func _animate_card_banner(banner: Control, show: bool) -> void:
 	tw.set_trans(Tween.TRANS_CUBIC)
 	tw.set_ease(Tween.EASE_OUT if show else Tween.EASE_IN)
 	tw.tween_property(banner, "modulate:a", 1.0 if show else 0.0, 0.16 if show else 0.13)
-	tw.tween_property(banner, "position:y", 232.0 if show else 248.0, 0.16 if show else 0.13)
+	tw.tween_property(banner, "position:y", show_y if show else hide_y, 0.16 if show else 0.13)
 
 
 ## Làm sáng đầu dòng các Hợp Chiêu đang kích hoạt trên Bảng Hợp Chiêu khi chọn bài,

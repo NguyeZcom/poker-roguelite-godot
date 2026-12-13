@@ -30,15 +30,15 @@ const SUIT_KEYS := ["kiem", "quyen", "am_khi"]
 ## Màu mực trung tính thấp cho 3 vũ khí (không trùng 5 tier Trắng/Xanh lá/Tím/Vàng/7 màu).
 ## Dùng đồng bộ cho cả số Công lẫn icon vũ khí ở góc trái trên.
 const SUIT_COLORS := [
-	Color(0.18, 0.33, 0.48),  # Kiếm — lam thép đậm (trung tính lạnh)
-	Color(0.56, 0.27, 0.18),  # Quyền — nâu đất son trầm (trung tính ấm)
-	Color(0.17, 0.36, 0.37),  # Ám Khí — lam khói trầm (khác xanh lá tre)
+	Color(0.14, 0.36, 0.62),  # Kiếm — lam thép đậm (xanh dương lạnh)
+	Color(0.60, 0.25, 0.14),  # Quyền — nâu đất son trầm (nâu đỏ ấm)
+	Color(0.14, 0.14, 0.16),  # Ám Khí — đen mực than chì (khác hẳn Kiếm & 5 tier sao)
 ]
 ## Sắc pha cực nhẹ lên nền giấy lá bài (giữ sáng thoáng, không xỉn).
 const SUIT_BG_TINTS := [
-	Color(0.92, 0.95, 0.98),  # Kiếm
-	Color(0.98, 0.94, 0.90),  # Quyền
-	Color(0.91, 0.96, 0.95),  # Ám Khí
+	Color(0.91, 0.95, 0.99),  # Kiếm
+	Color(0.98, 0.94, 0.89),  # Quyền
+	Color(0.93, 0.93, 0.94),  # Ám Khí
 ]
 const WILD_COLOR := Color(0.54, 0.37, 0.12)  # Thần thông — đồng cổ đậm
 const WILD_BG_TINT := Color(0.99, 0.96, 0.88)

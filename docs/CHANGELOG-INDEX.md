@@ -63,3 +63,4 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [56. Design lại hiển thị lá bài: +20% kích thước, 3 Kiếm đúng thứ tự & màu chất, layer dưới khung, tên hiện khi hover, xếp thẳng hàng đều & luật sao 1–5 (2026-12-13)](changelog/0056-design-lai-the-bai-20-phan-tram-layer-hover-thang-hang.md)
 - [57. Thu gọn cụm nút trái dưới 30% & Bố cục cụm nút phải 2 hàng (2:1 / 3) tích hợp nút Thủ (2026-12-13)](changelog/0057-thu-gon-nut-trai-va-cum-nut-phai-2-1-3-nut-thu.md)
 - [58. Thiết kế lại Bảng Hợp Chiêu 3 cột (yếu trên mạnh dưới, ẩn combo 6 lá chừa chỗ) & Tooltip gọn sạch (2026-12-13)](changelog/0058-bang-hop-chieu-3-cot-yeu-tren-manh-duoi-an-6-la-tooltip-gon.md)
+- [59. Bỏ khung bọc số lá bài, đổi màu Ám Khí, thêm kiểu Xòe bài trong ⚙, tỉ lệ cụm 3×3 vs 4×4 & lưới caro tọa độ (2026-12-13)](changelog/0059-bo-khung-so-doi-mau-am-khi-kieu-xoe-bai-cum-3x3-4x4-luoi-toa-do.md)
