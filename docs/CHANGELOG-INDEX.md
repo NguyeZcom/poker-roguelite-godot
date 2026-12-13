@@ -64,3 +64,4 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [57. Thu gọn cụm nút trái dưới 30% & Bố cục cụm nút phải 2 hàng (2:1 / 3) tích hợp nút Thủ (2026-12-13)](changelog/0057-thu-gon-nut-trai-va-cum-nut-phai-2-1-3-nut-thu.md)
 - [58. Thiết kế lại Bảng Hợp Chiêu 3 cột (yếu trên mạnh dưới, ẩn combo 6 lá chừa chỗ) & Tooltip gọn sạch (2026-12-13)](changelog/0058-bang-hop-chieu-3-cot-yeu-tren-manh-duoi-an-6-la-tooltip-gon.md)
 - [59. Bỏ khung bọc số lá bài, đổi màu Ám Khí, thêm kiểu Xòe bài trong ⚙, tỉ lệ cụm 3×3 vs 4×4 & lưới caro tọa độ (2026-12-13)](changelog/0059-bo-khung-so-doi-mau-am-khi-kieu-xoe-bai-cum-3x3-4x4-luoi-toa-do.md)
+- [60. Căn tọa độ chuẩn lưới (N1560-P1860, A60-C240, O1680-P1860), bài to + xòe đè 20%, hover preview + click phải chi tiết & icon cụm combo trên đầu lá (2026-12-13)](changelog/0060-can-toa-do-chuan-luoi-xoe-bai-20-hover-preview-icon-cum-combo.md)
