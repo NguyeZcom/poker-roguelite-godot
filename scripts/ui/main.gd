@@ -24,6 +24,7 @@ var _grid_bg: PRGridBackground
 var _fan_hand_layout := false
 var _card_icon_bars: Array = []
 var _card_roots: Array = []
+var _card_wild_badges: Array = []
 var _help_button: Button
 var _gear_button: Button
 var _card_tooltip_panel: PanelContainer
@@ -837,6 +838,7 @@ func _refresh() -> void:
 		child.queue_free()
 	_card_icon_bars.clear()
 	_card_roots.clear()
+	_card_wild_badges.clear()
 	_hovered_card_index = -1
 	_hide_card_tooltip()
 
@@ -917,6 +919,14 @@ func _refresh() -> void:
 		icon_lbl.size = Vector2(64, 50)
 		icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_root.add_child(icon_lbl)
+
+		# Nếu là lá Thần Thông: góc trên bên phải (ngang hàng số 10) hiện thân phận biến hình kèm sương khói mờ ảo.
+		if int(card.get("rank", 0)) == 0:
+			var wild_badge := _create_wild_morph_badge(card_size, corner_x, corner_y)
+			card_root.add_child(wild_badge["root"])
+			_card_wild_badges.append(wild_badge)
+		else:
+			_card_wild_badges.append({})
 
 		# Lớp 4: Khung thẻ tên (CHỈ HIỆN KHI HOVER vào thẻ, có animation trượt + fade).
 		var banner_w := card_size.x - 32.0
@@ -1079,6 +1089,7 @@ func _update_preview_and_highlights() -> void:
 	var preview := state.preview(eval_indices) if not eval_indices.is_empty() else {}
 	_refresh_combo_highlights(preview)
 	_refresh_card_combo_icons(eval_indices, preview)
+	_refresh_wild_morph_badges(eval_indices, preview)
 
 	if selected.is_empty():
 		var full_shield := PRStatusEffects.shield_from_unplayed(state.hand, state.shield_multiplier)
@@ -1091,6 +1102,132 @@ func _update_preview_and_highlights() -> void:
 			_play_button.text = "⚔ Ra Chiêu!"
 
 	_refresh_center_preview_icons(eval_indices, preview)
+
+
+## Tạo cụm huyễn hóa (sương khói mờ ảo + số Thức + icon hệ) ở góc trên bên phải lá Thần Thông.
+func _create_wild_morph_badge(card_size: Vector2, corner_x: float, corner_y: float) -> Dictionary:
+	var root := Control.new()
+	root.position = Vector2(card_size.x - corner_x - 68.0, corner_y - 4.0)
+	root.size = Vector2(72, 114)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.visible = false
+
+	# Hai lớp sương khói mờ ảo xếp chồng, thở & trôi nhẹ tạo cảm giác huyễn hóa.
+	var mist_a := Panel.new()
+	var style_a := StyleBoxFlat.new()
+	style_a.bg_color = Color(0.92, 0.90, 0.98, 0.42)
+	style_a.set_corner_radius_all(36)
+	style_a.shadow_color = Color(0.84, 0.78, 0.98, 0.50)
+	style_a.shadow_size = 14
+	mist_a.add_theme_stylebox_override("panel", style_a)
+	mist_a.position = Vector2(2, 4)
+	mist_a.size = Vector2(68, 102)
+	mist_a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(mist_a)
+
+	var mist_b := Panel.new()
+	var style_b := StyleBoxFlat.new()
+	style_b.bg_color = Color(0.98, 0.96, 1.0, 0.34)
+	style_b.set_corner_radius_all(32)
+	style_b.shadow_color = Color(0.94, 0.88, 0.72, 0.38)
+	style_b.shadow_size = 10
+	mist_b.add_theme_stylebox_override("panel", style_b)
+	mist_b.position = Vector2(8, 12)
+	mist_b.size = Vector2(56, 86)
+	mist_b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(mist_b)
+
+	# Hạt sương khói bay lững lờ chậm rãi.
+	var smoke := CPUParticles2D.new()
+	smoke.position = Vector2(36, 62)
+	smoke.amount = 10
+	smoke.lifetime = 1.5
+	smoke.preprocess = 0.6
+	smoke.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	smoke.emission_rect_extents = Vector2(22, 28)
+	smoke.direction = Vector2(0, -1)
+	smoke.spread = 35.0
+	smoke.gravity = Vector2(0, -10)
+	smoke.initial_velocity_min = 6.0
+	smoke.initial_velocity_max = 16.0
+	smoke.scale_amount_min = 7.0
+	smoke.scale_amount_max = 15.0
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.95, 0.92, 1.0, 0.0))
+	grad.add_point(0.35, Color(0.92, 0.88, 1.0, 0.32))
+	grad.set_color(grad.get_point_count() - 1, Color(0.88, 0.85, 1.0, 0.0))
+	smoke.color_ramp = grad
+	root.add_child(smoke)
+
+	var tw := create_tween().bind_node(root).set_loops()
+	tw.set_parallel(true)
+	tw.tween_property(mist_a, "modulate:a", 0.55, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(mist_b, "position:y", 8.0, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.chain().set_parallel(true)
+	tw.tween_property(mist_a, "modulate:a", 0.95, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(mist_b, "position:y", 14.0, 1.1).set_trans(Tween.TRANS_SINE)
+
+	var num_font := 46 if _fan_hand_layout else 42
+	var icon_font := 36 if _fan_hand_layout else 32
+	var num_lbl := _label("", num_font, PRDeck.WILD_COLOR)
+	num_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num_lbl.add_theme_constant_override("outline_size", 5)
+	num_lbl.add_theme_color_override("font_outline_color", Color(0.98, 0.96, 1.0, 0.85))
+	num_lbl.position = Vector2(4, 4)
+	num_lbl.size = Vector2(64, 54)
+	num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(num_lbl)
+
+	var icon_lbl := _label("", icon_font, PRDeck.WILD_COLOR)
+	icon_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	icon_lbl.add_theme_constant_override("outline_size", 4)
+	icon_lbl.add_theme_color_override("font_outline_color", Color(0.98, 0.96, 1.0, 0.85))
+	icon_lbl.position = Vector2(4, 54 if _fan_hand_layout else 48)
+	icon_lbl.size = Vector2(64, 46)
+	icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(icon_lbl)
+
+	return {
+		"root": root,
+		"mist_style": style_a,
+		"num_lbl": num_lbl,
+		"icon_lbl": icon_lbl,
+	}
+
+
+func _refresh_wild_morph_badges(eval_indices: Array[int], preview: Dictionary) -> void:
+	for entry in _card_wild_badges:
+		if not entry.is_empty():
+			var root: Control = entry["root"]
+			root.visible = false
+	if preview.is_empty() or eval_indices.is_empty():
+		return
+	var wild_ids: Dictionary = preview.get("wild_identities", {})
+	for pos_in_eval in range(eval_indices.size()):
+		if not wild_ids.has(pos_in_eval):
+			continue
+		var hand_idx := eval_indices[pos_in_eval]
+		if hand_idx < 0 or hand_idx >= _card_wild_badges.size():
+			continue
+		var entry: Dictionary = _card_wild_badges[hand_idx]
+		if entry.is_empty():
+			continue
+		var ident: Dictionary = wild_ids[pos_in_eval]
+		var r := int(ident.get("rank", 1))
+		var s := clampi(int(ident.get("suit", 0)), 0, PRDeck.WEAPON_COUNT - 1)
+		var col: Color = PRDeck.SUIT_COLORS[s]
+		var num_lbl: Label = entry["num_lbl"]
+		var icon_lbl: Label = entry["icon_lbl"]
+		var mist_style: StyleBoxFlat = entry["mist_style"]
+		num_lbl.text = str(r)
+		num_lbl.add_theme_color_override("font_color", col)
+		icon_lbl.text = String(PRDeck.SUIT_SYMBOLS[s])
+		icon_lbl.add_theme_color_override("font_color", col)
+		mist_style.shadow_color = Color(col.r, col.g, col.b, 0.42)
+		var root: Control = entry["root"]
+		root.visible = true
 
 
 ## Thanh preview giữa màn hình bằng icon từng cụm combo (cùng nhóm đứng cạnh nhau,
