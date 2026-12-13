@@ -241,25 +241,25 @@ func _build_ui() -> void:
 	_place(stage_box, 660, 20, 620, 48)
 
 	_turn_label = _place(_label("", 26), 1370, 22, 150, 44)
-	# Thứ tự 3 nút góc phải trên: Hợp Chiêu - ? - ⚙, thu gọn nằm chính xác trong N1560-P1800 (tổng 240px, không dính đè).
-	_combo_toggle_button = _button("📜 Hợp Chiêu", "Bật / tắt hiển thị Bảng Hợp Chiêu.", 16)
-	_combo_toggle_button.custom_minimum_size = Vector2(134, 46)
+	# Thứ tự 3 nút góc phải trên: Hợp Chiêu - ? - ⚙, dàn chính xác N1560 đến mép phải P1860 (300px = bằng Bảng Hợp Chiêu).
+	_combo_toggle_button = _button("📜 Hợp Chiêu", "Bật / tắt hiển thị Bảng Hợp Chiêu.", 17)
+	_combo_toggle_button.custom_minimum_size = Vector2(188, 46)
 	_combo_toggle_button.toggle_mode = true
 	_combo_toggle_button.button_pressed = true
 	_combo_toggle_button.pressed.connect(func() -> void:
 		_combo_panel.visible = _combo_toggle_button.button_pressed
 		if not _combo_panel.visible:
 			_hide_combo_tooltip())
-	_place(_combo_toggle_button, 1560, 18, 134, 46)
+	_place(_combo_toggle_button, 1560, 18, 188, 46)
 	_help_button = _button("?", "Võ Học Toàn Thư: Kiếm/Quyền/Ám Khí, 14 Hợp Chiêu, Cổ vật, Cổ ngữ, Tinh Thông & Bản đồ.", 24)
-	_help_button.custom_minimum_size = Vector2(48, 46)
+	_help_button.custom_minimum_size = Vector2(50, 46)
 	_help_button.pressed.connect(func() -> void:
 		_encyclopedia_panel.visible = not _encyclopedia_panel.visible)
-	_place(_help_button, 1699, 18, 48, 46)
+	_place(_help_button, 1754, 18, 50, 46)
 	_gear_button = _button("⚙", "Cài đặt: kiểu xòe bài, lưới tọa độ, chế độ Đổi bài, âm thanh, giảm rung/chớp.", 22)
-	_gear_button.custom_minimum_size = Vector2(48, 46)
+	_gear_button.custom_minimum_size = Vector2(50, 46)
 	_gear_button.pressed.connect(_on_gear_pressed)
-	_place(_gear_button, 1752, 18, 48, 46)
+	_place(_gear_button, 1810, 18, 50, 46)
 
 	# Cổ vật dọc trái, không khung bọc, slot trống mờ nhạt.
 	_place(_label("CỔ VẬT", 20), 24, 200, 140, 30)
@@ -267,9 +267,9 @@ func _build_ui() -> void:
 	_relic_box.add_theme_constant_override("separation", 10)
 	_place(_relic_box, 24, 236, 120, 420)
 
-	# Đá Cổ Ngữ lớn: biểu trưng của chúc phúc (vết chém xanh lá) & nguyền rủa (vết chém đỏ).
+	# Đá Cổ Ngữ lớn: mép trái A60 (x=60), mép trên 6 660 (y=660), ngay trên cụm Đổi bài.
 	var stone_container := Control.new()
-	_place(stone_container, 24, 696, 168, 168)
+	_place(stone_container, 60, 660, 168, 168)
 	_stone_view = PRRuneStoneView.new()
 	_stone_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_stone_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -321,19 +321,22 @@ func _build_ui() -> void:
 	_player_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_player_shield_label = _place(_label("", 22), 610, 382, 140, 28)
 
-	_enemy_label = _place(_label("👾 Quái\n(placeholder art)", 34), 1060, 425, 320, 110)
-	_enemy_name = _place(_label("", 26), 1020, 344, 400, 34)
+	# Quái: cạnh trái J1080 đến cạnh phải M1440 (w=360 khớp thanh HP); vùng hình quái căn giữa cho phép tràn viền 2 bên khi quái to.
+	_enemy_label = _place(_label("👾 Quái\n(placeholder art)", 34), 1040, 448, 440, 120)
+	_enemy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_enemy_label.clip_contents = false
+	_enemy_name = _place(_label("", 26), 1080, 344, 360, 34)
 	_enemy_hp = ProgressBar.new()
 	_enemy_hp.custom_minimum_size = Vector2(360, 25)
 	_enemy_hp.show_percentage = false
 	_enemy_hp.add_theme_stylebox_override("background", hp_bg.duplicate())
 	_enemy_hp.add_theme_stylebox_override("fill", enemy_hp_fill)
-	_place(_enemy_hp, 1020, 384, 360, 25)
-	_enemy_hp_text = _place(_label("", 16, Color(1, 1, 1)), 1020, 385, 360, 23)
+	_place(_enemy_hp, 1080, 384, 360, 25)
+	_enemy_hp_text = _place(_label("", 16, Color(1, 1, 1)), 1080, 385, 360, 23)
 	_enemy_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_enemy_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_enemy_shield_label = _place(_label("", 22), 1390, 382, 120, 28)
-	_intent_label = _place(_label("", 22), 1020, 416, 460, 34)
+	_enemy_shield_label = _place(_label("", 22), 1448, 382, 104, 28)
+	_intent_label = _place(_label("", 22), 1080, 416, 400, 34)
 
 	_build_combo_table()
 	_preview_box = HBoxContainer.new()
@@ -365,8 +368,8 @@ func _build_ui() -> void:
 	left_cluster.add_child(_redraw_button)
 	_place(left_cluster, 60, 840, 180, 180)
 
-	# Cụm 3 nút THỦ / RA CHIÊU (phải dưới): chính xác O1680-P1860 (w=180), y=840..1020 (h=180).
-	# Hàng 1 chia 2:1 (Chọn hết | Bỏ); hàng 2 full 3 (Thủ / Ra Chiêu).
+	# Cụm 3 nút THỦ / RA CHIÊU (phải dưới): O1680-P1860 (w=180), y=780..1020 (h=240).
+	# Hàng 1 (mép trên 7 780) chia 2:1 (Chọn hết | Bỏ); hàng 2 mở rộng nút Thủ / Ra Chiêu bù khoảng trống (h=178).
 	var right_cluster := VBoxContainer.new()
 	right_cluster.add_theme_constant_override("separation", 6)
 	var right_row1 := HBoxContainer.new()
@@ -391,11 +394,11 @@ func _build_ui() -> void:
 	right_row1.add_child(clear_button)
 	right_cluster.add_child(right_row1)
 	_play_button = _button("🛡 Thủ", "Chưa chọn lá nào: bấm Thủ để biến cả tay bài thành Giáp 1 lượt. Chọn lá để Ra Chiêu!", 20)
-	_play_button.custom_minimum_size = Vector2(180, 118)
+	_play_button.custom_minimum_size = Vector2(180, 178)
 	_play_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_play_button.pressed.connect(_on_play_pressed)
 	right_cluster.add_child(_play_button)
-	_place(right_cluster, 1680, 840, 180, 180)
+	_place(right_cluster, 1680, 780, 180, 240)
 
 	_status_label = _place(_label("", 22), 510, 672, 860, 36)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

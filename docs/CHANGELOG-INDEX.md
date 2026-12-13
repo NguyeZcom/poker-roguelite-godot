@@ -69,3 +69,4 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [62. Sửa chiều cao nền Bảng Hợp Chiêu, đổi màu Bách Hoa/Linh Khí, Kích Thổ nâu đất & Cụm nút 840–1020 (2026-12-13)](changelog/0062-sua-chieu-cao-nen-hop-chieu-mau-nhom-cum-nut-1020.md)
 - [63. Sửa khung 2 sao, layer số trên khung, Ám Khí tím nhạt, tooltip Thức kèm ví dụ 1 dòng, góc phải N1560-P1800, bảng y=120 & nhân vật D360 (2026-12-13)](changelog/0063-sua-khung-2-sao-layer-so-am-khi-tim-tooltip-thuc-goc-phai-d360.md)
 - [64. Thay text preview giữa bằng hàng icon cụm Hợp Chiêu + tổng sát thương (hover xem công thức dmg) & sửa icon đầu lá bài (2026-12-13)](changelog/0064-preview-giua-bang-icon-cum-combo-va-tong-sat-thuong.md)
+- [65. Chỉnh tọa độ Đá Cổ Ngữ (A60 / 6 660), cụm Ra Chiêu/Thủ (7 780..1020) & 3 nút góc phải trên N1560–P1860 (2026-12-13)](changelog/0065-toa-do-da-co-ngu-660-ra-chieu-780-nut-goc-phai-1860.md)
