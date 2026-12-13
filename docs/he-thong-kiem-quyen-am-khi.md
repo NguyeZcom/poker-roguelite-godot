@@ -241,3 +241,118 @@ Song Tụ, Lục Đạo Thiên Nguyên chỉ xuất hiện khi tung đủ 6 lá.
   (trận khó tùy chọn lấy kinh nghiệm Tinh Thông).
 - Kinh tế: vàng từ trận thường, tinh anh, rương, bỏ qua phần thưởng bài;
   chi vào mua bài, xóa bài (giá tăng dần), thay thế bài, item, cổ vật.
+
+---
+
+# Bổ sung 2026-12-13: bảng điểm, Giáp, đổi bài, kinh nghiệm, cân bằng màn 1
+
+> Chỉ bàn màn 1 ở giai đoạn này; màn 2 và 3 thiết kế sau khi màn 1 chơi thử
+> và có log thật. Vẫn là thiết kế/thảo luận, chưa triển khai.
+
+## 13. Bảng điểm Hợp Chiêu theo tỉ lệ xác suất
+
+Một bảng duy nhất cả game, mạo hiểm cao thưởng cao, điểm/hệ số leo dốc theo
+độ hiếm:
+
+| Hợp Chiêu | Xác suất 5/5 | Xác suất 6/6 | Điểm | Hệ số |
+|---|---:|---:|---:|---:|
+| Đơn Kích | dự phòng | dự phòng | 5 | ×1,0 |
+| Song Kích | 94,44% | 100% | 10 | ×1,2 |
+| Song Kích Hợp | 41,90% | 75,05% | 18 | ×1,6 |
+| Tam Kích Liên Hợp | — | 13,49% | 45 | ×2,8 |
+| Tứ Liên Thức | 42,65% | 62,71% | 16 | ×1,5 |
+| Ngũ Liên Thức | 14,84% | 38,44% | 30 | ×2,2 |
+| Tam Hoa Tụ Đỉnh | 29,53% | 48,08% | 22 | ×1,8 |
+| Tam Hoa Song Đỉnh | 4,81% | 21,10% | 50 | ×3,0 |
+| Tứ Hoa Hợp Tụ | 1,37% | 4,12% | 80 | ×4,0 |
+| Tam Hoa Song Linh | — | 0,87% | 110 | ×5,0 |
+| Hoa Hợp Song Tụ | — | 0,75% | 120 | ×5,2 |
+| Tứ Tượng Bình Nguyên | 10,71% | 27,57% | 35 | ×2,4 |
+| Ngũ Khí Triều Nguyên | 0,41% | 2,29% | 100 | ×4,5 |
+| Lục Đạo Thiên Nguyên | — | 0,04% | 250 | ×8,0 |
+
+Sát thương mỗi Hợp Chiêu = (Điểm + tổng Công các lá trong Hợp Chiêu) × Hệ
+số, cộng dồn mọi Hợp Chiêu kích hoạt.
+
+## 14. Thần thông, Giáp, đổi bài
+
+- Thần thông một thân phận duy nhất mỗi lượt: tự biến thành lá tạo điểm
+  combo mạnh nhất trong lượt, không đa dạng nhiều thân phận, người chơi
+  không thao tác, có hiệu ứng chuyển đổi. Công 10.
+- Giáp = tổng Công lá giữ lại × hệ số: mặc định ×2, qua Boss 1 ×3, qua
+  Boss 2 ×5. Người chơi đánh trước, quái đánh sau; Giáp tạo trong lượt chắn
+  đòn quái ngay lượt đó, hết lượt thì mất. Số Giáp nhỏ lúc đầu là chủ ý:
+  người chơi hoặc bỏ qua Giáp để full sát thương, hoặc nâng cấp Giáp dần
+  qua Tinh Thông/cổ ngữ/cổ vật.
+- Đổi bài: mỗi lượt cộng 2 lần đổi, tích lũy tối đa 8 lần; cổ ngữ (chúc
+  phúc gộp vào cổ ngữ), lời nguyền và cổ vật sửa được số cộng mỗi lượt và
+  trần tích lũy.
+
+## 15. Kinh nghiệm Tinh Thông Võ Học
+
+- Ống kinh nghiệm: cấp 1 cần 100, cấp 2 cần 120, cấp 3 cần 150, rồi 190,
+  240, 300, 370, 450, 540, 650; tối đa cấp 10.
+- Nguồn kinh nghiệm dàn theo số quái và sự kiện: quái thường 20, tinh anh
+  60, sự kiện 30, Boss 80. Kiểm chứng: màn 1 đánh 5 quái thường + 2 tinh
+  anh = 220, vừa đủ lên 2 cấp (100 + 120).
+- Phần thưởng sau trận như bản web đã bàn: chọn 1 trong 3 lá, kèm cổ ngữ
+  hoặc hồi máu hoặc tăng máu tối đa, vàng, bỏ qua lấy thêm vàng. Tỉ lệ Thần
+  thông trong bể bài thưởng: màn 1 cực thấp (0,5%), màn 2 thấp (2%), màn 3
+  hơi thấp (5%).
+- Nguyền rủa và kinh tế: bàn sau.
+
+## 16. Máu người chơi và vòng lặp roguelite
+
+- **Máu người chơi chốt tạm 2001 HP.**
+- Màn 1 phải thua được ngay từ đầu; thua run vẫn nhận tài nguyên vĩnh viễn
+  theo tiến trình, nâng cấp sức mạnh khởi đầu cho run sau (máu, Công nền,
+  đổi bài khởi đầu, vàng khởi đầu, mở khóa cổ vật/cổ ngữ vào bể phần
+  thưởng), có trần nâng cấp vĩnh viễn.
+- Không giảm sát thương quái để cân bằng; thay vào đó dùng cơ chế hồi máu,
+  item, cổ ngữ và bài thưởng.
+
+## 17. Log giả lập màn 1 và thang máu/sát thương quái
+
+Giả lập 20.000 tay mỗi kịch bản, Thần thông một thân phận tối ưu, đổi bài
+mù đúng luật (không nhìn trước lá sắp rút):
+
+| Kịch bản | Trung bình | Trung vị | Yếu p10 | Mạnh p90 |
+|---|---:|---:|---:|---:|
+| Nền, không đổi bài | 106 | 73 | 19 | 229 |
+| Đổi bài mù 2 lần/lượt khi tay yếu | 170 | 134 | 64 | 381 |
+| Đổi 4 lần tích lũy | 222 | 171 | 73 | 419 |
+| Cuối màn 1 đầy đủ (bài thưởng, Tinh Thông, cổ vật/cổ ngữ +15%, mua sắm) | 225 | 166 | 77 | 482 |
+
+Đổi bài là nguồn sức mạnh lớn nhất màn 1, lớn hơn cổ vật và phần thưởng
+cộng lại; trần tích lũy 8 lần là kho dự trữ xả vào Boss 1.
+
+Máu quái màn 1 (quái thường 3–4 lượt, tinh anh 6–8 lượt, Boss 10–14 lượt,
+dựa trên sát thương trung vị có đổi bài):
+
+- Quái thường: 400–550 HP.
+- Tinh anh: 900–1.200 HP.
+- Boss 1: 1.600–2.200 HP.
+
+Sát thương quái màn 1 mỗi lượt, giữ nguyên không giảm:
+
+- Quái thường: 60–120. Tinh anh: 150–220. Boss 1: 200–280.
+- Tổng sát thương nhận cả màn 1 khoảng 3.500–4.500 HP; với 2001 HP khởi
+  đầu, hệ hồi máu/chắn phải bù khoảng 1.500–2.500 HP.
+
+## 18. Hồi máu, item, cổ ngữ chúc phúc hồi máu
+
+- Trại: hồi 30% máu tối đa hoặc chỉnh kho lưu trữ/nâng cấp, chọn một.
+- Phần thưởng sau trận: một lựa chọn luôn có hồi máu 150–250 HP, đánh đổi
+  với bài/cổ ngữ.
+- Item mua ở Cửa hàng, dùng không tốn lượt đánh, mang tối đa 3 item vào
+  trận: đan hồi máu 300 HP, đan Giáp 200 trong lượt, đan Bạo Kích, đan Đổi
+  Bài cộng lượt đổi tích lũy.
+- Cổ ngữ buff chúc phúc hồi máu khắc lên lá bài: hồi 10% sát thương của lá
+  đó, nâng cấp 15% rồi 20%. Ví dụ lá gây tổng 5.000 sát thương qua nhiều lần
+  sử dụng thì hồi 500–750 HP. Một lá chỉ mang một chúc phúc hồi máu.
+  Hấp Tinh Đại Pháp từ Tinh Thông là bản mạnh hơn, điều kiện lá trong ≥3
+  Hợp Chiêu.
+- Cổ ngữ phòng thủ: hồi máu sau trận thắng, tăng máu tối đa, tạo Giáp đầu
+  lượt, giảm sát thương nhận — hướng build Giáp dần theo mục 14.
+- Người chơi tham sát thương bỏ qua hồi máu có thể chết ở tinh anh hoặc
+  Boss 1, đúng vòng lặp roguelite.
