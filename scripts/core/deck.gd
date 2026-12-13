@@ -32,13 +32,13 @@ const SUIT_KEYS := ["kiem", "quyen", "am_khi"]
 const SUIT_COLORS := [
 	Color(0.14, 0.36, 0.62),  # Kiếm — lam thép đậm (xanh dương lạnh)
 	Color(0.60, 0.25, 0.14),  # Quyền — nâu đất son trầm (nâu đỏ ấm)
-	Color(0.14, 0.14, 0.16),  # Ám Khí — đen mực than chì (khác hẳn Kiếm & 5 tier sao)
+	Color(0.54, 0.38, 0.72),  # Ám Khí — tím nhạt thanh lịch (tách biệt hẳn Kiếm & Quyền)
 ]
 ## Sắc pha cực nhẹ lên nền giấy lá bài (giữ sáng thoáng, không xỉn).
 const SUIT_BG_TINTS := [
 	Color(0.91, 0.95, 0.99),  # Kiếm
 	Color(0.98, 0.94, 0.89),  # Quyền
-	Color(0.93, 0.93, 0.94),  # Ám Khí
+	Color(0.95, 0.92, 0.98),  # Ám Khí
 ]
 const WILD_COLOR := Color(0.54, 0.37, 0.12)  # Thần thông — đồng cổ đậm
 const WILD_BG_TINT := Color(0.99, 0.96, 0.88)

@@ -241,22 +241,25 @@ func _build_ui() -> void:
 	_place(stage_box, 660, 20, 620, 48)
 
 	_turn_label = _place(_label("", 26), 1370, 22, 150, 44)
-	# Thứ tự 3 nút góc phải trên: Hợp Chiêu - ? - ⚙, nằm gọn trong N1560-P1860 (300px).
-	_combo_toggle_button = _button("📜 Hợp Chiêu", "Bật / tắt hiển thị Bảng Hợp Chiêu.", 19)
+	# Thứ tự 3 nút góc phải trên: Hợp Chiêu - ? - ⚙, thu gọn nằm chính xác trong N1560-P1800 (tổng 240px, không dính đè).
+	_combo_toggle_button = _button("📜 Hợp Chiêu", "Bật / tắt hiển thị Bảng Hợp Chiêu.", 16)
+	_combo_toggle_button.custom_minimum_size = Vector2(134, 46)
 	_combo_toggle_button.toggle_mode = true
 	_combo_toggle_button.button_pressed = true
 	_combo_toggle_button.pressed.connect(func() -> void:
 		_combo_panel.visible = _combo_toggle_button.button_pressed
 		if not _combo_panel.visible:
 			_hide_combo_tooltip())
-	_place(_combo_toggle_button, 1560, 18, 172, 52)
-	_help_button = _button("?", "Võ Học Toàn Thư: Kiếm/Quyền/Ám Khí, 14 Hợp Chiêu, Cổ vật, Cổ ngữ, Tinh Thông & Bản đồ.", 28)
+	_place(_combo_toggle_button, 1560, 18, 134, 46)
+	_help_button = _button("?", "Võ Học Toàn Thư: Kiếm/Quyền/Ám Khí, 14 Hợp Chiêu, Cổ vật, Cổ ngữ, Tinh Thông & Bản đồ.", 24)
+	_help_button.custom_minimum_size = Vector2(48, 46)
 	_help_button.pressed.connect(func() -> void:
 		_encyclopedia_panel.visible = not _encyclopedia_panel.visible)
-	_place(_help_button, 1740, 18, 56, 52)
-	_gear_button = _button("⚙", "Cài đặt: kiểu xòe bài, lưới tọa độ, chế độ Đổi bài, âm thanh, giảm rung/chớp.", 26)
+	_place(_help_button, 1699, 18, 48, 46)
+	_gear_button = _button("⚙", "Cài đặt: kiểu xòe bài, lưới tọa độ, chế độ Đổi bài, âm thanh, giảm rung/chớp.", 22)
+	_gear_button.custom_minimum_size = Vector2(48, 46)
 	_gear_button.pressed.connect(_on_gear_pressed)
-	_place(_gear_button, 1804, 18, 56, 52)
+	_place(_gear_button, 1752, 18, 48, 46)
 
 	# Cổ vật dọc trái, không khung bọc, slot trống mờ nhạt.
 	_place(_label("CỔ VẬT", 20), 24, 200, 140, 30)
@@ -304,18 +307,19 @@ func _build_ui() -> void:
 	enemy_hp_fill.bg_color = Color(0.82, 0.20, 0.20, 0.98)
 	enemy_hp_fill.set_corner_radius_all(4)
 
-	_cat_label = _place(_label("🐱 Mèo kiếm sĩ\n(placeholder art)", 34), 240, 425, 320, 110)
-	_place(_label(state.player_name, 26), 240, 344, 300, 34)
+	# Nhân vật người chơi dời sang phải bắt đầu từ mép trái D360.
+	_cat_label = _place(_label("🐱 Mèo kiếm sĩ\n(placeholder art)", 34), 360, 425, 320, 110)
+	_place(_label(state.player_name, 26), 360, 344, 300, 34)
 	_player_hp = ProgressBar.new()
 	_player_hp.custom_minimum_size = Vector2(240, 25)
 	_player_hp.show_percentage = false
 	_player_hp.add_theme_stylebox_override("background", hp_bg)
 	_player_hp.add_theme_stylebox_override("fill", player_hp_fill)
-	_place(_player_hp, 240, 384, 240, 25)
-	_player_hp_text = _place(_label("", 16, Color(1, 1, 1)), 240, 385, 240, 23)
+	_place(_player_hp, 360, 384, 240, 25)
+	_player_hp_text = _place(_label("", 16, Color(1, 1, 1)), 360, 385, 240, 23)
 	_player_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_player_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_player_shield_label = _place(_label("", 22), 490, 382, 140, 28)
+	_player_shield_label = _place(_label("", 22), 610, 382, 140, 28)
 
 	_enemy_label = _place(_label("👾 Quái\n(placeholder art)", 34), 1060, 425, 320, 110)
 	_enemy_name = _place(_label("", 26), 1020, 344, 400, 34)
@@ -482,9 +486,9 @@ func _build_combo_table() -> void:
 			"requires_six": req_six,
 		}
 	_combo_panel.add_child(box)
-	# Chính xác N1560-P1860 (rộng 300px), tự co giãn chiều cao sát nội dung (không tràn xuống đáy).
+	# Chính xác N1560-P1860 (rộng 300px), trần mép trên đúng hàng 2 (y=120), tự co giãn chiều cao sát nội dung.
 	_combo_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_combo_panel.position = Vector2(1560, 78)
+	_combo_panel.position = Vector2(1560, 120)
 	add_child(_combo_panel)
 	_fit_combo_panel_size()
 
@@ -606,14 +610,17 @@ func _build_item_overlays() -> void:
 	var ctip_box := VBoxContainer.new()
 	ctip_box.add_theme_constant_override("separation", 4)
 	ctip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combo_tooltip_title = _label("", 23, Color(1.0, 0.91, 0.56))
+	_combo_tooltip_title = _label("", 20, Color(1.0, 0.91, 0.56))
+	_combo_tooltip_title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_combo_tooltip_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combo_tooltip_group = _label("", 15, Color(0.84, 0.78, 0.64))
+	_combo_tooltip_group.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_combo_tooltip_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combo_tooltip_stats = _label("", 20, Color(0.68, 0.95, 0.74))
+	_combo_tooltip_stats = _label("", 19, Color(0.68, 0.95, 0.74))
+	_combo_tooltip_stats.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_combo_tooltip_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combo_tooltip_desc = _label("", 18, Color(0.95, 0.94, 0.90))
-	_combo_tooltip_desc.custom_minimum_size = Vector2(280, 0)
+	_combo_tooltip_desc = _label("", 17, Color(0.95, 0.94, 0.90))
+	_combo_tooltip_desc.custom_minimum_size = Vector2(336, 0)
 	_combo_tooltip_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ctip_box.add_child(_combo_tooltip_title)
 	ctip_box.add_child(_combo_tooltip_group)
@@ -869,7 +876,20 @@ func _refresh() -> void:
 			fallback_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card_root.add_child(fallback_bg)
 
-		# Lớp 2: Số & icon vũ khí TO đặt gọn trong lòng góc trái trên (không khung bọc số).
+		# Lớp 2: khung sao 5.2 (khung-1..5-sao-*.png).
+		var frame_tex := _frame_texture_for_card(card, i)
+		if frame_tex:
+			var frame_rect := TextureRect.new()
+			frame_rect.texture = frame_tex
+			frame_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			frame_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			frame_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+			frame_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if is_sel:
+				frame_rect.modulate = Color(1.18, 1.14, 0.96)
+			card_root.add_child(frame_rect)
+
+		# Lớp 3: Số & icon vũ khí TO nằm TRÊN layer khung viền, đặt gọn góc trái trên (không khung bọc số).
 		var weapon_sym: String = "❖" if int(card.get("rank", 0)) == 0 else String(PRDeck.SUIT_SYMBOLS[int(card.get("suit", 0))])
 		var num_font := 54 if _fan_hand_layout else 48
 		var icon_font := 42 if _fan_hand_layout else 38
@@ -887,19 +907,6 @@ func _refresh() -> void:
 		icon_lbl.size = Vector2(64, 50)
 		icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_root.add_child(icon_lbl)
-
-		# Lớp 3: khung sao 5.2 (khung-1..5-sao-*.png).
-		var frame_tex := _frame_texture_for_card(card, i)
-		if frame_tex:
-			var frame_rect := TextureRect.new()
-			frame_rect.texture = frame_tex
-			frame_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			frame_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			frame_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-			frame_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			if is_sel:
-				frame_rect.modulate = Color(1.18, 1.14, 0.96)
-			card_root.add_child(frame_rect)
 
 		# Lớp 4: Khung thẻ tên (CHỈ HIỆN KHI HOVER vào thẻ, có animation trượt + fade).
 		var banner_w := card_size.x - 32.0
@@ -1027,7 +1034,7 @@ func _show_combo_tooltip(data: Dictionary, row: Control) -> void:
 	_combo_tooltip_desc.text = String(data.get("description", ""))
 	_combo_tooltip_panel.reset_size()
 	var rect := row.get_global_rect()
-	var panel_w := maxf(316.0, _combo_tooltip_panel.size.x)
+	var panel_w := maxf(364.0, _combo_tooltip_panel.size.x)
 	var x := maxf(24.0, _combo_panel.global_position.x - panel_w - 14.0)
 	var y := clampf(rect.position.y - 12.0, 24.0, 900.0)
 	_combo_tooltip_panel.position = Vector2(x, y)
