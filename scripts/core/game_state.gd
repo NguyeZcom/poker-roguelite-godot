@@ -292,6 +292,7 @@ func apply_mastery_choice(deck_index: int, choice: Dictionary) -> bool:
 			if not extras.has(extra_suit):
 				extras.append(extra_suit)
 				card["extra_suits"] = extras
+	card["star_tier"] = mini(5, int(card.get("star_tier", 1)) + 1)
 	pending_mastery_points -= 1
 	return true
 

@@ -27,21 +27,29 @@ const MAX_DECK_SIZE := 25
 const SUIT_SYMBOLS := ["⚔", "✊", "✦"]
 const SUIT_NAMES := ["Kiếm", "Quyền", "Ám Khí"]
 const SUIT_KEYS := ["kiem", "quyen", "am_khi"]
-## Màu trung tính đại diện cho 3 vũ khí (không quá nổi, không quá chìm, không dùng xám/trắng).
+## Màu mực trung tính thấp cho 3 vũ khí (không trùng 5 tier Trắng/Xanh lá/Tím/Vàng/7 màu).
+## Dùng đồng bộ cho cả số Công lẫn icon vũ khí ở góc trái trên.
 const SUIT_COLORS := [
-	Color(0.32, 0.48, 0.62),  # Kiếm — lam thép dịu
-	Color(0.68, 0.44, 0.28),  # Quyền — đồng đất ấm
-	Color(0.28, 0.54, 0.44),  # Ám Khí — lục ngọc trầm
+	Color(0.18, 0.33, 0.48),  # Kiếm — lam thép đậm (trung tính lạnh)
+	Color(0.56, 0.27, 0.18),  # Quyền — nâu đất son trầm (trung tính ấm)
+	Color(0.17, 0.36, 0.37),  # Ám Khí — lam khói trầm (khác xanh lá tre)
 ]
-const WILD_COLOR := Color(0.76, 0.60, 0.24)  # Thần thông — vàng cổ điển
+## Sắc pha cực nhẹ lên nền giấy lá bài (giữ sáng thoáng, không xỉn).
+const SUIT_BG_TINTS := [
+	Color(0.92, 0.95, 0.98),  # Kiếm
+	Color(0.98, 0.94, 0.90),  # Quyền
+	Color(0.91, 0.96, 0.95),  # Ám Khí
+]
+const WILD_COLOR := Color(0.54, 0.37, 0.12)  # Thần thông — đồng cổ đậm
+const WILD_BG_TINT := Color(0.99, 0.96, 0.88)
 
 const RANK_NAMES := [
-	"Thần thông",
-	"Nhất thức",
-	"Nhị thức",
-	"Tam thức",
-	"Tứ thức",
-	"Ngũ thức",
+	"Thần Thông",
+	"Nhất Thức",
+	"Nhị Thức",
+	"Tam Thức",
+	"Tứ Thức",
+	"Ngũ Thức",
 ]
 const RANK_SHORT := ["❖", "Nhất", "Nhị", "Tam", "Tứ", "Ngũ"]
 
@@ -71,6 +79,7 @@ static func make_card(rank: int, suit: int, element: String = "") -> Dictionary:
 		"points": points_for_rank(rank),
 		"bonus_points": 0,
 		"base_mult_factor": 1,
+		"star_tier": 1,  # Mặc định mọi lá đều 1 sao; chỉ lên sao khi được nâng cấp.
 		"extra_suits": [],
 		"heal_blessing_pct": 0.0,
 		"mastery_tags": [],
@@ -111,9 +120,9 @@ static func card_label(card: Dictionary) -> String:
 static func card_full_name(card: Dictionary) -> String:
 	var rank := int(card.get("rank", 0))
 	if rank == 0:
-		return "Thần thông"
+		return "Thần Thông"
 	var suit := clampi(int(card.get("suit", 0)), 0, WEAPON_COUNT - 1)
-	return "%s %s" % [RANK_NAMES[rank], SUIT_NAMES[suit]]
+	return "%s - %s" % [RANK_NAMES[rank], SUIT_NAMES[suit]]
 
 
 static func card_color(card: Dictionary) -> Color:
@@ -122,6 +131,14 @@ static func card_color(card: Dictionary) -> Color:
 		return WILD_COLOR
 	var suit := clampi(int(card.get("suit", 0)), 0, WEAPON_COUNT - 1)
 	return SUIT_COLORS[suit]
+
+
+static func card_bg_tint(card: Dictionary) -> Color:
+	var rank := int(card.get("rank", 0))
+	if rank == 0:
+		return WILD_BG_TINT
+	var suit := clampi(int(card.get("suit", 0)), 0, WEAPON_COUNT - 1)
+	return SUIT_BG_TINTS[suit]
 
 
 static func card_suits(card: Dictionary) -> Array[int]:

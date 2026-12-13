@@ -3,6 +3,11 @@ extends Control
 ## Hệ thống Kiếm / Quyền / Ám Khí — Màn 1 (2001 HP, 16 lá khởi đầu, 14 Hợp Chiêu,
 ## Tinh Thông Võ Học, bản đồ 9 nút, 4 ô vật phẩm góc trái trên có tooltip viền).
 
+## TẠM THỜI để Ngài xem giao diện đủ 1-5 sao (mục 5 ngày 2026-12-13).
+## Luật thật: mặc định mọi lá đều 1 sao, chỉ lên sao khi nâng cấp lá đó (`card["star_tier"]`).
+## Đổi thành `false` sau khi Ngài duyệt xong giao diện 5 khung sao.
+const PREVIEW_RANDOM_STAR_TIERS := true
+
 var state: PRGameState
 var selected: Array[int] = []
 
@@ -92,18 +97,12 @@ func _load_card_textures() -> void:
 			_card_textures[key] = load(String(paths[key]))
 
 
-func _frame_texture_for_card(card: Dictionary) -> Texture2D:
-	var rank := int(card.get("rank", 1))
-	var key := "frame_1"
-	if rank == 0:
-		key = "frame_5"
-	elif rank == 5:
-		key = "frame_4"
-	elif rank == 4:
-		key = "frame_3"
-	elif rank == 3:
-		key = "frame_2"
-	return _card_textures.get(key, null)
+func _frame_texture_for_card(card: Dictionary, slot_index: int = 0) -> Texture2D:
+	var tier := clampi(int(card.get("star_tier", 1)), 1, 5)
+	if PREVIEW_RANDOM_STAR_TIERS:
+		# Hiển thị đủ 1-5 sao trên tay bài để Ngài xem giao diện cả 5 khung.
+		tier = ((slot_index + state.turn_number) % 5) + 1
+	return _card_textures.get("frame_%d" % tier, null)
 
 
 # ---------------------------------------------------------------- UI build
@@ -257,14 +256,14 @@ func _build_ui() -> void:
 	_intent_label = _place(_label("", 22), 1020, 426, 460, 36)
 
 	_build_combo_table()
-	_preview_label = _place(_label("", 24), 460, 580, 940, 160)
+	_preview_label = _place(_label("", 22), 450, 520, 960, 145)
 	_preview_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	# Tay bài xoè quạt giữa dưới (rộng 1060px nằm gọn giữa 2 cụm nút trái/phải, không đè nút).
+	# Tay bài xoè quạt giữa dưới (+20% kích thước -> 204x312 mỗi lá, nằm gọn giữa 2 cụm nút).
 	_hand_box = HBoxContainer.new()
-	_hand_box.add_theme_constant_override("separation", 12)
+	_hand_box.add_theme_constant_override("separation", 10)
 	_hand_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	_place(_hand_box, 405, 780, 1060, 260)
+	_place(_hand_box, 392, 730, 1080, 312)
 
 	# Cụm nút TRÁI DƯỚI: 3 nút 2 cột 2 hàng.
 	# Cột 1 hàng 1 = Bài rút, cột 1 hàng 2 = Bài bỏ; cột 2 chiếm 2 hàng = Đổi bài (ngang ~1.75x cột 1).
@@ -313,7 +312,7 @@ func _build_ui() -> void:
 	right_cluster.add_child(_play_button)
 	_place(right_cluster, 1476, 896, 420, 150)
 
-	_status_label = _place(_label("", 24), 520, 748, 860, 38)
+	_status_label = _place(_label("", 22), 510, 672, 860, 36)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	_build_panels()
@@ -626,7 +625,8 @@ func _refresh() -> void:
 			empty.disabled = true
 			_relic_box.add_child(empty)
 
-	# Tay bài xoè quạt dùng asset 5.2 (472x722 -> 170x260), KHÔNG phình/sai lệch kích thước khi chọn.
+	# Tay bài xoè quạt dùng asset 5.2 (+20% -> 204x312), KHÔNG phình kích thước khi chọn.
+	# Layer chuẩn: nền giấy -> góc trái trên (số to trên, icon dưới cùng tông màu chất) -> khung sao -> tên chỉ hiện khi hover.
 	for child in _hand_box.get_children():
 		child.queue_free()
 	var preview := state.preview(selected) if not selected.is_empty() else {}
@@ -636,7 +636,7 @@ func _refresh() -> void:
 		groups = PRHandEvaluator.groups_per_card(preview["combos"], mini(state.play_limit, selected.size()))
 	var hand_count := state.hand.size()
 	var center_offset := float(hand_count - 1) * 0.5
-	var card_size := Vector2(170, 260)
+	var card_size := Vector2(204, 312)
 	for i in range(hand_count):
 		var card: Dictionary = state.hand[i]
 		var is_sel := selected.has(i)
@@ -646,31 +646,78 @@ func _refresh() -> void:
 
 		var card_root := Control.new()
 		card_root.size = card_size
-		card_root.position = Vector2(0, -24.0 if is_sel else 0.0)
-		card_root.rotation_degrees = (float(i) - center_offset) * 4.5
-		card_root.pivot_offset = Vector2(card_size.x * 0.5, card_size.y)
+		card_root.position = Vector2(0, -26.0 if is_sel else 0.0)
+		card_root.rotation_degrees = 0.0
+		card_root.pivot_offset = Vector2(card_size.x * 0.5, card_size.y * 0.5)
 		card_root.z_index = 6 if is_sel else 1
 		slot.add_child(card_root)
 
-		# Lớp 1: nền lá bài (nen-la-bai.png) nhuộm nhẹ màu vũ khí.
+		var suit_ink := PRDeck.card_color(card)
+
+		# Lớp 1: nền lá bài (nen-la-bai.png) sáng sạch, pha cực nhẹ tông vũ khí.
 		if _card_textures.has("bg"):
 			var bg_tex := TextureRect.new()
 			bg_tex.texture = _card_textures["bg"]
 			bg_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			bg_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			bg_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
-			bg_tex.modulate = PRDeck.card_color(card).lightened(0.28)
+			bg_tex.modulate = PRDeck.card_bg_tint(card)
 			bg_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card_root.add_child(bg_tex)
 		else:
 			var fallback_bg := ColorRect.new()
-			fallback_bg.color = PRDeck.card_color(card)
+			fallback_bg.color = PRDeck.card_bg_tint(card)
 			fallback_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 			fallback_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card_root.add_child(fallback_bg)
 
-		# Lớp 2: khung sao 5.2 (khung-1..5-sao-*.png).
-		var frame_tex := _frame_texture_for_card(card)
+		# Lớp 2 (NẰM DƯỚI KHUNG VIỀN BÀI): khung góc trái trên + SỐ TO Ở TRÊN, ICON VŨ KHÍ Ở DƯỚI (cùng màu chất).
+		if _card_textures.has("corner"):
+			var corner_rect := TextureRect.new()
+			corner_rect.texture = _card_textures["corner"]
+			corner_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			corner_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			corner_rect.position = Vector2(12, 16)
+			corner_rect.size = Vector2(68, 114)
+			corner_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card_root.add_child(corner_rect)
+		var weapon_sym: String = "❖" if int(card.get("rank", 0)) == 0 else String(PRDeck.SUIT_SYMBOLS[int(card.get("suit", 0))])
+		var num_lbl := _label(str(PRDeck.card_power(card)), 34, suit_ink)
+		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		num_lbl.position = Vector2(14, 24)
+		num_lbl.size = Vector2(64, 44)
+		num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_root.add_child(num_lbl)
+		var icon_lbl := _label(weapon_sym, 26, suit_ink)
+		icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon_lbl.position = Vector2(14, 68)
+		icon_lbl.size = Vector2(64, 38)
+		icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_root.add_child(icon_lbl)
+
+		# Nhãn giữa lá (biến hóa Thần thông / nguyên tố / nhóm Hợp Chiêu khi chọn).
+		var selected_pos := selected.find(i)
+		var mid_lines: Array[String] = []
+		if selected_pos >= 0 and wild_ids.has(selected_pos):
+			var wid: Dictionary = wild_ids[selected_pos]
+			mid_lines.append("→ %d %s" % [int(wid["rank"]), PRDeck.SUIT_SYMBOLS[int(wid["suit"])]])
+		if String(card.get("element", "")) != "":
+			mid_lines.append(String(PRStatusEffects.ELEMENT_NAMES[card["element"]]))
+		if float(card.get("heal_blessing_pct", 0.0)) > 0.0:
+			mid_lines.append("✚%d%%" % int(round(float(card["heal_blessing_pct"]) * 100.0)))
+		if selected_pos >= 0 and groups.has(selected_pos):
+			for group in groups[selected_pos]:
+				mid_lines.append("[" + String(PRComboData.GROUP_NAMES[group]) + "]")
+		if not mid_lines.is_empty():
+			var mid_lbl := _label("\n".join(mid_lines), 15, suit_ink)
+			mid_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			mid_lbl.position = Vector2(18, 134)
+			mid_lbl.size = Vector2(168, 86)
+			mid_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card_root.add_child(mid_lbl)
+
+		# Lớp 3 (NẰM TRÊN GÓC TRÁI TRÊN): khung sao 5.2 (khung-1..5-sao-*.png).
+		var frame_tex := _frame_texture_for_card(card, i)
 		if frame_tex:
 			var frame_rect := TextureRect.new()
 			frame_rect.texture = frame_tex
@@ -682,68 +729,35 @@ func _refresh() -> void:
 				frame_rect.modulate = Color(1.18, 1.14, 0.96)
 			card_root.add_child(frame_rect)
 
-		# Lớp 3: khung góc trái trên (khung-goc-trai-tren.png) + icon vũ khí & số Công.
-		if _card_textures.has("corner"):
-			var corner_rect := TextureRect.new()
-			corner_rect.texture = _card_textures["corner"]
-			corner_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			corner_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			corner_rect.position = Vector2(10, 12)
-			corner_rect.size = Vector2(58, 98)
-			corner_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			card_root.add_child(corner_rect)
-		var weapon_sym: String = "❖" if int(card.get("rank", 0)) == 0 else String(PRDeck.SUIT_SYMBOLS[int(card.get("suit", 0))])
-		var power_lbl := _label("%s\n%d" % [weapon_sym, PRDeck.card_power(card)], 20, Color(0.18, 0.12, 0.06))
-		power_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		power_lbl.position = Vector2(10, 22)
-		power_lbl.size = Vector2(56, 70)
-		power_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card_root.add_child(power_lbl)
-
-		# Nhãn giữa lá (biến hóa Thần thông / nguyên tố / nhóm Hợp Chiêu khi chọn).
-		var selected_pos := selected.find(i)
-		var mid_lines: Array[String] = []
-		if selected_pos >= 0 and wild_ids.has(selected_pos):
-			var wid: Dictionary = wild_ids[selected_pos]
-			mid_lines.append("→ %s %s" % [PRDeck.RANK_SHORT[int(wid["rank"])], PRDeck.SUIT_SYMBOLS[int(wid["suit"])]])
-		if String(card.get("element", "")) != "":
-			mid_lines.append(String(PRStatusEffects.ELEMENT_NAMES[card["element"]]))
-		if float(card.get("heal_blessing_pct", 0.0)) > 0.0:
-			mid_lines.append("✚%d%%" % int(round(float(card["heal_blessing_pct"]) * 100.0)))
-		if selected_pos >= 0 and groups.has(selected_pos):
-			for group in groups[selected_pos]:
-				mid_lines.append("[" + String(PRComboData.GROUP_NAMES[group]) + "]")
-		if not mid_lines.is_empty():
-			var mid_lbl := _label("\n".join(mid_lines), 14, Color(0.12, 0.08, 0.04))
-			mid_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			mid_lbl.position = Vector2(14, 108)
-			mid_lbl.size = Vector2(142, 74)
-			mid_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			card_root.add_child(mid_lbl)
-
-		# Lớp 4: khung thẻ tên (khung-the-ten.png) + tên thức.
+		# Lớp 4: Khung thẻ tên (CHỈ HIỆN KHI HOVER vào thẻ, có animation trượt + fade).
+		var banner_root := Control.new()
+		banner_root.position = Vector2(14, 248)
+		banner_root.size = Vector2(176, 48)
+		banner_root.modulate.a = 0.0
+		banner_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_root.add_child(banner_root)
 		if _card_textures.has("banner"):
 			var banner_rect := TextureRect.new()
 			banner_rect.texture = _card_textures["banner"]
 			banner_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			banner_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			banner_rect.position = Vector2(14, 194)
-			banner_rect.size = Vector2(142, 42)
+			banner_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 			banner_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			card_root.add_child(banner_rect)
-		var name_lbl := _label(PRDeck.rank_label(int(card.get("rank", 0))), 16, Color(0.18, 0.11, 0.05))
+			banner_root.add_child(banner_rect)
+		var name_lbl := _label(PRDeck.card_full_name(card), 16, Color(0.98, 0.94, 0.84))
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_lbl.position = Vector2(16, 202)
-		name_lbl.size = Vector2(138, 28)
+		name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		name_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
 		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card_root.add_child(name_lbl)
+		banner_root.add_child(name_lbl)
 
 		# Nút bấm trong suốt phủ đúng kích thước lá bài (KHÔNG scale/phình kích thước).
 		var hit_btn := Button.new()
 		hit_btn.flat = true
 		hit_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
-		hit_btn.tooltip_text = "%s · Công %d. Bấm để chọn/bỏ chọn." % [
-			PRDeck.card_full_name(card), PRDeck.card_power(card)]
+		hit_btn.tooltip_text = ""
+		hit_btn.mouse_entered.connect(_animate_card_banner.bind(banner_root, true))
+		hit_btn.mouse_exited.connect(_animate_card_banner.bind(banner_root, false))
 		hit_btn.pressed.connect(_on_card_pressed.bind(i))
 		card_root.add_child(hit_btn)
 
@@ -852,6 +866,17 @@ func _show_combo_tooltip(data: Dictionary, row: Control) -> void:
 func _hide_combo_tooltip() -> void:
 	if _combo_tooltip_panel:
 		_combo_tooltip_panel.visible = false
+
+
+func _animate_card_banner(banner: Control, show: bool) -> void:
+	if not is_instance_valid(banner):
+		return
+	var tw := banner.create_tween()
+	tw.set_parallel(true)
+	tw.set_trans(Tween.TRANS_CUBIC)
+	tw.set_ease(Tween.EASE_OUT if show else Tween.EASE_IN)
+	tw.tween_property(banner, "modulate:a", 1.0 if show else 0.0, 0.16 if show else 0.13)
+	tw.tween_property(banner, "position:y", 232.0 if show else 248.0, 0.16 if show else 0.13)
 
 
 ## Làm sáng đầu dòng các Hợp Chiêu đang kích hoạt trên Bảng Hợp Chiêu khi chọn bài.
