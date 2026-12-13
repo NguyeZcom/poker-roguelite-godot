@@ -55,7 +55,7 @@ var _enemy_hp: ProgressBar
 var _enemy_hp_text: Label
 var _enemy_shield_label: Label
 var _intent_label: Label
-var _preview_label: Label
+var _preview_box: HBoxContainer
 var _hand_box: HBoxContainer
 var _draw_button: Button
 var _discard_button: Button
@@ -336,8 +336,10 @@ func _build_ui() -> void:
 	_intent_label = _place(_label("", 22), 1020, 416, 460, 34)
 
 	_build_combo_table()
-	_preview_label = _place(_label("", 22), 450, 520, 960, 145)
-	_preview_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_preview_box = HBoxContainer.new()
+	_preview_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_preview_box.add_theme_constant_override("separation", 16)
+	_place(_preview_box, 420, 580, 1040, 56)
 
 	# Tay bài giữa dưới (thẳng hàng 234x358 hạ thấp 30px; xòe quạt 254x388 đè 20% kiểu cầm bài thật).
 	_hand_box = HBoxContainer.new()
@@ -1080,17 +1082,114 @@ func _update_preview_and_highlights() -> void:
 		else:
 			_play_button.text = "⚔ Ra Chiêu!"
 
-	if eval_indices.is_empty():
-		_preview_label.text = ""
-	else:
-		if state.auto_damage_preview:
-			_preview_label.text = PRDamageCalculator.format_preview(preview) \
-				+ "\nGiáp +%d" % int(preview["shield_gain"])
-		else:
-			var names: Array[String] = []
-			for combo in preview["combos"]:
-				names.append(String(combo["name"]))
-			_preview_label.text = " + ".join(names)
+	_refresh_center_preview_icons(eval_indices, preview)
+
+
+## Thanh preview giữa màn hình bằng icon từng cụm combo (cùng nhóm đứng cạnh nhau,
+## nhóm khác giãn cách) + tổng sát thương bên phải; rê chuột vào icon xem tên chiêu & công thức dmg.
+func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary) -> void:
+	for child in _preview_box.get_children():
+		child.queue_free()
+	if eval_indices.is_empty() or preview.is_empty():
+		return
+	var lines: Array = preview.get("lines", [])
+	var by_group := {}
+	for line in lines:
+		var grp := String(line.get("group", ""))
+		if not by_group.has(grp):
+			by_group[grp] = []
+		by_group[grp].append(line)
+
+	var tam_mult := int(preview.get("tam_hop_multiplier", 1))
+	for grp in GROUP_ORDER:
+		if not by_group.has(grp):
+			continue
+		var grp_lines: Array = by_group[grp]
+		var ginfo: Dictionary = GROUP_ICONS.get(grp, {"symbol": "◈", "color": Color.WHITE})
+		var cluster := HBoxContainer.new()
+		cluster.add_theme_constant_override("separation", 4)
+		cluster.alignment = BoxContainer.ALIGNMENT_CENTER
+		for line in grp_lines:
+			var badge := PanelContainer.new()
+			badge.custom_minimum_size = Vector2(44, 44)
+			var bstyle := StyleBoxFlat.new()
+			bstyle.bg_color = Color(0.14, 0.16, 0.14, 0.94)
+			bstyle.border_color = ginfo["color"]
+			bstyle.set_border_width_all(2)
+			bstyle.set_corner_radius_all(12)
+			bstyle.content_margin_left = 6
+			bstyle.content_margin_right = 6
+			bstyle.content_margin_top = 2
+			bstyle.content_margin_bottom = 2
+			badge.add_theme_stylebox_override("panel", bstyle)
+			badge.mouse_filter = Control.MOUSE_FILTER_STOP
+			var sym_lbl := _label(String(ginfo["symbol"]), 24, ginfo["color"])
+			sym_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+			sym_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sym_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			sym_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge.add_child(sym_lbl)
+			badge.mouse_entered.connect(_show_preview_line_tooltip.bind(line, tam_mult, badge))
+			badge.mouse_exited.connect(_hide_combo_tooltip)
+			cluster.add_child(badge)
+		_preview_box.add_child(cluster)
+
+	if state.auto_damage_preview:
+		var dmg_panel := PanelContainer.new()
+		var dstyle := StyleBoxFlat.new()
+		dstyle.bg_color = Color(0.16, 0.14, 0.10, 0.92)
+		dstyle.border_color = Color(0.95, 0.78, 0.36, 0.95)
+		dstyle.set_border_width_all(2)
+		dstyle.set_corner_radius_all(10)
+		dstyle.content_margin_left = 12
+		dstyle.content_margin_right = 12
+		dstyle.content_margin_top = 4
+		dstyle.content_margin_bottom = 4
+		dmg_panel.add_theme_stylebox_override("panel", dstyle)
+		var dmg_text := "⚔ %d" % int(preview.get("total_before_shield", 0))
+		if tam_mult > 1:
+			dmg_text += "  (×%d)" % tam_mult
+		var dmg_lbl := _label(dmg_text, 24, Color(1.0, 0.93, 0.62))
+		dmg_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		dmg_panel.add_child(dmg_lbl)
+		_preview_box.add_child(dmg_panel)
+
+		var shield_gain := int(preview.get("shield_gain", 0))
+		if shield_gain > 0:
+			var sh_panel := PanelContainer.new()
+			var sstyle := dstyle.duplicate()
+			sstyle.border_color = Color(0.45, 0.76, 0.98, 0.95)
+			sh_panel.add_theme_stylebox_override("panel", sstyle)
+			var sh_lbl := _label("🛡 +%d" % shield_gain, 20, Color(0.76, 0.92, 1.0))
+			sh_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+			sh_panel.add_child(sh_lbl)
+			_preview_box.add_child(sh_panel)
+
+
+func _show_preview_line_tooltip(line: Dictionary, tam_mult: int, anchor: Control) -> void:
+	var grp := String(line.get("group", ""))
+	var ginfo: Dictionary = GROUP_ICONS.get(grp, {"symbol": "◈", "color": Color.WHITE})
+	var group_name := String(PRComboData.GROUP_NAMES.get(grp, grp))
+	_combo_tooltip_title.text = "%s %s" % [String(ginfo["symbol"]), String(line.get("name", ""))]
+	_combo_tooltip_group.text = "◇ %s" % group_name
+	var pts_part := "%d + %d" % [int(line.get("base_points", 0)), int(line.get("card_points", 0))]
+	var pbonus := int(line.get("point_bonus", 0))
+	if pbonus != 0:
+		pts_part += " + %d" % pbonus
+	var formula := "(%s) × %.1f = %d" % [pts_part, float(line.get("total_mult", 1.0)), int(round(float(line.get("damage", 0.0))))]
+	_combo_tooltip_stats.text = formula
+	var data := PRComboData.get_combo(String(line.get("id", "")))
+	var desc := String(data.get("description", ""))
+	if tam_mult > 1:
+		desc += "\nĐang kích Tam Hợp ×%d tổng sát thương." % tam_mult
+	_combo_tooltip_desc.text = desc
+	_combo_tooltip_panel.reset_size()
+	var rect := anchor.get_global_rect()
+	var x := clampf(rect.position.x + (rect.size.x - _combo_tooltip_panel.size.x) * 0.5,
+		24.0, 1920.0 - _combo_tooltip_panel.size.x - 24.0)
+	var y := maxf(24.0, rect.position.y - _combo_tooltip_panel.size.y - 10.0)
+	_combo_tooltip_panel.position = Vector2(x, y)
+	_combo_tooltip_panel.visible = true
 
 
 ## Hiện icon đại diện từng cụm combo trên đầu lá bài (kích 2 chiêu cùng cụm -> hiện 2 icon gần nhau,
@@ -1135,6 +1234,7 @@ func _refresh_card_combo_icons(eval_indices: Array[int], preview: Dictionary) ->
 				badge.add_theme_stylebox_override("panel", bstyle)
 				badge.mouse_filter = Control.MOUSE_FILTER_STOP
 				var sym_lbl := _label(String(ginfo["symbol"]), 16, ginfo["color"])
+				sym_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 				sym_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				badge.add_child(sym_lbl)
 				badge.mouse_entered.connect(_show_group_combo_tooltip.bind(grp, grp_combos, badge))
