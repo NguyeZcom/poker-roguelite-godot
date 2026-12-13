@@ -84,13 +84,16 @@ func _test_hop_chieu_5_cards() -> void:
 	var locked := _total(cards, {"locked_ids": ["tu_tuong_binh_nguyen"]})
 	_check("locked Tu Tuong Binh Nguyen total 56", int(locked["total_before_shield"]) == 56,
 		str(locked["total_before_shield"]))
-	# Ngũ Khí Triều Nguyên + Thần thông: 1⚔ 2⚔ 3⚔ 4⚔ + Thần thông(10) -> (100+20)*4.5 = 540.
+	# Ngũ Khí Triều Nguyên + Thần thông: 1⚔ 2⚔ 3⚔ 4⚔ + Thần thông(10->5⚔)
+	# Kích đủ 4 Hợp Chiêu chứa trong nó:
+	#   Ngũ Khí (100+20)*4.5 = 540 + Tứ Tượng (35+19)*2.4 = 129.6
+	#   + Ngũ Liên Thức (30+20)*2.2 = 110 + Tứ Liên Thức (16+19)*1.5 = 52.5 -> 832.1 -> 832.
 	var sf := _cards([[1, 0], [2, 0], [3, 0], [4, 0], [0, -1]])
 	var sf_detail := PRHandEvaluator.evaluate_detailed(sf)
 	var sf_res := PRDamageCalculator.calculate(sf_detail["combos"], sf)
-	_check("Ngu Khi Trieu Nguyen + Than Thong total 540",
-		int(sf_res["total_before_shield"]) == 540,
-		str(sf_res["total_before_shield"]))
+	_check("Ngu Khi Trieu Nguyen stacks all 4 sub-combos (total 832)",
+		int(sf_res["combo_count"]) == 4 and int(sf_res["total_before_shield"]) == 832,
+		"combos=%d total=%d" % [int(sf_res["combo_count"]), int(sf_res["total_before_shield"])])
 	_check("Than Thong resolves to single identity (5, Kiem)",
 		sf_detail["wild_identities"].has(4)
 		and int(sf_detail["wild_identities"][4]["rank"]) == 5

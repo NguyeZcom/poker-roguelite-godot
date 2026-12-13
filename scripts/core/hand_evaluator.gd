@@ -118,28 +118,25 @@ static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 				by_suit[suit].append(i)
 
 	# --- Linh Khí Quy Nguyên (đồng vũ khí) & Liên Kích Khai Diệp (sảnh) ---
+	# Quy chuẩn cộng dồn toàn game: Hợp Chiêu bậc cao kích hoạt luôn Hợp Chiêu bậc thấp chứa trong nó.
 	var flush_suit := _preferred_flush_suit(by_suit)
 	var sanh5 := _straight_indices(cards, by_rank, [1, 2, 3, 4, 5], flush_suit)
 	var sanh4 := _best_straight4(cards, by_rank, flush_suit)
 	var thung6 := _flush_indices(cards, by_suit, 6) if has_six else []
-	var thung5 := _flush_indices(cards, by_suit, 5)
+	var ngu_khi := _straight_flush5_indices(cards, by_suit)
 	var thung4 := _flush_indices(cards, by_suit, 4)
 
-	var replaced_sanh5 := false
 	if thung6.size() == 6:
 		_add(result, locked, _make_instance("luc_dao_thien_nguyen", cards, thung6))
-		replaced_sanh5 = _is_all_five_ranks(cards, thung6)
-	elif thung5.size() == 5 and _is_all_five_ranks(cards, thung5):
-		_add(result, locked, _make_instance("ngu_khi_trieu_nguyen", cards, thung5))
-		replaced_sanh5 = true
-	elif thung4.size() == 4:
+	if ngu_khi.size() == 5:
+		_add(result, locked, _make_instance("ngu_khi_trieu_nguyen", cards, ngu_khi))
+	if thung4.size() == 4:
 		_add(result, locked, _make_instance("tu_tuong_binh_nguyen", cards, thung4))
 
-	if not replaced_sanh5:
-		if sanh5.size() == 5:
-			_add(result, locked, _make_instance("ngu_lien_thuc", cards, sanh5))
-		elif sanh4.size() == 4:
-			_add(result, locked, _make_instance("tu_lien_thuc", cards, sanh4))
+	if sanh5.size() == 5:
+		_add(result, locked, _make_instance("ngu_lien_thuc", cards, sanh5))
+	if sanh4.size() == 4:
+		_add(result, locked, _make_instance("tu_lien_thuc", cards, sanh4))
 
 	# --- Bách Hoa Tụ Hợp & Kích Thổ Sinh Cơ ---
 	var ranks_by_count := _ranks_sorted_by_count_then_power(cards, by_rank)
@@ -363,6 +360,33 @@ static func _flush_indices(cards: Array, by_suit: Dictionary, count: int) -> Arr
 		if pts > best_points:
 			best_points = pts
 			best = indices
+	return best
+
+
+## Tìm 5 lá cùng 1 vũ khí và đủ cả 5 Thức (1..5) có tổng Công cao nhất (kể cả khi cầm 6 lá).
+static func _straight_flush5_indices(cards: Array, by_suit: Dictionary) -> Array:
+	var best: Array = []
+	var best_power := -1
+	for suit in by_suit.keys():
+		var suit_indices: Array = by_suit[suit]
+		if suit_indices.size() < 5:
+			continue
+		var by_r := {}
+		for idx in suit_indices:
+			var r := int(cards[int(idx)]["rank"])
+			if r >= 1 and r <= 5:
+				if not by_r.has(r) or PRDeck.card_power(cards[int(idx)]) > PRDeck.card_power(cards[int(by_r[r])]):
+					by_r[r] = int(idx)
+		if by_r.size() == 5:
+			var picked: Array = []
+			var power := 0
+			for r in [1, 2, 3, 4, 5]:
+				var ci := int(by_r[r])
+				picked.append(ci)
+				power += PRDeck.card_power(cards[ci])
+			if power > best_power:
+				best_power = power
+				best = picked
 	return best
 
 
