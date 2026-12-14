@@ -261,9 +261,9 @@ func _test_act1_enemies_and_rewards() -> void:
 	var slime := PREnemies.get_enemy("slime")
 	var elite := PREnemies.get_enemy("mushroom_lord")
 	var boss := PREnemies.get_enemy("rooster_king")
-	_check("Act 1 monster HP 400-550", int(slime["max_hp"]) >= 400 and int(slime["max_hp"]) <= 550)
-	_check("Act 1 elite HP 900-1200", int(elite["max_hp"]) >= 900 and int(elite["max_hp"]) <= 1200)
-	_check("Act 1 boss HP 1600-2200", int(boss["max_hp"]) >= 1600 and int(boss["max_hp"]) <= 2200)
+	_check("Act 1 monster HP 1200-1650", int(slime["max_hp"]) >= 1200 and int(slime["max_hp"]) <= 1650)
+	_check("Act 1 elite HP 3000-3800", int(elite["max_hp"]) >= 3000 and int(elite["max_hp"]) <= 3800)
+	_check("Act 1 boss HP 7600 (4x scaled)", int(boss["max_hp"]) == 7600)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	var reward := PRRewards.generate(rng, [], false, 1)
@@ -356,6 +356,12 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 	_check("Co Vat Luu Chuyen adds +1 redraw per turn (2 -> 3)",
 		st_rd.effective_redraw_gain_per_turn() == 3 and st_rd.redraws_left == 3,
 		"gain=%d left=%d" % [st_rd.effective_redraw_gain_per_turn(), st_rd.redraws_left])
+	# Đổi lại phần thưởng mặc định 3 lượt và đếm số lá cùng Thức / cùng hệ trong bộ bài khởi đầu (3 lá cùng Thức, 5 lá cùng hệ).
+	_check("new run starts with 3 reward rerolls", state.reward_rerolls_left == 3)
+	var cnt_5k := state.count_cards_by_rank_and_suit(PRDeck.make_card(5, 0))
+	_check("deck counter counts 3 same-rank and 5 same-suit in starting deck",
+		int(cnt_5k["same_rank"]) == 3 and int(cnt_5k["same_suit"]) == 5,
+		"rank=%d suit=%d" % [int(cnt_5k["same_rank"]), int(cnt_5k["same_suit"])])
 	# Cổ ngữ khắc lên lá bài trả về thông tin lá vừa được nâng cấp.
 	var bl_info := st_rd.apply_blessing("hoi_mau_la_10")
 	_check("apply_blessing returns upgraded card info for popup display",

@@ -123,8 +123,10 @@ var _mastery_box: VBoxContainer
 var _mastery_selected_deck_idx := -1
 var _mastery_choices: Array = []
 var _pending_reward: Dictionary = {}
+var _reward_gold_done := false
 var _reward_part1_done := false
 var _reward_part3_done := false
+var _reward_view := "index"  # "index" | "blessing" | "cards"
 
 
 func _ready() -> void:
@@ -802,13 +804,14 @@ func _build_panels() -> void:
 	_build_settings_panel()
 
 	_reward_panel = PanelContainer.new()
-	_apply_unified_popup_style(_reward_panel, 22, 18)
+	_apply_unified_popup_style(_reward_panel, 24, 20)
 	_reward_box = VBoxContainer.new()
-	_reward_box.add_theme_constant_override("separation", 12)
+	_reward_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reward_box.add_theme_constant_override("separation", 16)
 	_reward_panel.add_child(_reward_box)
 	_reward_panel.visible = false
 	_reward_panel.z_index = 40
-	_place(_reward_panel, 540, 200, 840, 660)
+	_place(_reward_panel, 480, 170, 960, 680)
 
 	_mastery_panel = PanelContainer.new()
 	_apply_unified_popup_style(_mastery_panel, 20, 16)
@@ -968,10 +971,10 @@ func _build_item_overlays() -> void:
 	_card_detail_panel.add_child(_card_detail_box)
 	_place(_card_detail_panel, 700, 260, 520, 360)
 
-	# Popup xem Chồng rút (bài còn lại) và Chồng bỏ (bài đã bỏ).
+	# Popup xem Chồng rút (bài còn lại), Chồng bỏ (bài đã bỏ) và Bộ bài hiện tại.
 	_pile_panel = PanelContainer.new()
 	_apply_unified_popup_style(_pile_panel, 20, 16)
-	_pile_panel.z_index = 58
+	_pile_panel.z_index = 62
 	_pile_panel.visible = false
 	var pile_scroll := ScrollContainer.new()
 	pile_scroll.custom_minimum_size = Vector2(880, 560)
@@ -3064,9 +3067,11 @@ func _refresh_pile_panel(kind: String) -> void:
 	for child in _pile_box.get_children():
 		child.queue_free()
 	var is_draw := kind == "draw"
-	var pile: Array = state.draw_pile if is_draw else state.discard_pile
-	var title_text := ("▭ Chồng rút — %d lá còn lại" % pile.size()) if is_draw \
-		else ("▭ Chồng bỏ — %d lá đã bỏ" % pile.size())
+	var is_deck := kind == "deck"
+	var pile: Array = state.deck_cards if is_deck else (state.draw_pile if is_draw else state.discard_pile)
+	var title_text := ("▭ Bộ bài hiện tại — %d/%d lá" % [pile.size(), PRDeck.MAX_DECK_SIZE]) if is_deck \
+		else (("▭ Chồng rút — %d lá còn lại" % pile.size()) if is_draw \
+		else ("▭ Chồng bỏ — %d lá đã bỏ" % pile.size()))
 	_pile_box.add_child(_label(title_text, 26, Color(1.0, 0.91, 0.56)))
 
 	if is_draw and not state.allow_view_draw_pile:
@@ -3076,13 +3081,14 @@ func _refresh_pile_panel(kind: String) -> void:
 		_pile_box.add_child(_label("Bấm ra ngoài khung để đóng.", 15, Color(0.70, 0.70, 0.66)))
 		return
 
-	var sub_text := "Sắp xếp theo hệ vũ khí & Thức (không tiết lộ thứ tự rút kế tiếp)." if is_draw \
-		else "Các lá đã đánh hoặc đã đổi. Khi Chồng rút hết sẽ tự xào lại thành Chồng rút mới."
+	var sub_text := "Toàn bộ các lá đang nằm trong bộ bài của bạn (phân nhóm theo hệ vũ khí & Thức)." if is_deck \
+		else ("Sắp xếp theo hệ vũ khí & Thức (không tiết lộ thứ tự rút kế tiếp)." if is_draw \
+		else "Các lá đã đánh hoặc đã đổi. Khi Chồng rút hết sẽ tự xào lại thành Chồng rút mới.")
 	_pile_box.add_child(_label(sub_text, 16, Color(0.78, 0.82, 0.76)))
 
 	if pile.is_empty():
 		_pile_box.add_child(_label(
-			"Chồng rút hiện đang trống." if is_draw else "Chưa có lá bài nào trong Chồng bỏ.",
+			"Bộ bài hiện đang trống." if is_deck else ("Chồng rút hiện đang trống." if is_draw else "Chưa có lá bài nào trong Chồng bỏ."),
 			20, Color(0.86, 0.86, 0.82)))
 		_pile_box.add_child(_label("Bấm ra ngoài khung để đóng.", 15, Color(0.70, 0.70, 0.66)))
 		return
@@ -3338,120 +3344,479 @@ func _show_reward() -> void:
 			var dropped: Dictionary = unowned[state.rng.randi_range(0, unowned.size() - 1)]
 			state.relic_ids.append(String(dropped["id"]))
 			_pending_reward["relic_drop"] = dropped
+	_reward_gold_done = false
 	_reward_part1_done = false
 	_reward_part3_done = false
-	state.gold += int(_pending_reward["gold"])
-	AudioMan.play_sfx("coin")
+	_reward_view = "index"
 	_rebuild_reward_panel()
 	_reward_panel.visible = true
+
+
+func _make_gold_skip_button(prefix_text: String, amount: int, tip: String) -> Button:
+	var btn := Button.new()
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.custom_minimum_size = Vector2(280, 50)
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if tip != "":
+		_attach_hover_tooltip(btn, prefix_text, tip, "", "+%d" % amount, "top")
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lbl := _label(prefix_text, 19, Color(0.96, 0.94, 0.88))
+	lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(lbl)
+	if _ui_textures.has("res_gold"):
+		row.add_child(_icon_rect(_ui_textures["res_gold"], Vector2(22, 22)))
+	var amt_lbl := _label("+%d" % amount, 20, Color(1.0, 0.88, 0.42))
+	amt_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	amt_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(amt_lbl)
+	btn.add_child(row)
+	return btn
+
+
+func _make_reward_reroll_button(on_reroll: Callable) -> Button:
+	var btn := Button.new()
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.custom_minimum_size = Vector2(185, 50)
+	btn.disabled = state.reward_rerolls_left <= 0
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_attach_hover_tooltip(btn, "Đổi lại phần thưởng",
+		"Dùng 1 lượt đổi lại để làm mới các lựa chọn phần thưởng (còn %d lượt)." % state.reward_rerolls_left,
+		"Đổi thưởng", "", "top")
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _ui_textures.has("btn_redraw"):
+		row.add_child(_icon_rect(_ui_textures["btn_redraw"], Vector2(26, 26)))
+	var lbl := _label("Đổi lại (%d)" % state.reward_rerolls_left, 19,
+		Color(0.96, 0.94, 0.88) if state.reward_rerolls_left > 0 else Color(0.55, 0.55, 0.55))
+	lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(lbl)
+	btn.add_child(row)
+	btn.pressed.connect(on_reroll)
+	return btn
+
+
+func _make_reward_index_row(icon_key: String, fallback_sym: String, title_text: String,
+		sub_text: String, done: bool, gold_amount: int = -1) -> Button:
+	var btn := Button.new()
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size = Vector2(880, 96)
+	btn.disabled = done
+	btn.mouse_default_cursor_shape = Control.CURSOR_ARROW if done else Control.CURSOR_POINTING_HAND
+	btn.modulate = Color(0.62, 0.64, 0.60, 0.72) if done else Color(1, 1, 1, 1)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.16, 0.14, 0.11, 0.95) if not done else Color(0.12, 0.12, 0.11, 0.70)
+	st.border_color = Color(0.86, 0.72, 0.36, 0.90) if not done else Color(0.38, 0.40, 0.36, 0.55)
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(8)
+	btn.add_theme_stylebox_override("normal", st)
+	var st_h := st.duplicate()
+	st_h.bg_color = Color(0.24, 0.20, 0.14, 0.98)
+	st_h.border_color = Color(1.0, 0.88, 0.48, 1.0)
+	btn.add_theme_stylebox_override("hover", st_h)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	row.add_theme_constant_override("separation", 18)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if icon_key != "" and _ui_textures.has(icon_key):
+		var ic := _icon_rect(_ui_textures[icon_key], Vector2(46, 46))
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(ic)
+	else:
+		var sym_l := _label(fallback_sym, 34, Color(1.0, 0.88, 0.48))
+		sym_l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		sym_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sym_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(sym_l)
+
+	var txt_col := VBoxContainer.new()
+	txt_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	txt_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	txt_col.add_theme_constant_override("separation", 4)
+	txt_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if gold_amount >= 0:
+		var t_row := HBoxContainer.new()
+		t_row.add_theme_constant_override("separation", 8)
+		t_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var t_lbl := _label("+%d" % gold_amount, 28, Color(1.0, 0.88, 0.40))
+		t_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		t_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t_row.add_child(t_lbl)
+		txt_col.add_child(t_row)
+	else:
+		var t_lbl := _label(title_text, 25, Color(1.0, 0.93, 0.70))
+		t_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		t_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		txt_col.add_child(t_lbl)
+	var s_lbl := _label(sub_text, 17, Color(0.82, 0.84, 0.78))
+	s_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	s_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	txt_col.add_child(s_lbl)
+	row.add_child(txt_col)
+
+	var status_lbl := _label("✓ Đã nhận" if done else "Bấm để mở →", 19,
+		Color(0.55, 0.88, 0.55) if done else Color(1.0, 0.88, 0.48))
+	status_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	status_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(status_lbl)
+
+	margin.add_child(row)
+	btn.add_child(margin)
+	return btn
+
+
+func _make_blessing_block(title_text: String, accent: Color, desc_text: String, on_pick: Callable) -> Button:
+	var btn := Button.new()
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size = Vector2(270, 270)
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.15, 0.14, 0.12, 0.96)
+	st.border_color = accent
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(10)
+	btn.add_theme_stylebox_override("normal", st)
+	var st_h := st.duplicate()
+	st_h.bg_color = Color(0.22, 0.19, 0.14, 0.98)
+	st_h.border_color = Color(1.0, 0.92, 0.55, 1.0)
+	btn.add_theme_stylebox_override("hover", st_h)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_bottom", 18)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 14)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t_lbl := _label(title_text, 23, accent)
+	t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(t_lbl)
+	var sep := ColorRect.new()
+	sep.color = Color(accent.r, accent.g, accent.b, 0.35)
+	sep.custom_minimum_size = Vector2(0, 1)
+	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(sep)
+	var d_lbl := _label(desc_text, 18, Color(0.93, 0.92, 0.88))
+	d_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	d_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(d_lbl)
+	var pick_lbl := _label("Bấm để chọn", 16, Color(1.0, 0.88, 0.48))
+	pick_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pick_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(pick_lbl)
+	margin.add_child(col)
+	btn.add_child(margin)
+	btn.pressed.connect(on_pick)
+	return btn
 
 
 func _rebuild_reward_panel() -> void:
 	for child in _reward_box.get_children():
 		child.queue_free()
-	_reward_box.add_child(_label("Chiến Lợi Phẩm", 32, Color(1.0, 0.92, 0.65)))
-	_reward_box.add_child(_label("Vàng +%d (đã cộng)" % int(_pending_reward["gold"]), 24, Color(0.95, 0.94, 0.90)))
-	if not _reward_part1_done:
-		_reward_box.add_child(_label("Phần 1 — chọn 1:", 22, Color(0.95, 0.94, 0.90)))
-		for blessing in _pending_reward["part1_options"]:
-			var blessing_button := _button("Cổ ngữ: " + String(blessing["name"]),
-				String(blessing["description"]), 22)
-			blessing_button.pressed.connect(func() -> void:
-				var affected := state.apply_blessing(String(blessing["id"]))
-				_reward_part1_done = true
-				_rebuild_reward_panel()
-				_refresh()
-				if not affected.is_empty():
-					_show_blessing_card_popup(affected))
-			_reward_box.add_child(blessing_button)
-		var heal_button := _button("Hồi %d HP" % int(_pending_reward["heal_amount"]),
-			"Hồi máu ngay (150–250 HP).", 22)
-		heal_button.pressed.connect(func() -> void:
-			state.hp = mini(state.max_hp, state.hp + int(_pending_reward["heal_amount"]))
-			_reward_part1_done = true
-			_rebuild_reward_panel()
-			_refresh())
-		_reward_box.add_child(heal_button)
-		var max_hp_button := _button("Tăng máu tối đa +%d" % int(_pending_reward["max_hp_amount"]),
-			"Tăng HP tối đa và hồi chừng đó.", 22)
-		max_hp_button.pressed.connect(func() -> void:
-			state.max_hp += int(_pending_reward["max_hp_amount"])
-			state.hp += int(_pending_reward["max_hp_amount"])
-			_reward_part1_done = true
-			_rebuild_reward_panel()
-			_refresh())
-		_reward_box.add_child(max_hp_button)
-		var skip1 := _button("Bỏ qua phần 1: +%d vàng" % int(_pending_reward["skip_gold"]),
-			"Nhận thêm vàng.", 22)
-		skip1.pressed.connect(func() -> void:
-			state.gold += int(_pending_reward["skip_gold"])
-			_reward_part1_done = true
-			_rebuild_reward_panel()
-			_refresh())
-		_reward_box.add_child(skip1)
-	if not _reward_part3_done:
-		_reward_box.add_child(_label("Phần 3 — chọn 1 trong 3 lá bài mới (trần 25 lá):", 22, Color(0.95, 0.94, 0.90)))
-		var card_row := HBoxContainer.new()
-		card_row.add_theme_constant_override("separation", 18)
-		for card in _pending_reward["card_options"]:
-			var card_col := VBoxContainer.new()
-			card_col.alignment = BoxContainer.ALIGNMENT_CENTER
-			card_col.add_theme_constant_override("separation", 6)
-			var mini_card := _build_mini_card(card)
-			var click_btn := Button.new()
-			click_btn.flat = true
-			click_btn.focus_mode = Control.FOCUS_NONE
-			click_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			click_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
-			var r_val := int(card.get("rank", 0))
-			var s_val := int(card.get("suit", 0))
-			_attach_hover_tooltip(click_btn, "◈ " + PRDeck.card_full_name(card),
-				"Bấm để thêm lá bài này vào bộ bài (hoặc kho lưu trữ nếu đủ 25 lá).",
-				"◇ " + ("Vạn năng" if r_val == 0 else String(PRDeck.SUIT_NAMES[clampi(s_val, 0, PRDeck.WEAPON_COUNT - 1)])),
-				"⚔ %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 0))], "top")
-			click_btn.pressed.connect(func() -> void:
-				_hide_combo_tooltip()
-				state.add_card_to_deck(card)
-				_reward_part3_done = true
-				_rebuild_reward_panel()
-				_refresh())
-			mini_card.add_child(click_btn)
-			card_col.add_child(mini_card)
-			var cap_lbl := _label("%d★ · Công %d" % [int(card.get("star_tier", 0)), PRDeck.card_power(card)], 16, Color(0.96, 0.90, 0.68))
-			cap_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			card_col.add_child(cap_lbl)
-			card_row.add_child(card_col)
-		_reward_box.add_child(card_row)
-		var skip3 := _button("Bỏ qua lá mới: +%d vàng" % int(_pending_reward["skip_gold"]),
-			"Nhận thêm vàng.", 22)
-		skip3.pressed.connect(func() -> void:
-			state.gold += int(_pending_reward["skip_gold"])
-			_reward_part3_done = true
-			_rebuild_reward_panel()
-			_refresh())
-		_reward_box.add_child(skip3)
-	if _reward_part1_done and _reward_part3_done:
-		# Giai đoạn sau khi nhận thưởng (và hạ gục Boss): mở quyền dùng Thăng tiến Võ học!
+	_hide_combo_tooltip()
+
+	if _reward_view == "blessing" and not _reward_part1_done:
+		_build_reward_blessing_detail()
+		return
+	if _reward_view == "cards" and not _reward_part3_done:
+		_build_reward_cards_detail()
+		return
+	_reward_view = "index"
+
+	var hdr := _label("Chiến Lợi Phẩm", 32, Color(1.0, 0.92, 0.65))
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reward_box.add_child(hdr)
+
+	if _pending_reward.has("relic_drop"):
+		var rd: Dictionary = _pending_reward["relic_drop"]
+		var r_lbl := _label("✦ Rơi Cổ Vật: %s — %s" % [String(rd.get("name", "")), String(rd.get("description", ""))],
+			18, Color(1.0, 0.86, 0.44))
+		r_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_reward_box.add_child(r_lbl)
+
+	# 1. Chỉ mục 1: Nhận Vàng ngay (icon đồng xu vàng thay chữ Vàng).
+	var gold_amt := int(_pending_reward.get("gold", 0))
+	var gold_row := _make_reward_index_row("res_gold", "🪙", "",
+		"Bấm để nhận ngay phần thưởng." if not _reward_gold_done else "Đã nhận vào túi.",
+		_reward_gold_done, gold_amt)
+	gold_row.pressed.connect(func() -> void:
+		if _reward_gold_done:
+			return
+		state.gold += gold_amt
+		_reward_gold_done = true
+		AudioMan.play_sfx("coin")
+		Fx.burst(_reward_panel.position + Vector2(480, 160), "gold", 18)
+		_rebuild_reward_panel()
+		_refresh())
+	_reward_box.add_child(gold_row)
+
+	# 2. Chỉ mục 2: Chọn Chúc phúc (bấm vào mở 3 khối ngang + Bỏ qua).
+	var part1_opts: Array = _pending_reward.get("part1_options", [])
+	var bl_sub := ("Cổ ngữ: %s · Hồi +%d HP · Máu tối đa +%d" % [
+		String(part1_opts[0]["name"]), int(_pending_reward["heal_amount"]), int(_pending_reward["max_hp_amount"])
+	]) if not part1_opts.is_empty() else ("Hồi +%d HP · Máu tối đa +%d" % [
+		int(_pending_reward["heal_amount"]), int(_pending_reward["max_hp_amount"])
+	])
+	var blessing_row := _make_reward_index_row("btn_star", "✦", "Chọn Chúc Phúc",
+		bl_sub if not _reward_part1_done else "Đã hoàn tất phần Chúc phúc.",
+		_reward_part1_done)
+	blessing_row.pressed.connect(func() -> void:
+		_reward_view = "blessing"
+		_rebuild_reward_panel())
+	_reward_box.add_child(blessing_row)
+
+	# 3. Chỉ mục 3: Chọn 1 Lá bài thưởng (bấm vào mở 3 lá cỡ to).
+	var card_row_btn := _make_reward_index_row("btn_chest", "🃏", "Chọn 1 Lá Bài Mới",
+		"Chọn 1 trong 3 lá bài thưởng vào bộ bài (%d/%d lá)." % [state.deck_cards.size(), PRDeck.MAX_DECK_SIZE] if not _reward_part3_done else "Đã hoàn tất phần chọn bài.",
+		_reward_part3_done)
+	card_row_btn.pressed.connect(func() -> void:
+		_reward_view = "cards"
+		_rebuild_reward_panel())
+	_reward_box.add_child(card_row_btn)
+
+	# Khi hoàn tất cả 3 mục (hoặc đã xong Chúc phúc + Bài thưởng): mở quyền Thăng tiến & Đi tiếp.
+	if _reward_gold_done and _reward_part1_done and _reward_part3_done:
 		_can_use_mastery_now = true
 		if state.pending_mastery_points > 0:
 			var reminder_text := "✦ Bạn đang có %d điểm Thăng tiến Võ học! Dùng ngay bây giờ hoặc bỏ qua để dành lượt sau." % state.pending_mastery_points
-			_reward_box.add_child(_label(reminder_text, 20, Color(0.55, 0.95, 0.62)))
-			var mastery_now_btn := _button("✦ Thăng tiến Võ học ngay (%d điểm)" % state.pending_mastery_points,
-				"Chọn lá bài trong bộ bài để khắc Tinh Thông.", 24)
+			var r_msg := _label(reminder_text, 19, Color(0.55, 0.95, 0.62))
+			r_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_reward_box.add_child(r_msg)
+			var action_row := HBoxContainer.new()
+			action_row.alignment = BoxContainer.ALIGNMENT_CENTER
+			action_row.add_theme_constant_override("separation", 16)
+			var mastery_now_btn := _button("✦ Thăng tiến Võ học (%d điểm)" % state.pending_mastery_points,
+				"Chọn lá bài trong bộ bài để khắc Tinh Thông.", 22)
 			mastery_now_btn.pressed.connect(func() -> void:
 				_reward_panel.visible = false
 				_open_mastery_panel(true))
-			_reward_box.add_child(mastery_now_btn)
-			var skip_mastery_btn := _button("Bỏ qua (để dành lượt sau) → Mở bản đồ",
-				"Giữ nguyên %d điểm Thăng tiến sang lần sau." % state.pending_mastery_points, 22)
+			action_row.add_child(mastery_now_btn)
+			var skip_mastery_btn := _button("Bỏ qua (để dành) → Mở bản đồ",
+				"Giữ nguyên %d điểm Thăng tiến sang lần sau." % state.pending_mastery_points, 20)
 			skip_mastery_btn.pressed.connect(func() -> void:
 				_reward_panel.visible = false
 				_finish_post_reward_to_map())
-			_reward_box.add_child(skip_mastery_btn)
+			action_row.add_child(skip_mastery_btn)
+			_reward_box.add_child(action_row)
 		else:
 			var continue_button := _button("Đi tiếp: mở bản đồ",
-				"Chọn nút tiếp theo trên bản đồ Màn %d." % state.act, 26)
+				"Chọn nút tiếp theo trên bản đồ Màn %d." % state.act, 24)
 			continue_button.pressed.connect(func() -> void:
 				_reward_panel.visible = false
 				_finish_post_reward_to_map())
 			_reward_box.add_child(continue_button)
+
+
+func _build_reward_blessing_detail() -> void:
+	var hdr := _label("Chọn Chúc Phúc", 30, Color(1.0, 0.92, 0.65))
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reward_box.add_child(hdr)
+
+	# 3 khối block xếp THEO CHIỀU NGANG cạnh nhau.
+	var blocks_row := HBoxContainer.new()
+	blocks_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	blocks_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	blocks_row.add_theme_constant_override("separation", 18)
+
+	var part1_opts: Array = _pending_reward.get("part1_options", [])
+	if not part1_opts.is_empty():
+		var blessing: Dictionary = part1_opts[0]
+		blocks_row.add_child(_make_blessing_block(
+			"✦ Cổ Ngữ\n%s" % String(blessing["name"]),
+			Color(0.45, 0.88, 0.56),
+			String(blessing["description"]),
+			func() -> void:
+				var affected := state.apply_blessing(String(blessing["id"]))
+				_reward_part1_done = true
+				_reward_view = "index"
+				_rebuild_reward_panel()
+				_refresh()
+				if not affected.is_empty():
+					_show_blessing_card_popup(affected)))
+	else:
+		blocks_row.add_child(_make_blessing_block(
+			"✦ Cổ Ngữ",
+			Color(0.55, 0.55, 0.55),
+			"Đã sở hữu hết Cổ Ngữ trong bể hiện tại.",
+			func() -> void: pass))
+
+	var heal_amt := int(_pending_reward["heal_amount"])
+	blocks_row.add_child(_make_blessing_block(
+		"✚ Hồi Máu\n+%d HP" % heal_amt,
+		Color(0.36, 0.84, 0.48),
+		"Hồi ngay %d máu hiện tại cho nhân vật." % heal_amt,
+		func() -> void:
+			state.hp = mini(state.max_hp, state.hp + heal_amt)
+			AudioMan.play_sfx("heal")
+			_reward_part1_done = true
+			_reward_view = "index"
+			_rebuild_reward_panel()
+			_refresh()))
+
+	var mhp_amt := int(_pending_reward["max_hp_amount"])
+	blocks_row.add_child(_make_blessing_block(
+		"♥ Tăng Máu Tối Đa\n+%d Max HP" % mhp_amt,
+		Color(0.94, 0.62, 0.36),
+		"Tăng vĩnh viễn +%d HP tối đa và hồi tương ứng." % mhp_amt,
+		func() -> void:
+			state.max_hp += mhp_amt
+			state.hp += mhp_amt
+			AudioMan.play_sfx("heal")
+			_reward_part1_done = true
+			_reward_view = "index"
+			_rebuild_reward_panel()
+			_refresh()))
+
+	_reward_box.add_child(blocks_row)
+
+	# Hàng nút đáy: Đổi lại phần thưởng (icon đổi bài) | Bỏ qua phần thưởng (icon vàng +30) | Quay lại.
+	var bottom_row := HBoxContainer.new()
+	bottom_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	bottom_row.add_theme_constant_override("separation", 16)
+	bottom_row.add_child(_make_reward_reroll_button(func() -> void:
+		if state.reward_rerolls_left <= 0:
+			return
+		state.reward_rerolls_left -= 1
+		var is_elite := String(state.enemy.get("tier", "monster")) == "elite"
+		var fresh := PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act)
+		_pending_reward["part1_options"] = fresh["part1_options"]
+		AudioMan.play_sfx("card_flip")
+		_rebuild_reward_panel()))
+	var skip_btn := _make_gold_skip_button("Bỏ qua phần thưởng", int(_pending_reward["skip_gold"]),
+		"Bỏ qua phần Chúc phúc để nhận thêm thưởng.")
+	skip_btn.pressed.connect(func() -> void:
+		state.gold += int(_pending_reward["skip_gold"])
+		AudioMan.play_sfx("coin")
+		_reward_part1_done = true
+		_reward_view = "index"
+		_rebuild_reward_panel()
+		_refresh())
+	bottom_row.add_child(skip_btn)
+	var back_btn := _button("← Quay lại", "Quay về danh sách phần thưởng.", 19)
+	back_btn.custom_minimum_size = Vector2(140, 50)
+	back_btn.pressed.connect(func() -> void:
+		_reward_view = "index"
+		_rebuild_reward_panel())
+	bottom_row.add_child(back_btn)
+	_reward_box.add_child(bottom_row)
+
+
+func _build_reward_cards_detail() -> void:
+	var hdr := _label("Chọn 1 Lá", 30, Color(1.0, 0.92, 0.65))
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reward_box.add_child(hdr)
+
+	# 3 lá bài kích cỡ TO (176×268, scale 1.6x) xếp ngang thoáng đẹp.
+	var card_row := HBoxContainer.new()
+	card_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	card_row.add_theme_constant_override("separation", 36)
+	for card in _pending_reward["card_options"]:
+		var card_col := VBoxContainer.new()
+		card_col.alignment = BoxContainer.ALIGNMENT_CENTER
+		card_col.add_theme_constant_override("separation", 8)
+		var holder := Control.new()
+		holder.custom_minimum_size = Vector2(176, 268)
+		var big_card := _build_mini_card(card)
+		big_card.scale = Vector2(1.6, 1.6)
+		holder.add_child(big_card)
+
+		var click_btn := Button.new()
+		click_btn.flat = true
+		click_btn.focus_mode = Control.FOCUS_NONE
+		click_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		click_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var r_val := int(card.get("rank", 0))
+		var s_val := int(card.get("suit", 0))
+		var suit_name := "Thần Thông" if r_val == 0 else String(PRDeck.SUIT_NAMES[clampi(s_val, 0, PRDeck.WEAPON_COUNT - 1)])
+		var counts := state.count_cards_by_rank_and_suit(card)
+		var buffs := _card_buff_lines(card)
+		var desc_lines: Array[String] = []
+		if not buffs.is_empty():
+			desc_lines.append("\n".join(buffs))
+		desc_lines.append("Đã có %d bài Thức này  |  %d bài hệ %s trong bộ bài" % [
+			int(counts["same_rank"]), int(counts["same_suit"]), suit_name])
+		desc_lines.append("Bấm để chọn thêm vào bộ bài.")
+		_attach_hover_tooltip(click_btn, "◈ " + PRDeck.card_full_name(card),
+			"\n".join(desc_lines),
+			"◇ " + ("Vạn năng" if r_val == 0 else suit_name),
+			"⚔ %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 0))], "top")
+		click_btn.pressed.connect(func() -> void:
+			_hide_combo_tooltip()
+			state.add_card_to_deck(card)
+			AudioMan.play_sfx("card_flip")
+			_reward_part3_done = true
+			_reward_view = "index"
+			_rebuild_reward_panel()
+			_refresh())
+		holder.add_child(click_btn)
+		card_col.add_child(holder)
+
+		var cap_lbl := _label("%d★ · Công %d" % [int(card.get("star_tier", 0)), PRDeck.card_power(card)], 18, Color(0.96, 0.90, 0.68))
+		cap_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		card_col.add_child(cap_lbl)
+		card_row.add_child(card_col)
+	_reward_box.add_child(card_row)
+
+	# Hàng nút đáy: Xem bộ bài | X/25, Đổi lại phần thưởng, Bỏ qua phần thưởng (icon vàng +30), Quay lại.
+	var bottom_row := HBoxContainer.new()
+	bottom_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	bottom_row.add_theme_constant_override("separation", 14)
+
+	var view_deck_btn := _button("Xem bộ bài  |  %d/%d" % [state.deck_cards.size(), PRDeck.MAX_DECK_SIZE],
+		"Xem toàn bộ lá bài hiện có trong bộ bài.", 19)
+	view_deck_btn.custom_minimum_size = Vector2(210, 50)
+	view_deck_btn.pressed.connect(func() -> void:
+		_toggle_pile_panel("deck"))
+	bottom_row.add_child(view_deck_btn)
+
+	bottom_row.add_child(_make_reward_reroll_button(func() -> void:
+		if state.reward_rerolls_left <= 0:
+			return
+		state.reward_rerolls_left -= 1
+		var is_elite := String(state.enemy.get("tier", "monster")) == "elite"
+		_pending_reward["card_options"] = PRRewards.generate_card_options(state.rng, 3, state.act, is_elite, false)
+		AudioMan.play_sfx("card_flip")
+		_rebuild_reward_panel()))
+
+	var skip3 := _make_gold_skip_button("Bỏ qua phần thưởng", int(_pending_reward["skip_gold"]),
+		"Bỏ qua chọn bài mới để nhận thêm thưởng.")
+	skip3.pressed.connect(func() -> void:
+		state.gold += int(_pending_reward["skip_gold"])
+		AudioMan.play_sfx("coin")
+		_reward_part3_done = true
+		_reward_view = "index"
+		_rebuild_reward_panel()
+		_refresh())
+	bottom_row.add_child(skip3)
+
+	var back_btn := _button("← Quay lại", "Quay về danh sách phần thưởng.", 19)
+	back_btn.custom_minimum_size = Vector2(130, 50)
+	back_btn.pressed.connect(func() -> void:
+		_reward_view = "index"
+		_rebuild_reward_panel())
+	bottom_row.add_child(back_btn)
+
+	_reward_box.add_child(bottom_row)

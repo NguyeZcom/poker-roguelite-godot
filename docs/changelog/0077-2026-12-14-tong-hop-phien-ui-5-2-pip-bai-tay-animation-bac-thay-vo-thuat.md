@@ -74,8 +74,12 @@
 - **Dấu `+` xanh thanh EXP (`scripts/ui/main.gd`):**
   - Ẩn hoàn toàn khi chưa lên cấp (`pending_mastery_points == 0`); khi lên cấp mới hiện **1 dấu `+` lớn (`32×32`)** nằm thẳng hàng cùng trục dọc `x = 400` với icon Giáp.
 
+- **Làm lại hoàn toàn màn hình Phần thưởng 3 chỉ mục lớn + Đổi lại phần thưởng (mặc định 3 lượt) & Tăng độ khó Boss ×4 HP (`scripts/data/enemies.gd`, `scripts/core/game_state.gd`, `scripts/ui/main.gd`):**
+  - Màn hình **Chiến Lợi Phẩm** chia thành **3 chỉ mục lớn** (`_reward_view = "index"`): (1) Nhận Vàng ngay (dùng icon đồng xu `res_gold.png` thay chữ "Vàng" ở mọi nơi), (2) Chọn Chúc Phúc (mở **3 khối block xếp ngang** Cổ Ngữ / Hồi Máu / Tăng Máu Tối Đa + hàng nút Đổi lại & Bỏ qua phần thưởng icon đồng xu `+30`), (3) Chọn 1 Lá (mở **3 lá cỡ to `176×268`**, hover hiện thêm **`Đã có X bài Thức này | Y bài hệ này trong bộ bài`**, kèm nút **`Xem bộ bài | X/25`**, nút **Đổi lại** icon đổi bài mặc định `3` lượt, và **Bỏ qua phần thưởng** icon đồng xu `+30`).
+  - **Tăng mạnh độ khó & Scale ngược từ Boss cuối ×4 HP:** Boss 1 `Vua Gà Gáy Sớm` tăng từ `1.900` → **`7.600 HP`** (`×4`, dmg `360–460`), Tinh anh `Nấm Chúa` → **`3.400 HP`** (`250–330` dmg), Quái thường `Slime / Hiệp Sĩ / Phù Thủy` → **`1.200 / 1.450 / 1.650 HP`** (`135–225` dmg) và scale tăng dần theo cột bản đồ (`+9%` HP / `+5%` dmg mỗi ải) & Màn chơi.
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
-- `tests/run_tests.gd`: **73 passed, 0 failed** (bao gồm test mới cho chí mạng riêng lẻ từng đòn đánh, `Ngũ Hoa Bách Hợp`, `Cổ Vật Lưu Chuyển`, tỉ lệ thưởng 1★ Màn 1 và `apply_blessing`).
+- `tests/run_tests.gd`: **75 passed, 0 failed** (bao gồm test mới cho thang HP Boss `7.600` / Quái `1.200–1.650`, `reward_rerolls_left == 3`, `count_cards_by_rank_and_suit()`, chí mạng riêng lẻ từng đòn đánh, `Ngũ Hoa Bách Hợp`, `Cổ Vật Lưu Chuyển`, tỉ lệ thưởng 1★ và `apply_blessing`).
 - Smoke cảnh chính 30 frame (`--quit-after 30`): **EXIT 0**, 0 lỗi parse/runtime.
 - Kiểm tra thị giác & nhịp chuột trực tiếp trên Windows: chờ người dùng kiểm chứng qua shortcut.

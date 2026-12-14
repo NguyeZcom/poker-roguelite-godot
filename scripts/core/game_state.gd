@@ -20,6 +20,7 @@ const MAX_MASTERY_LEVEL := 10
 const EXP_BY_SOURCE := {"monster": 20, "elite": 60, "event": 30, "boss": 80}
 const DEFAULT_ITEM_SLOTS := 2
 const MAX_ITEM_SLOTS := 4
+const DEFAULT_REWARD_REROLLS := 3
 
 var rng := RandomNumberGenerator.new()
 
@@ -49,6 +50,7 @@ var losses := 0
 var mastery_level := 0
 var mastery_exp := 0
 var pending_mastery_points := 0
+var reward_rerolls_left := DEFAULT_REWARD_REROLLS
 
 # --- Trận ---
 var draw_pile: Array = []
@@ -103,6 +105,7 @@ func new_run() -> void:
 	mastery_level = 0
 	mastery_exp = 0
 	pending_mastery_points = 0
+	reward_rerolls_left = DEFAULT_REWARD_REROLLS
 	# Không stack: mỗi ô chứa 1 item riêng lẻ; mặc định 2 ô (tối đa 4 ô khi nâng cấp).
 	consumables = [
 		{
@@ -169,8 +172,38 @@ func effective_redraw_gain_per_turn() -> int:
 	return redraw_gain_per_turn + PRRelics.extra_redraws_per_turn(relic_ids)
 
 
+func count_cards_by_rank_and_suit(card: Dictionary) -> Dictionary:
+	var target_rank := int(card.get("rank", 0))
+	var target_suit := int(card.get("suit", -1))
+	var same_rank := 0
+	var same_suit := 0
+	for c in deck_cards:
+		if int(c.get("rank", -1)) == target_rank:
+			same_rank += 1
+		if target_rank == 0:
+			if int(c.get("rank", -1)) == 0:
+				same_suit += 1
+		elif int(c.get("rank", -1)) != 0 and int(c.get("suit", -1)) == target_suit:
+			same_suit += 1
+	return {"same_rank": same_rank, "same_suit": same_suit}
+
+
 func start_battle(enemy_id: String) -> void:
 	enemy = PREnemies.get_enemy(enemy_id)
+	# Scale độ khó theo tiến độ ải (cột bản đồ) và Màn chơi (act 2/3 mạnh hơn nữa).
+	var tier := String(enemy.get("tier", "monster"))
+	var act_mult := 1.0 + float(maxi(0, act - 1)) * 0.65
+	var col_hp_mult := (1.0 + float(maxi(0, map_column)) * 0.09) if tier == "monster" else 1.0
+	var col_dmg_mult := (1.0 + float(maxi(0, map_column)) * 0.05) if tier == "monster" else 1.0
+	enemy["max_hp"] = int(round(float(enemy["max_hp"]) * act_mult * col_hp_mult))
+	var scaled_intent: Array = []
+	for step in enemy.get("intent", []):
+		var sc: Dictionary = (step as Dictionary).duplicate(true)
+		var kind := String(sc.get("kind", ""))
+		if kind == "attack" or kind == "shield" or kind == "heal":
+			sc["amount"] = int(round(float(sc["amount"]) * act_mult * col_dmg_mult))
+		scaled_intent.append(sc)
+	enemy["intent"] = scaled_intent
 	enemy_hp = int(enemy["max_hp"])
 	enemy_shield_layers = []
 	enemy_stacks = PRStatusEffects.empty_stacks()
