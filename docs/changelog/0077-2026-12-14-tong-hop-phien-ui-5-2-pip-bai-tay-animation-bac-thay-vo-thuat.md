@@ -66,8 +66,16 @@
   - Giao diện **Thăng Tiến Võ Học** (`_rebuild_mastery_panel()`) chuyển sang **lưới lá bài thu nhỏ phân nhóm theo hệ vũ khí & Thức** giống hệt Chồng rút / Chồng bỏ, bấm trực tiếp vào lá bài để chọn.
   - **Nhắc nhở khi lên cấp & Khóa nhịp dùng:** Khi lên cấp EXP sẽ thông báo nhắc rõ ràng; Thăng tiến Võ học **chỉ mở quyền sử dụng ở giai đoạn sau khi nhận thưởng và hạ gục Boss** (`_can_use_mastery_now`), kèm nút **`Bỏ qua (để dành lượt sau) → Mở bản đồ`** để người chơi tích điểm tăng dồn ở các ải sau.
 
+- **Chí mạng riêng lẻ từng đòn đánh (`scripts/core/damage_calculator.gd`, `scripts/core/game_state.gd`, `scripts/ui/main.gd`):**
+  - Tung xúc xắc chí mạng độc lập cho từng Hợp Chiêu (`crit_flags: Array[bool]`), lưu `line["is_crit"]` & `line["final_damage"]` riêng từng đòn; khi chém từng nhát chỉ nhát nào chí mạng mới nổ hiệu ứng/âm thanh chí mạng.
+- **Đồng bộ 100% style toàn bộ Popup & sửa lỗi dọc chữ Thăng tiến (`scripts/ui/main.gd`):**
+  - Tạo `_apply_unified_popup_style()` (nền tối viền vàng bo góc `10px`) áp dụng thống nhất cho mọi popup: Chọn phần thưởng, Chọn màn chơi/Bản đồ, Thăng tiến Võ học, Chồng rút/bỏ, Cài đặt, Võ Học Toàn Thư, Đá Cổ Ngữ, Chi tiết lá bài và Popup Cổ Ngữ.
+  - Sửa lỗi dọc chữ tiêu đề trong `_rebuild_mastery_panel()` (`AUTOWRAP_OFF` + `SIZE_EXPAND_FILL` cho tiêu đề, `ScrollContainer` và `HFlowContainer`).
+- **Dấu `+` xanh thanh EXP (`scripts/ui/main.gd`):**
+  - Ẩn hoàn toàn khi chưa lên cấp (`pending_mastery_points == 0`); khi lên cấp mới hiện **1 dấu `+` lớn (`32×32`)** nằm thẳng hàng cùng trục dọc `x = 400` với icon Giáp.
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
-- `tests/run_tests.gd`: **72 passed, 0 failed** (bao gồm 4 test mới cho `Ngũ Hoa Bách Hợp`, `Cổ Vật Lưu Chuyển` +1 đổi bài, tỉ lệ thưởng 1★ Màn 1 và `apply_blessing` trả về thông tin lá bài).
+- `tests/run_tests.gd`: **73 passed, 0 failed** (bao gồm test mới cho chí mạng riêng lẻ từng đòn đánh, `Ngũ Hoa Bách Hợp`, `Cổ Vật Lưu Chuyển`, tỉ lệ thưởng 1★ Màn 1 và `apply_blessing`).
 - Smoke cảnh chính 30 frame (`--quit-after 30`): **EXIT 0**, 0 lỗi parse/runtime.
 - Kiểm tra thị giác & nhịp chuột trực tiếp trên Windows: chờ người dùng kiểm chứng qua shortcut.

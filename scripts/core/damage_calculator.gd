@@ -90,10 +90,6 @@ static func calculate(combos: Array, _cards: Array, options: Dictionary = {}) ->
 	var ice_factor := maxf(0.0, 1.0 - PRStatusEffects.ICE_DAMAGE_REDUCTION_PER_STACK * float(ice_stacks))
 	var after_ice := after_tam * ice_factor
 
-	var is_crit := bool(options.get("is_crit", false))
-	var crit_bonus := float(options.get("crit_damage_bonus", PRStatusEffects.DEFAULT_CRIT_DAMAGE_BONUS))
-	var after_crit := after_ice * (1.0 + crit_bonus) if is_crit else after_ice
-
 	# Cổ vật Bậc Thầy Võ Thuật: khi đánh >= 5 lá và TẤT CẢ các lá đều nằm trong Hợp Chiêu thực sự -> +50% sát thương cuối.
 	var all_five_bonus := float(options.get("all_five_used_bonus", 0.0))
 	var all_five_active := false
@@ -106,7 +102,30 @@ static func calculate(combos: Array, _cards: Array, options: Dictionary = {}) ->
 				used_in_combos[int(ci)] = true
 		if used_in_combos.size() >= _cards.size():
 			all_five_active = true
-	var total_before_shield := after_crit * (1.0 + all_five_bonus) if all_five_active else after_crit
+	var all_five_factor := (1.0 + all_five_bonus) if all_five_active else 1.0
+
+	# Chí mạng tính RIÊNG LẺ từng đòn đánh (qua `crit_flags: Array[bool]`), fallback về `is_crit` chung nếu không truyền.
+	var global_is_crit := bool(options.get("is_crit", false))
+	var crit_flags: Array = options.get("crit_flags", [])
+	var crit_bonus := float(options.get("crit_damage_bonus", PRStatusEffects.DEFAULT_CRIT_DAMAGE_BONUS))
+	var common_mult := float(tam_mult) * ice_factor * all_five_factor
+
+	var after_crit := 0.0
+	var any_crit := false
+	var crit_count := 0
+	for idx in range(lines.size()):
+		var line_crit := bool(crit_flags[idx]) if idx < crit_flags.size() else global_is_crit
+		if line_crit:
+			any_crit = true
+			crit_count += 1
+		var line_raw := float(lines[idx]["damage"]) * float(tam_mult) * ice_factor
+		var line_after_crit := line_raw * (1.0 + crit_bonus) if line_crit else line_raw
+		after_crit += line_after_crit
+		var line_final := float(lines[idx]["damage"]) * common_mult * (1.0 + crit_bonus if line_crit else 1.0)
+		lines[idx]["is_crit"] = line_crit
+		lines[idx]["final_damage"] = int(round(line_final))
+
+	var total_before_shield := after_crit * all_five_factor
 
 	var rounded := int(round(total_before_shield))
 	var enemy_shield := maxi(0, int(options.get("enemy_shield", 0)))
@@ -123,7 +142,8 @@ static func calculate(combos: Array, _cards: Array, options: Dictionary = {}) ->
 		"after_tam_hop": after_tam,
 		"ice_stacks": ice_stacks,
 		"after_ice": after_ice,
-		"is_crit": is_crit,
+		"is_crit": any_crit,
+		"crit_count": crit_count,
 		"all_five_used_active": all_five_active,
 		"all_five_used_bonus": all_five_bonus if all_five_active else 0.0,
 		"total_before_shield": rounded,

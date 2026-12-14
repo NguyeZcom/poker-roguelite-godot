@@ -325,34 +325,34 @@ func _build_ui() -> void:
 	_mastery_exp_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_root.add_child(_mastery_exp_text)
 
-	# Giáp + icon Thăng tiến + nút Thăng tiến đặt gọn bên phải cụm HUD góc trái trên.
-	_player_shield_label = _place(_label("", 20), 400, 44, 120, 26)
-	var exp_row := HBoxContainer.new()
-	exp_row.add_theme_constant_override("separation", 6)
-	_mastery_level_icons = HBoxContainer.new()
-	_mastery_level_icons.add_theme_constant_override("separation", 2)
-	_mastery_level_icons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	exp_row.add_child(_mastery_level_icons)
-	_mastery_button = _button("", "Thăng tiến Võ học — chỉ dùng ở giai đoạn sau khi nhận thưởng hoặc hạ gục Boss (có thể để dành).", 16)
-	_mastery_button.custom_minimum_size = Vector2(138, 28)
+	# Giáp + dấu + lớn Thăng tiến đặt thẳng hàng theo cùng 1 trục dọc x = 400 bên phải cụm HUD.
+	_player_shield_label = _place(_label("", 20), 400, 40, 120, 26)
+	_mastery_level_icons = HBoxContainer.new()  # Giữ ref ẩn (không vẽ dấu + thừa khi chưa lên cấp)
+	_mastery_level_icons.visible = false
+	_mastery_button = Button.new()
+	_mastery_button.flat = true
+	_mastery_button.focus_mode = Control.FOCUS_NONE
+	_mastery_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_mastery_button.visible = false
 	_mastery_button.pressed.connect(func() -> void: _open_mastery_panel(false))
+	_attach_hover_tooltip(_mastery_button, "✦ Thăng Tiến Võ Học",
+		"Đã lên cấp! Dùng ở giai đoạn sau khi nhận thưởng hoặc hạ gục Boss (có thể để dành).",
+		"Điểm Thăng Tiến", "", "right")
 	var mbtn_hbox := HBoxContainer.new()
 	mbtn_hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	mbtn_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	mbtn_hbox.alignment = BoxContainer.ALIGNMENT_BEGIN
 	mbtn_hbox.add_theme_constant_override("separation", 4)
 	mbtn_hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mastery_btn_icons = HBoxContainer.new()
 	_mastery_btn_icons.add_theme_constant_override("separation", 2)
 	_mastery_btn_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mastery_btn_label = _label("Thăng tiến", 15, Color(0.96, 0.98, 0.92))
+	_mastery_btn_label = _label("", 18, Color(0.55, 0.96, 0.52))
 	_mastery_btn_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_mastery_btn_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mbtn_hbox.add_child(_mastery_btn_icons)
 	mbtn_hbox.add_child(_mastery_btn_label)
 	_mastery_button.add_child(mbtn_hbox)
-	exp_row.add_child(_mastery_button)
-	_place(exp_row, 400, 72, 240, 30)
+	_place(_mastery_button, 400, 66, 92, 34)
 
 	# Dòng 2 góc trái trên: Vàng | Thần vật | Linh hồn (icon + số, tách bạch rõ ràng với ô vật phẩm).
 	_resource_box = HBoxContainer.new()
@@ -745,17 +745,31 @@ func _build_combo_table() -> void:
 	_fit_combo_panel_size()
 
 
+func _apply_unified_popup_style(panel: PanelContainer, pad_x: int = 20, pad_y: int = 16) -> void:
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.11, 0.10, 0.09, 0.97)
+	st.border_color = Color(0.92, 0.78, 0.42, 0.96)
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(10)
+	st.content_margin_left = pad_x
+	st.content_margin_right = pad_x
+	st.content_margin_top = pad_y
+	st.content_margin_bottom = pad_y
+	panel.add_theme_stylebox_override("panel", st)
+
+
 func _build_panels() -> void:
-	# Võ Học Toàn Thư (bách khoa toàn thư).
+	# Võ Học Toàn Thư (bách khoa toàn thư) — dùng chung 1 style popup thống nhất toàn game.
 	_encyclopedia_panel = PanelContainer.new()
+	_apply_unified_popup_style(_encyclopedia_panel, 18, 14)
 	var tabs := TabContainer.new()
-	tabs.custom_minimum_size = Vector2(920, 560)
+	tabs.custom_minimum_size = Vector2(900, 560)
 	var sections := {
 		"Hướng dẫn": "Bộ bài 16 lá: Nhất–Ngũ thức (Công 1–5) × 3 vũ khí (Kiếm ⚔, Quyền ✊, Ám Khí ✦) + 1 Thần thông (Công 10, wild 1 thân phận tối ưu/lượt).\nMàn 1: 2001 HP, rút 5 dùng 5/5, Giáp = tổng Công lá giữ lại ×2 (1 lượt), Đổi bài +2/lượt tích lũy tối đa 8.",
-		"Hợp Chiêu": "14 Hợp Chiêu chia 4 nhóm vòng đời: Kích Thổ Sinh Cơ, Liên Kích Khai Diệp, Bách Hoa Tụ Hợp, Linh Khí Quy Nguyên.\nSát thương mỗi Hợp Chiêu = (Điểm nền + tổng Công lá trong chiêu) × Hệ số, cộng dồn mọi Hợp Chiêu kích hoạt.",
+		"Hợp Chiêu": "15 Hợp Chiêu chia 4 nhóm vòng đời: Kích Thổ Sinh Cơ, Liên Kích Khai Diệp, Bách Hoa Tụ Hợp, Linh Khí Quy Nguyên.\nSát thương mỗi Hợp Chiêu = (Điểm nền + tổng Công lá trong chiêu) × Hệ số, cộng dồn mọi Hợp Chiêu kích hoạt.",
 		"Tinh Thông": "Mỗi trận cộng EXP Tinh Thông Võ Học (quái 20, tinh anh 60, sự kiện 30, Boss 80). Ống EXP: 100→650 (tối đa cấp 10).\nĐầy thanh chọn 1 lá thăng tiến với 3 lựa chọn: Tăng Công +20, Thuật thức chuyển đổi, Bảo hộ, Hấp Tinh Đại Pháp, Nhất Thức Vạn Tinh.",
 		"Cổ vật & Cổ ngữ": "Cổ vật đeo dọc bên trái (cổ vật tím cần Tam Hợp Song Bội). Cổ ngữ khắc lên Đá Cổ Ngữ (xanh lá = chúc phúc, đỏ = lời nguyền). Cổ ngữ Hồi Nguyên khắc lên lá bài hồi 10–20% sát thương của lá.",
-		"Nguyên tố": "Băng giảm dmg 10%/stack. Hỏa rút 5% HP tối đa/lượt/stack. Lôi xuyên giáp, +10% chí mạng và +20% sát thương chí mạng/stack. Max 5 stack, -1 mỗi lượt. Chí mạng mặc định 10%/+50%.",
+		"Nguyên tố": "Băng giảm dmg 10%/stack. Hỏa rút 5% HP tối đa/lượt/stack. Lôi xuyên giáp, +10% chí mạng và +20% sát thương chí mạng/stack. Max 5 stack, -1 mỗi lượt. Chí mạng mặc định 10%/+50% tính riêng từng đòn đánh.",
 		"Bản đồ 3 màn": "Màn 1: 9 nút (5/5, Giáp ×2). Màn 2: 12 nút (rút 6 dùng 5/6, Giáp ×3). Màn 3: 15 nút (6/6, Giáp ×5, Tam Hợp mốc 4).\nChợ đen chỉ bán bài/nâng cấp bài; Cửa hàng chỉ bán item/cổ vật; Trại hồi 30% HP tối đa.",
 	}
 	for title in sections.keys():
@@ -768,6 +782,7 @@ func _build_panels() -> void:
 	_place(_encyclopedia_panel, 500, 220, 940, 600)
 
 	_stone_panel = PanelContainer.new()
+	_apply_unified_popup_style(_stone_panel, 20, 16)
 	_stone_list = _label("", 24, Color(0.96, 0.95, 0.90))
 	_stone_list.custom_minimum_size = Vector2(560, 360)
 	_stone_panel.add_child(_stone_list)
@@ -776,6 +791,7 @@ func _build_panels() -> void:
 	_place(_stone_panel, 220, 320, 600, 420)
 
 	_map_panel = PanelContainer.new()
+	_apply_unified_popup_style(_map_panel, 20, 16)
 	_map_box = HBoxContainer.new()
 	_map_box.add_theme_constant_override("separation", 10)
 	_map_panel.add_child(_map_box)
@@ -786,25 +802,18 @@ func _build_panels() -> void:
 	_build_settings_panel()
 
 	_reward_panel = PanelContainer.new()
+	_apply_unified_popup_style(_reward_panel, 22, 18)
 	_reward_box = VBoxContainer.new()
 	_reward_box.add_theme_constant_override("separation", 12)
 	_reward_panel.add_child(_reward_box)
 	_reward_panel.visible = false
 	_reward_panel.z_index = 40
-	_place(_reward_panel, 560, 220, 800, 620)
+	_place(_reward_panel, 540, 200, 840, 660)
 
 	_mastery_panel = PanelContainer.new()
-	var mastery_style := StyleBoxFlat.new()
-	mastery_style.bg_color = Color(0.11, 0.10, 0.09, 0.97)
-	mastery_style.border_color = Color(0.92, 0.78, 0.42, 0.96)
-	mastery_style.set_border_width_all(2)
-	mastery_style.set_corner_radius_all(10)
-	mastery_style.content_margin_left = 20
-	mastery_style.content_margin_right = 20
-	mastery_style.content_margin_top = 16
-	mastery_style.content_margin_bottom = 16
-	_mastery_panel.add_theme_stylebox_override("panel", mastery_style)
+	_apply_unified_popup_style(_mastery_panel, 20, 16)
 	var mastery_scroll := ScrollContainer.new()
+	mastery_scroll.custom_minimum_size = Vector2(1020, 720)
 	mastery_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mastery_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_mastery_box = VBoxContainer.new()
@@ -818,16 +827,7 @@ func _build_panels() -> void:
 
 	# Popup hiển thị trực quan lá bài vừa được thăng cấp / khắc hiệu ứng từ Cổ Ngữ.
 	_blessing_card_popup = PanelContainer.new()
-	var bpop_style := StyleBoxFlat.new()
-	bpop_style.bg_color = Color(0.11, 0.10, 0.09, 0.98)
-	bpop_style.border_color = Color(0.96, 0.82, 0.42, 1.0)
-	bpop_style.set_border_width_all(2)
-	bpop_style.set_corner_radius_all(10)
-	bpop_style.content_margin_left = 24
-	bpop_style.content_margin_right = 24
-	bpop_style.content_margin_top = 20
-	bpop_style.content_margin_bottom = 20
-	_blessing_card_popup.add_theme_stylebox_override("panel", bpop_style)
+	_apply_unified_popup_style(_blessing_card_popup, 24, 20)
 	_blessing_card_box = VBoxContainer.new()
 	_blessing_card_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_blessing_card_box.add_theme_constant_override("separation", 12)
@@ -960,7 +960,7 @@ func _build_item_overlays() -> void:
 
 	# Popup chi tiết lá bài khi click chuột PHẢI vào lá bài.
 	_card_detail_panel = PanelContainer.new()
-	_card_detail_panel.add_theme_stylebox_override("panel", tip_style.duplicate())
+	_apply_unified_popup_style(_card_detail_panel, 18, 14)
 	_card_detail_panel.z_index = 60
 	_card_detail_panel.visible = false
 	_card_detail_box = VBoxContainer.new()
@@ -970,12 +970,7 @@ func _build_item_overlays() -> void:
 
 	# Popup xem Chồng rút (bài còn lại) và Chồng bỏ (bài đã bỏ).
 	_pile_panel = PanelContainer.new()
-	var pile_style := tip_style.duplicate()
-	pile_style.content_margin_left = 18
-	pile_style.content_margin_right = 18
-	pile_style.content_margin_top = 14
-	pile_style.content_margin_bottom = 14
-	_pile_panel.add_theme_stylebox_override("panel", pile_style)
+	_apply_unified_popup_style(_pile_panel, 20, 16)
 	_pile_panel.z_index = 58
 	_pile_panel.visible = false
 	var pile_scroll := ScrollContainer.new()
@@ -1023,6 +1018,7 @@ func _input(event: InputEvent) -> void:
 
 func _build_settings_panel() -> void:
 	_settings_panel = PanelContainer.new()
+	_apply_unified_popup_style(_settings_panel, 20, 16)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	box.add_child(_label("Cài đặt", 32, Color(1.0, 0.92, 0.65)))
@@ -1110,23 +1106,17 @@ func _refresh() -> void:
 	_mastery_exp_bar.value = state.mastery_exp
 	_mastery_exp_text.text = "Cấp %d · %d/%d" % [
 		state.mastery_level, state.mastery_exp, state.current_exp_requirement()]
+	# Dấu + lớn trên trục dọc icon Giáp CHỈ hiện khi đã lên cấp có điểm Thăng tiến (chưa lên thì ẩn hoàn toàn).
 	_mastery_button.visible = state.pending_mastery_points > 0
-	_mastery_button.modulate = Color(1.0, 1.0, 1.0, 1.0) if _can_use_mastery_now else Color(0.75, 0.78, 0.75, 0.85)
-	for child in _mastery_level_icons.get_children():
-		child.queue_free()
-	if state.mastery_level > 0 and _ui_textures.has("btn_thang_tien_green"):
-		for _lv in range(state.mastery_level):
-			_mastery_level_icons.add_child(_icon_rect(_ui_textures["btn_thang_tien_green"], Vector2(20, 20)))
+	_mastery_button.modulate = Color(1.0, 1.0, 1.0, 1.0) if _can_use_mastery_now else Color(0.82, 0.92, 0.82, 0.92)
 	for child in _mastery_btn_icons.get_children():
 		child.queue_free()
 	if state.pending_mastery_points > 0:
 		if _ui_textures.has("btn_thang_tien_green"):
-			for _pt in range(mini(state.pending_mastery_points, 5)):
-				_mastery_btn_icons.add_child(_icon_rect(_ui_textures["btn_thang_tien_green"], Vector2(18, 18)))
-			_mastery_btn_label.text = "Thăng tiến" if _can_use_mastery_now else "Để dành (%d)" % state.pending_mastery_points
+			_mastery_btn_icons.add_child(_icon_rect(_ui_textures["btn_thang_tien_green"], Vector2(32, 32)))
+			_mastery_btn_label.text = "×%d" % state.pending_mastery_points if state.pending_mastery_points > 1 else ""
 		else:
-			_mastery_btn_label.text = "✦ Thăng tiến (%d)" % state.pending_mastery_points
-		_mastery_button.custom_minimum_size = Vector2(138 + mini(state.pending_mastery_points, 5) * 20, 28)
+			_mastery_btn_label.text = "+%d" % state.pending_mastery_points
 	_gold_label.text = "%d" % state.gold if _ui_textures.has("res_gold") else "🪙 %d" % state.gold
 	_than_vat_label.text = "%d" % state.than_vat if _ui_textures.has("res_than_vat") else "💎 %d" % state.than_vat
 	_linh_hon_label.text = "%d" % state.linh_hon if _ui_textures.has("res_linh_hon") else "🔮 %d" % state.linh_hon
@@ -2439,12 +2429,16 @@ func _rebuild_mastery_panel() -> void:
 	_hide_combo_tooltip()
 
 	var hdr_row := HBoxContainer.new()
+	hdr_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr_row.add_theme_constant_override("separation", 10)
 	if _ui_textures.has("btn_thang_tien_green"):
 		hdr_row.add_child(_icon_rect(_ui_textures["btn_thang_tien_green"], Vector2(30, 30)))
-	hdr_row.add_child(_label(
+	var hdr_lbl := _label(
 		"Thăng Tiến Võ Học (còn %d điểm)" % state.pending_mastery_points,
-		28, Color(1.0, 0.90, 0.55)))
+		28, Color(1.0, 0.90, 0.55))
+	hdr_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hdr_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr_row.add_child(hdr_lbl)
 	_mastery_box.add_child(hdr_row)
 
 	if state.pending_mastery_points <= 0:
@@ -2486,6 +2480,7 @@ func _rebuild_mastery_panel() -> void:
 
 			_mastery_box.add_child(_label("%s (%d lá)" % [String(g["label"]), entries.size()], 19, Color(0.95, 0.92, 0.80)))
 			var flow := HFlowContainer.new()
+			flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			flow.add_theme_constant_override("h_separation", 12)
 			flow.add_theme_constant_override("v_separation", 12)
 			for entry in entries:
@@ -2731,13 +2726,10 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 	var cat_base := _cat_label.position
 	var enemy_base := _enemy_label.position
 	var enemy_hit_pos := Vector2(enemy_base.x + 220.0, enemy_base.y + 45.0)
-	var is_crit := bool(result.get("is_crit", false))
 	var tam_mult := int(result.get("tam_hop_multiplier", 1))
 	var pierce := PRStatusEffects.pierces_shield(state.player_stacks)
 
 	var total_target := int(result.get("total_before_shield", 0))
-	var subtotal := maxf(1.0, float(result.get("subtotal", 1.0)))
-	var scale_ratio := float(total_target) / subtotal
 	var count := _preview_badges_in_order.size()
 	var dealt_so_far := 0
 	var vis_hp := enemy_hp_start
@@ -2749,11 +2741,13 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 		var badge: Control = entry["badge"]
 		var line: Dictionary = entry["line"]
 		var combo_name := String(line.get("name", ""))
+		# Chí mạng & sát thương tính RIÊNG LẺ cho từng đòn đánh!
+		var line_crit := bool(line.get("is_crit", false))
 		var hit_dmg := 0
 		if idx == count - 1:
 			hit_dmg = maxi(0, total_target - dealt_so_far)
 		else:
-			hit_dmg = maxi(0, int(round(float(line.get("damage", 0.0)) * scale_ratio)))
+			hit_dmg = maxi(0, int(line.get("final_damage", int(round(float(line.get("damage", 0.0)))))))
 		dealt_so_far += hit_dmg
 
 		# Bắt đầu chiêu mới: phóng to icon chiêu + nháy sáng Cổ Vật ảnh hưởng + reset ô số về 0.
@@ -2766,7 +2760,7 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 		if is_instance_valid(_preview_dmg_label):
 			_preview_dmg_label.text = "⚔ 0"
 			_preview_dmg_label.add_theme_color_override("font_color",
-				Color(1.0, 0.58, 0.36) if is_crit else Color(1.0, 0.93, 0.62))
+				Color(1.0, 0.58, 0.36) if line_crit else Color(1.0, 0.93, 0.62))
 		_status_label.text = "%s (%d/%d)..." % [combo_name, idx + 1, count]
 		_pulse_matching_relics(line, played_cards)
 		if bool(result.get("all_five_used_active", false)) and _relic_slots.has("bac_thay_vo_thuat"):
@@ -2787,7 +2781,7 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 			if step == 1 or step == 5 or step == ticks:
 				AudioMan.play_ui("ui_hover")
 
-		_status_label.text = "%s: ⚔ %d sát thương!" % [combo_name, hit_dmg]
+		_status_label.text = ("⚡ CHÍ MẠNG! %s: ⚔ %d sát thương!" if line_crit else "%s: ⚔ %d sát thương!") % [combo_name, hit_dmg]
 		await get_tree().create_timer(0.16).timeout
 
 		# Hero lao sang CHÉM QUÁI 1 phát đúng `hit_dmg`!
@@ -2796,10 +2790,10 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		await lunge.finished
 
-		Fx.combat_hit(enemy_hit_pos, [line], hit_dmg, 1, is_crit, tam_mult, elements if idx == count - 1 else [])
-		Fx.hit_flash(_enemy_label, Color(1.0, 0.55, 0.40) if is_crit else Color.WHITE)
+		Fx.combat_hit(enemy_hit_pos, [line], hit_dmg, 1, line_crit, tam_mult, elements if idx == count - 1 else [])
+		Fx.hit_flash(_enemy_label, Color(1.0, 0.55, 0.40) if line_crit else Color.WHITE)
 		AudioMan.play_sfx("slash")
-		AudioMan.play_sfx("crit" if is_crit else "hit")
+		AudioMan.play_sfx("crit" if line_crit else "hit")
 		if idx == count - 1:
 			for element in elements:
 				AudioMan.play_sfx(String(element))

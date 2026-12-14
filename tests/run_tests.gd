@@ -360,6 +360,21 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 	var bl_info := st_rd.apply_blessing("hoi_mau_la_10")
 	_check("apply_blessing returns upgraded card info for popup display",
 		not bl_info.is_empty() and bl_info.has("card") and not (bl_info["card"] as Dictionary).is_empty())
+	# Chí mạng tính riêng lẻ từng đòn đánh (chỉ đòn 0 chí mạng, đòn 1 & 2 không chí mạng).
+	var three_hit_cards := _cards([[1, 0], [4, 0], [3, 0], [2, 1], [2, 0]])
+	var three_combos := PRHandEvaluator.evaluate(three_hit_cards)
+	var per_hit := PRDamageCalculator.calculate(three_combos, three_hit_cards, {
+		"crit_flags": [true, false, false],
+		"crit_damage_bonus": 0.5,
+	})
+	var plines: Array = per_hit["lines"]
+	_check("per-hit crit applies independently to each combo hit",
+		plines.size() == 3
+		and bool(plines[0].get("is_crit", false))
+		and not bool(plines[1].get("is_crit", false))
+		and not bool(plines[2].get("is_crit", false))
+		and int(per_hit.get("crit_count", 0)) == 1,
+		"crit_count=%d" % int(per_hit.get("crit_count", 0)))
 	state.add_card_to_deck(PRDeck.make_than_thong())
 	var third_ok := state.add_card_to_deck(PRDeck.make_than_thong())
 	_check("deck caps Than Thong at max 2",

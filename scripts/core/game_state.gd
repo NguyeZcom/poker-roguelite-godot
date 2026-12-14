@@ -418,10 +418,17 @@ func play_cards(selected_indices: Array) -> Dictionary:
 ## chưa để quái phản công và chưa rút bài lượt mới để UI thể hiện rõ nhịp đánh qua lại.
 func resolve_player_action(selected_indices: Array) -> Dictionary:
 	var result := preview(selected_indices)
-	var is_crit := guaranteed_crit_next \
-		or rng.randf() < PRStatusEffects.crit_rate(crit_rate, player_stacks)
+	# Chí mạng tung xúc xắc RIÊNG LẺ cho từng đòn đánh (từng Hợp Chiêu), không gộp chung cả lượt.
+	var c_rate := PRStatusEffects.crit_rate(crit_rate, player_stacks)
+	var crit_flags: Array[bool] = []
+	var any_crit := false
+	for _ci in range((result["combos"] as Array).size()):
+		var hit_crit := guaranteed_crit_next or rng.randf() < c_rate
+		crit_flags.append(hit_crit)
+		if hit_crit:
+			any_crit = true
 	guaranteed_crit_next = false
-	if is_crit:
+	if any_crit:
 		var cards: Array = result["cards"]
 		var options := PRRelics.damage_options(relic_ids, cards)
 		options["tam_hop_level"] = PRRelics.tam_hop_level(relic_ids)
@@ -431,7 +438,7 @@ func resolve_player_action(selected_indices: Array) -> Dictionary:
 		options["pierce_shield"] = PRStatusEffects.pierces_shield(player_stacks)
 		options["crit_damage_bonus"] = PRStatusEffects.crit_damage_bonus(
 			crit_damage_bonus, player_stacks)
-		options["is_crit"] = true
+		options["crit_flags"] = crit_flags
 		var crit_result := PRDamageCalculator.calculate(result["combos"], cards, options)
 		crit_result["combos"] = result["combos"]
 		crit_result["cards"] = cards
