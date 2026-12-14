@@ -78,6 +78,9 @@ const USER_RELICS := [
 	{"id": "co_vat_doi_bai", "name": "Cổ Vật Lưu Chuyển", "tier": "green",
 		"source": "user", "kind": "redraw_per_turn", "amount": 1,
 		"description": "Mỗi lượt được cộng thêm +1 lần đổi bài."},
+	{"id": "co_vat_cong_hop_chieu", "name": "Cổ Vật Tụ Lực", "tier": "green",
+		"source": "user", "kind": "combo_points_all", "amount": 10,
+		"description": "+10 điểm Công cho tất cả các Hợp Chiêu."},
 	# Dòng Cổ Vật Tam Hợp (chốt 2026-12-13: Tam Hợp là Cổ Vật; bậc Tam Liên/Tứ Phúc/Ngũ Thánh
 	# chỉ rơi ở Tinh anh / Boss và chỉ mở khóa sau khi đã có Tam Hợp Song Bội trên người).
 	{"id": "tam_hop_song_boi", "name": "Tam Hợp Song Bội", "tier": "green",
@@ -114,11 +117,11 @@ const ASSISTANT_RELICS := [
 	{"id": "chuong_nut", "name": "Chuông Nứt", "tier": "purple",
 		"source": "assistant", "numbers_temporary": true,
 		"kind": "combo_points_all", "amount": 5,
-		"description": "Đề xuất: mọi combo +5 điểm. Chỉ xuất hiện khi có Tam Hợp Song Bội."},
+		"description": "+5 điểm Công cho tất cả các Hợp Chiêu. Chỉ xuất hiện khi có Tam Hợp Song Bội."},
 	{"id": "la_nam_non", "name": "Lá Nấm Non", "tier": "white",
 		"source": "assistant", "numbers_temporary": true,
 		"kind": "combo_points_all", "amount": 5,
-		"description": "Đề xuất từ bản web: mỗi combo kích hoạt +5 điểm."},
+		"description": "+5 điểm Công cho tất cả các Hợp Chiêu."},
 ]
 
 

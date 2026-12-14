@@ -8,12 +8,23 @@ extends RefCounted
 const BASE_GOLD := 45
 const SKIP_GOLD := 30
 const HEAL_AMOUNT := 200
-const MAX_HP_AMOUNT := 60
+const MAX_HP_MIN := 100
+const MAX_HP_MAX := 250
 const THAN_THONG_RATES := {1: 0.005, 2: 0.02, 3: 0.05}
 
 
+static func max_hp_reward_for_difficulty(act: int = 1, elite: bool = false, is_boss: bool = false) -> int:
+	var a := clampi(act, 1, 3)
+	if is_boss:
+		return mini(MAX_HP_MAX, 220 + (a - 1) * 15)
+	if elite:
+		return mini(MAX_HP_MAX, 165 + (a - 1) * 25)
+	return clampi(100 + (a - 1) * 30, MAX_HP_MIN, MAX_HP_MAX)
+
+
 static func generate(rng: RandomNumberGenerator, owned_blessing_ids: Array,
-		elite: bool = false, act: int = 1, allow_than_thong_reward: bool = false) -> Dictionary:
+		elite: bool = false, act: int = 1, allow_than_thong_reward: bool = false,
+		is_boss: bool = false) -> Dictionary:
 	var blessing_pool: Array = []
 	for blessing in PRBlessings.all_blessings():
 		if bool(blessing.get("elite_boss2_only", false)) and not allow_than_thong_reward:
@@ -26,9 +37,9 @@ static func generate(rng: RandomNumberGenerator, owned_blessing_ids: Array,
 	return {
 		"part1_options": blessing_options,
 		"heal_amount": HEAL_AMOUNT,
-		"max_hp_amount": MAX_HP_AMOUNT,
-		"gold": BASE_GOLD + (35 if elite else 0) + rng.randi_range(0, 20),
-		"card_options": generate_card_options(rng, 3, act, elite, allow_than_thong_reward),
+		"max_hp_amount": max_hp_reward_for_difficulty(act, elite, is_boss),
+		"gold": BASE_GOLD + (55 if is_boss else (35 if elite else 0)) + rng.randi_range(0, 20),
+		"card_options": generate_card_options(rng, 3, act, elite or is_boss, allow_than_thong_reward),
 		"skip_gold": SKIP_GOLD,
 	}
 

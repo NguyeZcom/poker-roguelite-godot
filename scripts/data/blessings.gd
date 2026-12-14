@@ -17,7 +17,7 @@ extends RefCounted
 const USER_BLESSINGS := [
 	{"id": "hoi_mau_la_10", "name": "Cổ Ngữ Hồi Nguyên", "tier": "green", "source": "user",
 		"kind": "card_heal_blessing", "amount": 0.10,
-		"description": "Khắc lên 1 lá bài: hồi máu 10% sát thương gây ra bởi lá đó (nâng được 15%/20%)."},
+		"description": "Khắc lên 1 lá bài: hồi máu 10% sát thương gây ra bởi lá đó (có thể nâng cấp)."},
 	{"id": "song_than_thong", "name": "Song Thần Thông", "tier": "purple", "source": "user",
 		"kind": "add_card", "elite_boss2_only": true,
 		"description": "Thêm lá Thần Thông thứ 2 (chỉ xuất hiện ở Tinh anh trước Boss 2, tối đa 2 lá)."},
@@ -63,10 +63,6 @@ const USER_CURSES := [
 ## PHẦN DƯỚI — TIỂU NHÂN ĐỀ XUẤT (số tạm, chờ Ngài biên tập)
 ## ============================================================
 const ASSISTANT_BLESSINGS := [
-	{"id": "combo_points_10", "name": "+10 Điểm Combo", "tier": "white",
-		"source": "assistant", "numbers_temporary": true,
-		"kind": "combo_points_all", "amount": 10,
-		"description": "Đề xuất từ bản web: mọi combo +10 điểm."},
 	{"id": "la_don_cao", "name": "Lá Đơn Cao", "tier": "green",
 		"source": "assistant", "numbers_temporary": true,
 		"kind": "la_don_cao",

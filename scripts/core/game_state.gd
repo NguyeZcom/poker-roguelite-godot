@@ -62,7 +62,7 @@ var redraws_left := 2
 var redraw_gain_per_turn := 2
 var redraw_cap := 8
 var redraw_mode := "selected"       # "selected" | "unselected"
-var auto_damage_preview := true
+var auto_damage_preview := false    # Mặc định TẮT từ đầu; người chơi bật sẽ lưu vào user://settings.cfg
 var allow_view_draw_pile := true    # Option trong ⚙: cho phép xem danh sách bài còn lại trong Chồng rút
 var guaranteed_crit_next := false
 var shield_layers: Array = []
@@ -361,6 +361,70 @@ func apply_mastery_choice(deck_index: int, choice: Dictionary) -> bool:
 	return true
 
 
+## Tính điểm Công nền & Hệ số hiện tại của 1 Hợp Chiêu (đã cộng/trừ Cổ vật, Cổ ngữ & Lời nguyền).
+func effective_combo_stats(combo_id: String) -> Dictionary:
+	var data: Dictionary = PRComboData.get_combo(combo_id)
+	var base_pts := int(data.get("base_points", 0))
+	var base_mult := float(data.get("base_mult", 1.0))
+	var grp := String(data.get("group", ""))
+	var opts := PRRelics.damage_options(relic_ids, [])
+	var pts_delta := int((opts.get("point_bonus_by_combo", {}) as Dictionary).get(combo_id, 0)) \
+		+ int((opts.get("point_bonus_by_group", {}) as Dictionary).get(grp, 0))
+	var mult_delta := float((opts.get("mult_bonus_by_combo", {}) as Dictionary).get(combo_id, 0.0)) \
+		+ float((opts.get("mult_bonus_by_group", {}) as Dictionary).get(grp, 0.0))
+	for bid in blessing_ids:
+		var bl := PRBlessings.get_blessing(String(bid))
+		if String(bl.get("kind", "")) == "group_mult" and String(bl.get("group", "")) == grp:
+			mult_delta += float(bl.get("amount", 0.0))
+	for cid in curse_ids:
+		var cu := PRBlessings.get_curse(String(cid))
+		match String(cu.get("kind", "")):
+			"combo_points_down":
+				pts_delta -= int(cu.get("amount", 0))
+			"combo_mult_down":
+				mult_delta -= float(cu.get("amount", 0.0))
+	return {
+		"base_points": base_pts,
+		"point_delta": pts_delta,
+		"effective_points": maxi(0, base_pts + pts_delta),
+		"base_mult": base_mult,
+		"mult_delta": mult_delta,
+		"effective_mult": maxf(0.1, base_mult + mult_delta),
+	}
+
+
+func _build_damage_options(cards: Array) -> Dictionary:
+	var options := PRRelics.damage_options(relic_ids, cards)
+	var m_grp: Dictionary = options.get("mult_bonus_by_group", {})
+	var p_cmb: Dictionary = options.get("point_bonus_by_combo", {})
+	var m_cmb: Dictionary = options.get("mult_bonus_by_combo", {})
+	for bid in blessing_ids:
+		var bl := PRBlessings.get_blessing(String(bid))
+		if String(bl.get("kind", "")) == "group_mult":
+			var g := String(bl.get("group", ""))
+			m_grp[g] = float(m_grp.get(g, 0.0)) + float(bl.get("amount", 0.0))
+	for cid in curse_ids:
+		var cu := PRBlessings.get_curse(String(cid))
+		match String(cu.get("kind", "")):
+			"combo_points_down":
+				for k in PRComboData.COMBOS.keys():
+					p_cmb[k] = int(p_cmb.get(k, 0)) - int(cu.get("amount", 0))
+			"combo_mult_down":
+				for k in PRComboData.COMBOS.keys():
+					m_cmb[k] = float(m_cmb.get(k, 0.0)) - float(cu.get("amount", 0.0))
+	options["mult_bonus_by_group"] = m_grp
+	options["point_bonus_by_combo"] = p_cmb
+	options["mult_bonus_by_combo"] = m_cmb
+	options["tam_hop_level"] = PRRelics.tam_hop_level(relic_ids)
+	options["tam_hop_min_combos"] = tam_hop_min_combos
+	options["ice_stacks"] = int(player_stacks.get("bang", 0))
+	options["enemy_shield"] = PRStatusEffects.shield_total(enemy_shield_layers)
+	options["pierce_shield"] = PRStatusEffects.pierces_shield(player_stacks)
+	options["crit_damage_bonus"] = PRStatusEffects.crit_damage_bonus(
+		crit_damage_bonus, player_stacks)
+	return options
+
+
 ## Tính trước sát thương cho các lá đã chọn (preview ở giữa màn hình).
 func preview(selected_indices: Array) -> Dictionary:
 	var clamped: Array = selected_indices.slice(0, mini(play_limit, selected_indices.size()))
@@ -373,14 +437,7 @@ func preview(selected_indices: Array) -> Dictionary:
 		"la_don_cao": blessing_ids.has("la_don_cao"),
 	})
 	var combos: Array = eval_detail["combos"]
-	var options := PRRelics.damage_options(relic_ids, cards)
-	options["tam_hop_level"] = PRRelics.tam_hop_level(relic_ids)
-	options["tam_hop_min_combos"] = tam_hop_min_combos
-	options["ice_stacks"] = int(player_stacks.get("bang", 0))
-	options["enemy_shield"] = PRStatusEffects.shield_total(enemy_shield_layers)
-	options["pierce_shield"] = PRStatusEffects.pierces_shield(player_stacks)
-	options["crit_damage_bonus"] = PRStatusEffects.crit_damage_bonus(
-		crit_damage_bonus, player_stacks)
+	var options := _build_damage_options(cards)
 	var result := PRDamageCalculator.calculate(combos, cards, options)
 	result["combos"] = combos
 	result["cards"] = cards
@@ -463,14 +520,7 @@ func resolve_player_action(selected_indices: Array) -> Dictionary:
 	guaranteed_crit_next = false
 	if any_crit:
 		var cards: Array = result["cards"]
-		var options := PRRelics.damage_options(relic_ids, cards)
-		options["tam_hop_level"] = PRRelics.tam_hop_level(relic_ids)
-		options["tam_hop_min_combos"] = tam_hop_min_combos
-		options["ice_stacks"] = int(player_stacks.get("bang", 0))
-		options["enemy_shield"] = PRStatusEffects.shield_total(enemy_shield_layers)
-		options["pierce_shield"] = PRStatusEffects.pierces_shield(player_stacks)
-		options["crit_damage_bonus"] = PRStatusEffects.crit_damage_bonus(
-			crit_damage_bonus, player_stacks)
+		var options := _build_damage_options(cards)
 		options["crit_flags"] = crit_flags
 		var crit_result := PRDamageCalculator.calculate(result["combos"], cards, options)
 		crit_result["combos"] = result["combos"]

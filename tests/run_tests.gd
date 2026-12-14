@@ -381,6 +381,31 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 		and not bool(plines[2].get("is_crit", false))
 		and int(per_hit.get("crit_count", 0)) == 1,
 		"crit_count=%d" % int(per_hit.get("crit_count", 0)))
+	# Kiểm tra mặc định tắt auto_damage_preview, thưởng Max HP 100-250, Cổ Vật Tụ Lực (+10 Công mọi Hợp Chiêu),
+	# và Tứ Hoa Hợp Tụ (4 lá cùng Thức) kích đầy đủ Song Kích + Song Kích Hợp.
+	_check("auto_damage_preview defaults to false", not state.auto_damage_preview)
+	var mhp_n := PRRewards.max_hp_reward_for_difficulty(1, false, false)
+	var mhp_e := PRRewards.max_hp_reward_for_difficulty(1, true, false)
+	var mhp_b := PRRewards.max_hp_reward_for_difficulty(3, false, true)
+	_check("Max HP reward scales 100-250 by difficulty",
+		mhp_n >= 100 and mhp_e > mhp_n and mhp_b <= 250 and mhp_b > mhp_e,
+		"n=%d e=%d b=%d" % [mhp_n, mhp_e, mhp_b])
+	var st_tu := PRGameState.new(77)
+	st_tu.new_run()
+	st_tu.relic_ids.append("co_vat_cong_hop_chieu")
+	var eff_sk := st_tu.effective_combo_stats("song_kich")
+	_check("Co Vat Tu Luc adds +10 base points to all Hop Chieu",
+		int(eff_sk["point_delta"]) == 10 and int(eff_sk["effective_points"]) == 20
+		and PRBlessings.get_blessing("combo_points_10").is_empty())
+	var four_same := _cards([[4, 0], [4, 1], [4, 2], [4, 0], [1, 1]])
+	var four_combos := PRHandEvaluator.evaluate(four_same)
+	var four_ids: Array[String] = []
+	for fc2 in four_combos:
+		four_ids.append(String(fc2["id"]))
+	_check("Tu Hoa Hop Tu (4 same rank) stacks Song Kich and Song Kich Hop",
+		four_ids.has("tu_hoa_hop_tu") and four_ids.has("tam_hoa_tu_dinh")
+		and four_ids.has("song_kich_hop") and four_ids.has("song_kich"),
+		"ids=%s" % str(four_ids))
 	state.add_card_to_deck(PRDeck.make_than_thong())
 	var third_ok := state.add_card_to_deck(PRDeck.make_than_thong())
 	_check("deck caps Than Thong at max 2",

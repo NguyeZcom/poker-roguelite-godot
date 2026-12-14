@@ -78,8 +78,17 @@
   - Màn hình **Chiến Lợi Phẩm** chia thành **3 chỉ mục lớn** (`_reward_view = "index"`): (1) Nhận Vàng ngay (dùng icon đồng xu `res_gold.png` thay chữ "Vàng" ở mọi nơi), (2) Chọn Chúc Phúc (mở **3 khối block xếp ngang** Cổ Ngữ / Hồi Máu / Tăng Máu Tối Đa + hàng nút Đổi lại & Bỏ qua phần thưởng icon đồng xu `+30`), (3) Chọn 1 Lá (mở **3 lá cỡ to `176×268`**, hover hiện thêm **`Đã có X bài Thức này | Y bài hệ này trong bộ bài`**, kèm nút **`Xem bộ bài | X/25`**, nút **Đổi lại** icon đổi bài mặc định `3` lượt, và **Bỏ qua phần thưởng** icon đồng xu `+30`).
   - **Tăng mạnh độ khó & Hiệu chỉnh dmg qua giả lập 40 runs (đạt chuẩn `20.0%` tỉ lệ thắng Màn 1):** Giữ nguyên Boss 1 `Vua Gà Gáy Sớm` = **`7.600 HP`** (`×4`, dmg `192–250`), Tinh anh `Nấm Chúa` = **`3.400 HP`** (dmg `142–188`), Quái thường `Slime / Hiệp Sĩ / Phù Thủy` = **`1.200 / 1.450 / 1.650 HP`** (dmg `78–126`), kèm scale tăng dần theo cột bản đồ (`+9%` HP / `+5%` dmg mỗi ải) & Màn chơi. Kết quả giả lập 40 runs trên engine thật: **8/40 thắng (20.0%)**, vào Boss còn TB `1.282 HP`, hạ Boss trong TB `11.63` lượt còn lại TB `324 HP`.
 
+- **Hoàn thiện 7 tinh chỉnh cuối ngày (`scripts/data/blessings.gd`, `scripts/data/relics.gd`, `scripts/core/rewards.gd`, `scripts/core/game_state.gd`, `scripts/ui/main.gd`):**
+  - Rút gọn mô tả `Cổ Ngữ Hồi Nguyên` chỉ ghi `"(có thể nâng cấp)"`, không lộ thông số cấp sau.
+  - Tăng phần thưởng **Máu tối đa vĩnh viễn** lên **`100–250`** tùy độ khó (`Quái thường 100–160`, `Tinh anh 165–215`, `Boss 220–250`).
+  - Phóng to `+10%` 3 lá bài thưởng (`194×296`, scale `1.76×`).
+  - Tăng tốc đếm số sát thương gấp đôi thêm lần nữa (`0.5s` → **`0.25s`** / chiêu).
+  - Chuyển `+10 điểm` mọi combo từ Cổ Ngữ sang Cổ Vật **`Cổ Vật Tụ Lực`** (`co_vat_cong_hop_chieu`: `"+10 điểm Công cho tất cả các Hợp Chiêu."`); Bảng Hợp Chiêu cập nhật động điểm Công & Hệ số theo Cổ vật/Cổ ngữ/Lời nguyền (tăng đổi **xanh lá**, giảm đổi **đỏ**, hover hiển thị chi tiết `20 (10+10)`).
+  - Mặc định **TẮT** `"Tự tính sát thương"` (`auto_damage_preview = false`); lưu & đọc tự động toàn bộ cấu hình (tự tính sát thương, xem chồng rút, kiểu xòe bài, lưới caro, chế độ đổi bài, giảm rung/chớp, âm lượng Music/SFX) vào **`user://settings.cfg`**.
+  - Thêm ghi log giao tranh tự động vào **`user://combat_debug.log`** sau mỗi lần ra chiêu (ghi bài đánh, thân phận Thần Thông, danh sách Hợp Chiêu, sát thương & chí mạng từng đòn, cổ vật đang đeo) + xác minh unit test `Tứ Hoa Hợp Tụ` kích đủ `Song Kích` & `Song Kích Hợp`.
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
-- `tests/run_tests.gd`: **75 passed, 0 failed** (bao gồm test mới cho thang HP Boss `7.600` / Quái `1.200–1.650`, `reward_rerolls_left == 3`, `count_cards_by_rank_and_suit()`, chí mạng riêng lẻ từng đòn đánh, `Ngũ Hoa Bách Hợp`, `Cổ Vật Lưu Chuyển`, tỉ lệ thưởng 1★ và `apply_blessing`).
+- `tests/run_tests.gd`: **79 passed, 0 failed** (bao gồm 4 test mới cho `auto_damage_preview` mặc định `false`, Max HP `100–250`, `Cổ Vật Tụ Lực` `+10` Công mọi Hợp Chiêu và `Tứ Hoa Hợp Tụ` cộng dồn `Song Kích` + `Song Kích Hợp`).
 - Smoke cảnh chính 30 frame (`--quit-after 30`): **EXIT 0**, 0 lỗi parse/runtime.
 - Kiểm tra thị giác & nhịp chuột trực tiếp trên Windows: chờ người dùng kiểm chứng qua shortcut.

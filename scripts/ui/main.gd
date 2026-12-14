@@ -127,17 +127,88 @@ var _reward_gold_done := false
 var _reward_part1_done := false
 var _reward_part3_done := false
 var _reward_view := "index"  # "index" | "blessing" | "cards"
+var _music_volume := 0.0
+var _sfx_volume := 0.9
+var _show_grid := true
+
+const SETTINGS_CFG_PATH := "user://settings.cfg"
+const COMBAT_LOG_PATH := "user://combat_debug.log"
 
 
 func _ready() -> void:
 	state = PRGameState.new()
 	state.new_run()
+	_load_user_settings()
 	_load_card_textures()
 	_build_ui()
+	if _grid_bg:
+		_grid_bg.set_show_grid(_show_grid)
 	state.start_battle("slime")
 	_refresh()
 	Fx.register_shake_targets([_cat_label, _enemy_label])
+	AudioMan.set_bus_slider("Music", _music_volume)
+	AudioMan.set_bus_slider("SFX", _sfx_volume)
 	AudioMan.set_music_intensity(0.30)
+
+
+func _load_user_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_CFG_PATH) != OK:
+		return
+	Fx.settings.reduce_shake = bool(cfg.get_value("settings", "reduce_shake", false))
+	Fx.settings.reduce_flash = bool(cfg.get_value("settings", "reduce_flash", false))
+	_music_volume = clampf(float(cfg.get_value("settings", "music_volume", 0.0)), 0.0, 1.0)
+	_sfx_volume = clampf(float(cfg.get_value("settings", "sfx_volume", 0.9)), 0.0, 1.0)
+	state.redraw_mode = String(cfg.get_value("settings", "redraw_mode", "selected"))
+	state.auto_damage_preview = bool(cfg.get_value("settings", "auto_damage_preview", false))
+	state.allow_view_draw_pile = bool(cfg.get_value("settings", "allow_view_draw_pile", true))
+	_fan_hand_layout = bool(cfg.get_value("settings", "fan_hand_layout", false))
+	_show_grid = bool(cfg.get_value("settings", "show_grid", true))
+
+
+func _save_user_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("settings", "reduce_shake", Fx.settings.reduce_shake)
+	cfg.set_value("settings", "reduce_flash", Fx.settings.reduce_flash)
+	cfg.set_value("settings", "music_volume", _music_volume)
+	cfg.set_value("settings", "sfx_volume", _sfx_volume)
+	cfg.set_value("settings", "redraw_mode", state.redraw_mode)
+	cfg.set_value("settings", "auto_damage_preview", state.auto_damage_preview)
+	cfg.set_value("settings", "allow_view_draw_pile", state.allow_view_draw_pile)
+	cfg.set_value("settings", "fan_hand_layout", _fan_hand_layout)
+	cfg.set_value("settings", "show_grid", _show_grid)
+	cfg.save(SETTINGS_CFG_PATH)
+
+
+func _append_combat_debug_log(result: Dictionary, played_indices: Array[int]) -> void:
+	var cards: Array = result.get("cards", [])
+	var card_strs: Array[String] = []
+	for c in cards:
+		card_strs.append("%s(r=%d,s=%d,p=%d)" % [
+			PRDeck.card_label(c), int(c.get("rank", 0)), int(c.get("suit", -1)), PRDeck.card_power(c)])
+	var combo_strs: Array[String] = []
+	for line in result.get("lines", []):
+		combo_strs.append("%s[pts=%d,x%.1f,dmg=%d,crit=%s]" % [
+			String(line.get("id", "")), int(line.get("total_points", 0)),
+			float(line.get("total_mult", 1.0)), int(line.get("final_damage", 0)),
+			str(bool(line.get("is_crit", false)))])
+	var entry := "[T%d | Act%d Col%d | %s] idx=%s cards=[%s] wild=%s -> combos=[%s] total=%d relics=%s\n" % [
+		state.turn_number, state.act, state.map_column, String(state.enemy.get("name", "")),
+		str(played_indices), ", ".join(card_strs), str(result.get("wild_identities", {})),
+		", ".join(combo_strs), int(result.get("total_before_shield", 0)), str(state.relic_ids)]
+	var f: FileAccess = null
+	if FileAccess.file_exists(COMBAT_LOG_PATH):
+		f = FileAccess.open(COMBAT_LOG_PATH, FileAccess.READ_WRITE)
+		if f and f.get_length() > 200000:
+			f.close()
+			f = FileAccess.open(COMBAT_LOG_PATH, FileAccess.WRITE)
+		elif f:
+			f.seek_end()
+	else:
+		f = FileAccess.open(COMBAT_LOG_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(entry)
+		f.close()
 
 
 func _load_card_textures() -> void:
@@ -696,7 +767,7 @@ func _build_combo_table() -> void:
 		idle_style.content_margin_bottom = 1
 		row_panel.add_theme_stylebox_override("panel", idle_style)
 		row_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-		row_panel.mouse_entered.connect(_show_combo_tooltip.bind(data, row_panel))
+		row_panel.mouse_entered.connect(_show_combo_tooltip.bind(combo_id, data, row_panel))
 		row_panel.mouse_exited.connect(_hide_combo_tooltip)
 
 		var hbox := HBoxContainer.new()
@@ -1027,15 +1098,21 @@ func _build_settings_panel() -> void:
 	box.add_child(_label("Cài đặt", 32, Color(1.0, 0.92, 0.65)))
 	var shake_check := CheckBox.new()
 	shake_check.text = "Giảm rung màn hình"
+	shake_check.button_pressed = Fx.settings.reduce_shake
 	_attach_hover_tooltip(shake_check, "Giảm rung màn hình", "Tắt rung khi trúng đòn (accessibility).", "", "", "right")
-	shake_check.toggled.connect(func(on: bool) -> void: Fx.settings.reduce_shake = on)
+	shake_check.toggled.connect(func(on: bool) -> void:
+		Fx.settings.reduce_shake = on
+		_save_user_settings())
 	box.add_child(shake_check)
 	var flash_check := CheckBox.new()
 	flash_check.text = "Giảm chớp sáng"
+	flash_check.button_pressed = Fx.settings.reduce_flash
 	_attach_hover_tooltip(flash_check, "Giảm chớp sáng", "Giảm flash toàn màn và hit-flash.", "", "", "right")
-	flash_check.toggled.connect(func(on: bool) -> void: Fx.settings.reduce_flash = on)
+	flash_check.toggled.connect(func(on: bool) -> void:
+		Fx.settings.reduce_flash = on
+		_save_user_settings())
 	box.add_child(flash_check)
-	for entry in [["Nhạc (Music)", "Music", 0.0], ["Hiệu ứng (SFX)", "SFX", 0.9]]:
+	for entry in [["Nhạc (Music)", "Music", _music_volume], ["Hiệu ứng (SFX)", "SFX", _sfx_volume]]:
 		box.add_child(_label(String(entry[0]), 22, Color(0.95, 0.94, 0.90)))
 		var slider := HSlider.new()
 		slider.min_value = 0.0
@@ -1045,9 +1122,15 @@ func _build_settings_panel() -> void:
 		slider.custom_minimum_size = Vector2(420, 40)
 		var bus_name := String(entry[1])
 		slider.value_changed.connect(func(v: float) -> void:
-			AudioMan.set_bus_slider(bus_name, v))
+			if bus_name == "Music":
+				_music_volume = v
+			elif bus_name == "SFX":
+				_sfx_volume = v
+			AudioMan.set_bus_slider(bus_name, v)
+			_save_user_settings())
 		box.add_child(slider)
-	var redraw_mode_button := _button("Chế độ Đổi bài: lá đã chọn",
+	var redraw_mode_button := _button(
+		"Chế độ Đổi bài: lá đã chọn" if state.redraw_mode == "selected" else "Chế độ Đổi bài: lá KHÔNG chọn",
 		"Luân phiên đổi lá đã chọn / lá không chọn.", 22)
 	redraw_mode_button.pressed.connect(func() -> void:
 		if state.redraw_mode == "selected":
@@ -1055,13 +1138,15 @@ func _build_settings_panel() -> void:
 			redraw_mode_button.text = "Chế độ Đổi bài: lá KHÔNG chọn"
 		else:
 			state.redraw_mode = "selected"
-			redraw_mode_button.text = "Chế độ Đổi bài: lá đã chọn")
+			redraw_mode_button.text = "Chế độ Đổi bài: lá đã chọn"
+		_save_user_settings())
 	box.add_child(redraw_mode_button)
 	var auto_check := CheckBox.new()
 	auto_check.text = "Tự tính sát thương (preview đầy đủ)"
 	auto_check.button_pressed = state.auto_damage_preview
 	auto_check.toggled.connect(func(on: bool) -> void:
 		state.auto_damage_preview = on
+		_save_user_settings()
 		_refresh())
 	box.add_child(auto_check)
 	var view_draw_check := CheckBox.new()
@@ -1070,6 +1155,7 @@ func _build_settings_panel() -> void:
 	view_draw_check.button_pressed = state.allow_view_draw_pile
 	view_draw_check.toggled.connect(func(on: bool) -> void:
 		state.allow_view_draw_pile = on
+		_save_user_settings()
 		if _pile_panel and _pile_panel.visible and _pile_panel_kind == "draw":
 			_refresh_pile_panel("draw"))
 	box.add_child(view_draw_check)
@@ -1078,20 +1164,24 @@ func _build_settings_panel() -> void:
 	fan_check.button_pressed = _fan_hand_layout
 	fan_check.toggled.connect(func(on: bool) -> void:
 		_fan_hand_layout = on
+		_save_user_settings()
 		_refresh())
 	box.add_child(fan_check)
 	var grid_check := CheckBox.new()
 	grid_check.text = "Hiện lưới caro tọa độ (120px)"
-	grid_check.button_pressed = true
+	grid_check.button_pressed = _show_grid
 	grid_check.toggled.connect(func(on: bool) -> void:
+		_show_grid = on
 		if _grid_bg:
-			_grid_bg.set_show_grid(on))
+			_grid_bg.set_show_grid(on)
+		_save_user_settings())
 	box.add_child(grid_check)
 	var restart_button := _button("Chơi lại từ đầu (Màn 1)", "Khởi tạo run mới 2001 HP, bộ bài 16 lá.", 22)
 	restart_button.pressed.connect(func() -> void:
 		_settings_panel.visible = false
 		selected.clear()
 		state.new_run()
+		_load_user_settings()
 		state.start_battle("slime")
 		_status_label.text = ""
 		_refresh())
@@ -1688,20 +1778,35 @@ func _hide_item_tooltip() -> void:
 	_hide_combo_tooltip()
 
 
-func _show_combo_tooltip(data: Dictionary, row: Control) -> void:
+func _show_combo_tooltip(combo_id: String, data: Dictionary, row: Control) -> void:
 	if bool(data.get("requires_six", false)) and state.play_limit < 6:
 		return
 	var grp := String(data.get("group", ""))
 	var group_name := String(PRComboData.GROUP_NAMES.get(grp, ""))
-	var base_pts := int(data["base_points"])
-	var base_mult := float(data["base_mult"])
-	var base_total := int(round(float(base_pts) * base_mult))
+	var eff := state.effective_combo_stats(combo_id)
+	var base_pts := int(eff["base_points"])
+	var pts_delta := int(eff["point_delta"])
+	var eff_pts := int(eff["effective_points"])
+	var base_mult := float(eff["base_mult"])
+	var mult_delta := float(eff["mult_delta"])
+	var eff_mult := float(eff["effective_mult"])
+	var eff_total := int(round(float(eff_pts) * eff_mult))
+	var pts_str := str(eff_pts)
+	if pts_delta > 0:
+		pts_str = "%d (%d+%d)" % [eff_pts, base_pts, pts_delta]
+	elif pts_delta < 0:
+		pts_str = "%d (%d%d)" % [eff_pts, base_pts, pts_delta]
+	var mult_str := "%.1f" % eff_mult
+	if mult_delta > 0.001:
+		mult_str = "%.1f (%.1f+%.1f)" % [eff_mult, base_mult, mult_delta]
+	elif mult_delta < -0.001:
+		mult_str = "%.1f (%.1f%.1f)" % [eff_mult, base_mult, mult_delta]
 	var gtex: Texture2D = _ui_textures.get("group_" + grp, null)
 	var gcol: Color = GROUP_ICONS.get(grp, {"color": Color(1.0, 0.91, 0.56)})["color"]
 	_show_unified_tooltip(
 		String(data["name"]) if gtex else ("◈ %s" % String(data["name"])),
 		"◇ %s" % group_name,
-		"⚔ %d = %d × %.1f" % [base_total, base_pts, base_mult],
+		"⚔ %d = %s × %s" % [eff_total, pts_str, mult_str],
 		String(data.get("description", "")),
 		row, "left", gtex, gcol)
 	# Căn sát bên trái Bảng Hợp Chiêu (không đè lên bảng).
@@ -2286,7 +2391,20 @@ func _refresh_combo_highlights(preview: Dictionary) -> void:
 		panel.visible = not hidden_six
 		if hidden_six:
 			continue
-		if active_ids.has(combo_id):
+		# Cập nhật động điểm Công & Hệ số theo Cổ vật / Cổ ngữ / Lời nguyền (tăng = xanh lá, giảm = đỏ).
+		var eff := state.effective_combo_stats(String(combo_id))
+		var pts_delta := int(eff["point_delta"])
+		var mult_delta := float(eff["mult_delta"])
+		pow_lbl.text = str(int(eff["effective_points"]))
+		mult_lbl.text = "×%.1f" % float(eff["effective_mult"])
+		var is_lit := active_ids.has(combo_id)
+		var pow_col := Color(0.36, 0.96, 0.48) if pts_delta > 0 \
+			else (Color(0.98, 0.36, 0.36) if pts_delta < 0 \
+			else (Color(1.0, 0.98, 0.82) if is_lit else Color(0.92, 0.94, 0.88)))
+		var mult_col := Color(0.36, 0.96, 0.48) if mult_delta > 0.001 \
+			else (Color(0.98, 0.36, 0.36) if mult_delta < -0.001 \
+			else (Color(0.75, 1.0, 0.65) if is_lit else Color(0.76, 0.94, 0.78)))
+		if is_lit:
 			var lit := StyleBoxFlat.new()
 			lit.bg_color = Color(0.24, 0.44, 0.22, 0.88)
 			lit.border_color = Color(1.0, 0.88, 0.32, 1.0)
@@ -2300,15 +2418,15 @@ func _refresh_combo_highlights(preview: Dictionary) -> void:
 			dot.text = "◆"
 			dot.add_theme_color_override("font_color", Color(1.0, 0.92, 0.35))
 			name_lbl.add_theme_color_override("font_color", Color(1.0, 0.98, 0.82))
-			pow_lbl.add_theme_color_override("font_color", Color(1.0, 0.98, 0.82))
-			mult_lbl.add_theme_color_override("font_color", Color(0.75, 1.0, 0.65))
+			pow_lbl.add_theme_color_override("font_color", pow_col)
+			mult_lbl.add_theme_color_override("font_color", mult_col)
 		else:
 			panel.add_theme_stylebox_override("panel", entry["idle_style"])
 			dot.text = "·"
 			dot.add_theme_color_override("font_color", Color(0.55, 0.55, 0.52))
 			name_lbl.add_theme_color_override("font_color", entry["base_color"])
-			pow_lbl.add_theme_color_override("font_color", Color(0.92, 0.94, 0.88))
-			mult_lbl.add_theme_color_override("font_color", Color(0.76, 0.94, 0.78))
+			pow_lbl.add_theme_color_override("font_color", pow_col)
+			mult_lbl.add_theme_color_override("font_color", mult_col)
 	_fit_combo_panel_size()
 
 
@@ -2773,19 +2891,19 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 				if String(rid).begins_with("tam_hop_"):
 					_pulse_relic_node(_relic_slots[rid], "×%d Tam Hợp!" % tam_mult)
 
-		# Đếm số GIÃN CÁCH ĐỀU từ 0 -> hit_dmg với tốc độ ×2 (0.5s, 10 nấc đều, mỗi nấc 0.05s).
-		var ticks := 10
-		var tick_sec := 0.5 / float(ticks)
+		# Đếm số GIÃN CÁCH ĐỀU từ 0 -> hit_dmg với tốc độ ×2 mới (0.25s, 8 nấc đều).
+		var ticks := 8
+		var tick_sec := 0.25 / float(ticks)
 		for step in range(1, ticks + 1):
 			await get_tree().create_timer(tick_sec).timeout
 			var display_val := hit_dmg if step == ticks else int(round(float(hit_dmg) * float(step) / float(ticks)))
 			if is_instance_valid(_preview_dmg_label):
 				_preview_dmg_label.text = "⚔ %d" % display_val
-			if step == 1 or step == 5 or step == ticks:
+			if step == 1 or step == ticks:
 				AudioMan.play_ui("ui_hover")
 
 		_status_label.text = ("⚡ CHÍ MẠNG! %s: ⚔ %d sát thương!" if line_crit else "%s: ⚔ %d sát thương!") % [combo_name, hit_dmg]
-		await get_tree().create_timer(0.16).timeout
+		await get_tree().create_timer(0.10).timeout
 
 		# Hero lao sang CHÉM QUÁI 1 phát đúng `hit_dmg`!
 		var lunge := create_tween()
@@ -2922,6 +3040,7 @@ func _on_play_pressed() -> void:
 	var enemy_hp_before := state.enemy_hp
 	var enemy_shield_before := PRStatusEffects.shield_total(state.enemy_shield_layers)
 	var result := state.resolve_player_action(selected)
+	_append_combat_debug_log(result, played_indices)
 	selected.clear()
 	var cat_base := _cat_label.position
 	var enemy_base := _enemy_label.position
@@ -3332,7 +3451,7 @@ func _show_reward() -> void:
 	var is_elite := tier == "elite"
 	_last_battle_was_boss = tier == "boss"
 	_can_use_mastery_now = false
-	_pending_reward = PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act)
+	_pending_reward = PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act, false, _last_battle_was_boss)
 	if tier == "elite" or tier == "boss":
 		var relic_pool := PRRelics.available_pool(
 			PRRelics.has_tam_hop_song_boi(state.relic_ids), tier)
@@ -3701,7 +3820,7 @@ func _build_reward_blessing_detail() -> void:
 			return
 		state.reward_rerolls_left -= 1
 		var is_elite := String(state.enemy.get("tier", "monster")) == "elite"
-		var fresh := PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act)
+		var fresh := PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act, false, _last_battle_was_boss)
 		_pending_reward["part1_options"] = fresh["part1_options"]
 		AudioMan.play_sfx("card_flip")
 		_rebuild_reward_panel()))
@@ -3729,18 +3848,18 @@ func _build_reward_cards_detail() -> void:
 	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_reward_box.add_child(hdr)
 
-	# 3 lá bài kích cỡ TO (176×268, scale 1.6x) xếp ngang thoáng đẹp.
+	# 3 lá bài kích cỡ TO (+10% -> 194×296, scale 1.76x) xếp ngang thoáng đẹp.
 	var card_row := HBoxContainer.new()
 	card_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	card_row.add_theme_constant_override("separation", 36)
+	card_row.add_theme_constant_override("separation", 28)
 	for card in _pending_reward["card_options"]:
 		var card_col := VBoxContainer.new()
 		card_col.alignment = BoxContainer.ALIGNMENT_CENTER
 		card_col.add_theme_constant_override("separation", 8)
 		var holder := Control.new()
-		holder.custom_minimum_size = Vector2(176, 268)
+		holder.custom_minimum_size = Vector2(194, 296)
 		var big_card := _build_mini_card(card)
-		big_card.scale = Vector2(1.6, 1.6)
+		big_card.scale = Vector2(1.76, 1.76)
 		holder.add_child(big_card)
 
 		var click_btn := Button.new()
