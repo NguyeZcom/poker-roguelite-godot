@@ -2727,49 +2727,14 @@ func _on_play_pressed() -> void:
 	var player_hit_pos := Vector2(cat_base.x + 120.0, cat_base.y + 45.0)
 	var enemy_hit_pos := Vector2(enemy_base.x + 220.0, enemy_base.y + 45.0)
 
-	if not is_defend and not state.auto_damage_preview:
-		# Chế độ bỏ tự tính sát thương: đếm đều 1.0s + chém từng phát theo từng chiêu!
+	if not is_defend:
+		# Dù bật hay tắt "Tự tính sát thương" (preview trước khi đánh), khi đã bấm Ra Chiêu
+		# luôn chạy chuỗi đếm đều 1.0s + chém từng phát theo từng Hợp Chiêu!
 		await _play_per_combo_attack_sequence(result, played_indices, elements, enemy_hp_before, enemy_shield_before)
 		_refresh_center_preview_icons([], {})
-	elif not is_defend:
-		_refresh_center_preview_icons([], {})
-		var lunge := create_tween()
-		lunge.tween_property(_cat_label, "position:x", cat_base.x + 280.0, 0.14) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		await lunge.finished
-
-		Fx.combat_hit(enemy_hit_pos, result.get("lines", []),
-			int(result["total_before_shield"]), int(result["combo_count"]),
-			bool(result.get("is_crit", false)),
-			int(result.get("tam_hop_multiplier", 1)), elements)
-		Fx.hit_flash(_enemy_label, Color(1.0, 0.55, 0.40) if bool(result.get("is_crit", false)) else Color.WHITE)
-		AudioMan.play_sfx("slash")
-		AudioMan.play_sfx("crit" if bool(result.get("is_crit", false)) else "hit")
-		for element in elements:
-			AudioMan.play_sfx(String(element))
-		if int(result.get("tam_hop_multiplier", 1)) > 1:
-			AudioMan.play_sfx("tam_hop")
-			AudioMan.duck_music(7.0, 0.45)
-		elif bool(result.get("is_crit", false)):
-			AudioMan.duck_music(5.0, 0.30)
-		AudioMan.set_music_intensity(clampf(0.30 + 0.16 * float(result["combo_count"]), 0.0, 1.0))
-
-		# Quái giật lùi khi trúng đòn & Mèo rút về vị trí cũ.
-		var recoil := create_tween()
-		recoil.set_parallel(true)
-		recoil.tween_property(_enemy_label, "position:x", enemy_base.x + 34.0, 0.08) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		recoil.tween_property(_cat_label, "position:x", cat_base.x, 0.28) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		await recoil.finished
-		var enemy_recover := create_tween()
-		enemy_recover.tween_property(_enemy_label, "position:x", enemy_base.x, 0.16) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		await enemy_recover.finished
-
-		_status_label.text = ("⚡ Chí mạng! -%d sát thương" % int(result["total_before_shield"])) \
+		_status_label.text = ("⚡ Chí mạng! Tổng -%d sát thương" % int(result["total_before_shield"])) \
 			if bool(result.get("is_crit", false)) \
-			else ("⚔ Ra chiêu! -%d sát thương" % int(result["total_before_shield"]))
+			else ("⚔ Hoàn tất ra chiêu! Tổng -%d sát thương" % int(result["total_before_shield"]))
 	else:
 		var guard_tw := create_tween()
 		guard_tw.tween_property(_cat_label, "position:x", cat_base.x - 18.0, 0.12) \

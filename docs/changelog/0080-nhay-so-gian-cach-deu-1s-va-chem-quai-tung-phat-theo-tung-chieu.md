@@ -2,7 +2,7 @@
 
 ## Yêu cầu & Thay đổi (`scripts/ui/main.gd`)
 - **Làm chậm rõ animation để dễ kiểm tra:** tăng thời gian trượt chọn/bỏ chọn bài lên `0.24s` và pop-in icon combo lên `0.26–0.28s`.
-- **Chuỗi đếm số đều + chém từng phát theo từng chiêu (`_play_per_combo_attack_sequence`) khi TẮT `"Tự tính sát thương"` trong `⚙`:**
+- **Chuỗi đếm số đều + chém từng phát theo từng chiêu (`_play_per_combo_attack_sequence`) — LUÔN CHẠY mỗi khi bấm `Ra Chiêu!`** (không phụ thuộc tùy chọn `"Tự tính sát thương"`, vì `"Tự tính sát thương"` chỉ điều khiển việc hiện/ẩn tổng sát thương preview trước khi đánh):
   - Lần lượt đi qua từng Hợp Chiêu kích hoạt từ trái sang phải (yếu → mạnh):
     1. Icon chiêu phóng to `1.32×` + sáng vàng; các **Cổ Vật** có ảnh hưởng tới chiêu đó (và Tam Hợp nếu kích) nháy sáng vàng + nảy `1.18×`.
     2. Ô số sát thương reset về `⚔ 0` rồi nhảy đếm **giãn cách đều tuyệt đối trong đúng `1.0s`** (`10` nấc đều, mỗi nấc `0.10s`, chia trung bình `hit_dmg * step / 10` — vd `0 → 26` đi đều `3, 5, 8, 10, 13, 16, 18, 21, 23, 26`, không bị dồn số đầu).
