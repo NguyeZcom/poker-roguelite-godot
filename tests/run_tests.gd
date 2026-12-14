@@ -324,6 +324,42 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 			if int(c.get("rank", -1)) == 0:
 				dropped_wild = true
 	_check("normal rewards never drop Than Thong", not dropped_wild)
+	# Thưởng chọn bài thường xuyên ra lá 1★ ngay từ Màn 1.
+	var one_star_count := 0
+	for _s in range(40):
+		var rw_s := PRRewards.generate_card_options(rng_r, 3, 1, false, false)
+		for cs in rw_s:
+			if int(cs.get("star_tier", 0)) >= 1:
+				one_star_count += 1
+	_check("Act 1 card rewards frequently include 1-star cards",
+		one_star_count >= 35, "1-star count=%d/120" % one_star_count)
+	# Hợp Chiêu Ngũ Hoa Bách Hợp (5 lá cùng Thức, kể cả có Thần Thông biến thành).
+	var five_same := [
+		PRDeck.make_card(5, 0), PRDeck.make_card(5, 1), PRDeck.make_card(5, 2),
+		PRDeck.make_card(5, 0), PRDeck.make_than_thong(),
+	]
+	var five_combos := PRHandEvaluator.evaluate(five_same)
+	var has_ngu_hoa := false
+	var has_tu_hoa := false
+	for fc in five_combos:
+		if String(fc["id"]) == "ngu_hoa_bach_hop":
+			has_ngu_hoa = true
+		elif String(fc["id"]) == "tu_hoa_hop_tu":
+			has_tu_hoa = true
+	_check("Ngu Hoa Bach Hop activates on 5 same-rank cards (including Than Thong) and stacks Tu Hoa",
+		has_ngu_hoa and has_tu_hoa, "combos=%d" % five_combos.size())
+	# Cổ Vật Lưu Chuyển (+1 lần đổi bài mỗi lượt).
+	var st_rd := PRGameState.new(999)
+	st_rd.new_run()
+	st_rd.relic_ids.append("co_vat_doi_bai")
+	st_rd.start_battle("slime")
+	_check("Co Vat Luu Chuyen adds +1 redraw per turn (2 -> 3)",
+		st_rd.effective_redraw_gain_per_turn() == 3 and st_rd.redraws_left == 3,
+		"gain=%d left=%d" % [st_rd.effective_redraw_gain_per_turn(), st_rd.redraws_left])
+	# Cổ ngữ khắc lên lá bài trả về thông tin lá vừa được nâng cấp.
+	var bl_info := st_rd.apply_blessing("hoi_mau_la_10")
+	_check("apply_blessing returns upgraded card info for popup display",
+		not bl_info.is_empty() and bl_info.has("card") and not (bl_info["card"] as Dictionary).is_empty())
 	state.add_card_to_deck(PRDeck.make_than_thong())
 	var third_ok := state.add_card_to_deck(PRDeck.make_than_thong())
 	_check("deck caps Than Thong at max 2",

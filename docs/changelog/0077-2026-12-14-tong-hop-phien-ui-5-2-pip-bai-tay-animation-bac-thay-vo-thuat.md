@@ -52,8 +52,22 @@
   - Trượt mượt lá bài lên/xuống (`0.24s`) khi chọn/bỏ chọn (`_apply_selection_animations()`, không `queue_free()` gây chớp tắt) + pop-in icon combo mượt (`0.26–0.28s`).
   - Mỗi khi bấm **`Ra Chiêu!`** (luôn chạy bất kể bật hay tắt `"Tự tính sát thương"`): chạy `_play_per_combo_attack_sequence()` lần lượt từ trái sang phải qua từng Hợp Chiêu — đếm số giãn cách đều **10 nấc trong `0.5s`** (tốc độ ×2) → **nháy sáng Cổ Vật bồi kèm combo** (`_pulse_matching_relics()` đã sửa khớp đúng toàn bộ `kind` thật của `PRRelics`: `combo_mult`, `group_mult`, `combo_points_all`, `card_category_points`; `_pulse_relic_node()` phóng to nảy `1.28×`, chớp vàng rực, nổ hạt `Fx.burst(center, "gold", 16)` + chữ buff bay lên như `+50% Sát thương!`, `×2 Tam Hợp!`, `+0.5×`, `+5 Công`, `+5 Điểm`) → Hero lao lên **chém quái 1 phát đúng sát thương chiêu đó** (tụt máu/giáp quái từng nhát) → reset về `0` rồi mới sang chiêu tiếp theo.
 
+- **Hợp Chiêu mới `Ngũ Hoa Bách Hợp` (`scripts/data/combo_data.gd`, `scripts/core/hand_evaluator.gd`):**
+  - Combo 5 lá cùng Thức (tính cả Thần Thông biến thành cùng Thức), thuộc nhóm **Bách Hoa Tụ Hợp** (`140 × 5.5`, `requires_six = false`), tự cộng dồn đầy đủ các chiêu nhỏ hơn chứa trong nó (`Tứ Hoa Hợp Tụ`, `Tam Hoa Tụ Đỉnh`, `Song Kích Hợp`, `Song Kích`).
+- **Cổ Vật mới `Cổ Vật Lưu Chuyển` (`co_vat_doi_bai` trong `scripts/data/relics.gd`, `scripts/core/game_state.gd`):**
+  - Bậc Xanh lá: mỗi lượt cộng thêm **+1 lần đổi bài** (`effective_redraw_gain_per_turn()`).
+- **Tăng tỉ lệ ra lá `1 sao` ở thưởng chọn bài (`scripts/core/rewards.gd`):**
+  - Màn 1 thường: `50%` ra lá `1★`; Màn 2+: `56%` `1★` / `12%` `2★`; Tinh anh/Boss: `60%` `1★` / `20%` `2★`. Phần 3 thưởng chọn bài hiển thị trực tiếp lá bài thu nhỏ `_build_mini_card` kèm nhãn sao & Công.
+- **Tinh chỉnh vị trí số trên lá bài (`scripts/ui/main.gd`):**
+  - Số Thức & icon góc trái trên dời **lên trên `15px` và sang trái `15px`** để ôm sát góc.
+  - Nhãn `+5` / `+10`... góc trên phải lá có sao dời **sang trái `15px`**, giữ nguyên chiều ngang (`y`).
+- **Hiện lá bài vừa được Cổ Ngữ nâng cấp & Làm mới toàn bộ UI + Nhịp Thăng tiến Võ học (`scripts/core/game_state.gd`, `scripts/ui/main.gd`):**
+  - `apply_blessing()` trả về thông tin lá bài bị tác động (`Hồi Nguyên`, `Lá Nguyên Tố`, `Song Thần Thông`) và mở ngay popup `_show_blessing_card_popup()` hiển thị lá bài phóng to `1.36×` + nổ hạt vàng.
+  - Giao diện **Thăng Tiến Võ Học** (`_rebuild_mastery_panel()`) chuyển sang **lưới lá bài thu nhỏ phân nhóm theo hệ vũ khí & Thức** giống hệt Chồng rút / Chồng bỏ, bấm trực tiếp vào lá bài để chọn.
+  - **Nhắc nhở khi lên cấp & Khóa nhịp dùng:** Khi lên cấp EXP sẽ thông báo nhắc rõ ràng; Thăng tiến Võ học **chỉ mở quyền sử dụng ở giai đoạn sau khi nhận thưởng và hạ gục Boss** (`_can_use_mastery_now`), kèm nút **`Bỏ qua (để dành lượt sau) → Mở bản đồ`** để người chơi tích điểm tăng dồn ở các ải sau.
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
-- `tests/run_tests.gd`: **68 passed, 0 failed** (bao gồm test mới cho `find_optimal_selection()`, thưởng không rơi Thần Thông, trần 2 Thần Thông, `+5` Công/sao, và `Bậc Thầy Võ Thuật` +50%).
+- `tests/run_tests.gd`: **72 passed, 0 failed** (bao gồm 4 test mới cho `Ngũ Hoa Bách Hợp`, `Cổ Vật Lưu Chuyển` +1 đổi bài, tỉ lệ thưởng 1★ Màn 1 và `apply_blessing` trả về thông tin lá bài).
 - Smoke cảnh chính 30 frame (`--quit-after 30`): **EXIT 0**, 0 lỗi parse/runtime.
 - Kiểm tra thị giác & nhịp chuột trực tiếp trên Windows: chờ người dùng kiểm chứng qua shortcut.

@@ -41,6 +41,20 @@ File nhật ký chỉnh sửa: `workspace/poker-roguelite-changelog.md`
 
 ---
 
+## Ý tưởng 4 — Ghi chú bổ sung sau test giao diện & Hợp Chiêu (2026-12-14)
+
+- **1. Thêm Hợp Chiêu `Ngũ Hoa Bách Hợp`:** Combo 5 lá cùng Thức (ví dụ: 5 lá Thức 5, bao gồm cả trường hợp có Thần Thông biến thành cùng Thức đó; thuộc nhóm Bách Hoa Tụ Hợp).
+- **2. Thêm Cổ Vật `+1 lần đổi bài mỗi lượt`:** Tăng số lượt đổi bài cộng thêm mỗi turn thêm +1.
+- **3. Tăng tỉ lệ ra lá `1 sao` ở thưởng chọn bài:** Thưởng chọn bài thường xuyên ra lá `1★` hơn so với hiện tại.
+- **4. Tinh chỉnh vị trí số góc trái trên lá bài:** Dời con số (và icon góc trái trên) lên trên `15px` và sang trái `15px` để gọn vào góc, hết bị rời rạc.
+- **5. Tinh chỉnh vị trí số `+5` / `+10`... góc trên phải lá có sao:** Dời sang trái `15px`, giữ nguyên chiều ngang (cùng hàng ngang).
+- **6. Hiện lá bài khi được thăng cấp từ Cổ Ngữ:** Khi một lá bài nào đó được thăng cấp từ Cổ Ngữ, hiển thị rõ chính lá bài đó lên màn hình để người chơi biết lá nào vừa được nâng.
+- **7. Giao diện Thăng tiến Võ học hiển thị lá bài thu nhỏ:** Phần chọn lá để Thăng tiến Võ học phải hiển thị dạng lưới lá bài thu nhỏ trực quan tương tự popup Chồng bài rút / Chồng bài bỏ (không dùng nút text đơn điệu).
+- **8. Nhịp sử dụng & nhắc nhở Thăng tiến Võ học:** Nhắc nhở người chơi khi lên cấp; **chỉ được dùng Thăng tiến ở giai đoạn sau khi nhận thưởng và sau khi hạ gục Boss**; người chơi có thể **bỏ qua để dành** lượt sau tăng dồn.
+- Trạng thái: **đã triển khai hoàn tất vào game (2026-12-14, xem `docs/changelog/0077`).**
+
+---
+
 ## Cách dùng file này
 
 - Ngài ghi thêm ý tưởng mới thì Tiểu nhân thêm vào đây, không lẫn vào file thiết kế chính.

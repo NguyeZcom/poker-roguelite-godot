@@ -16,7 +16,7 @@ const GROUP_ORDER: Array[String] = ["kich_tho", "lien_kich", "bach_hoa", "linh_k
 const GROUP_DESCRIPTIONS := {
 	"kich_tho": "Nhóm tổ hợp Đôi — nền tảng kích hoạt thường xuyên nhất.\nĐặc trưng: kết hợp các cặp lá cùng Thức.\nGồm: Đơn Kích · Song Kích · Song Kích Hợp · Tam Kích Liên Hợp (6 lá).",
 	"lien_kich": "Nhóm chuỗi Thức liên tiếp — dễ mở nhịp combo mạnh.\nĐặc trưng: các lá có Thức nối tiếp nhau (1→4, 2→5, 1→5).\nGồm: Tứ Liên Thức · Ngũ Liên Thức.",
-	"bach_hoa": "Nhóm tụ nhiều lá cùng Thức — trục sát thương bùng nổ.\nĐặc trưng: gom 3–4 lá cùng Thức (hoặc 3+2 / 3+3 / 4+2).\nGồm: Tam Hoa Tụ Đỉnh · Tam Hoa Song Đỉnh · Tứ Hoa Hợp Tụ · Tam Hoa Song Linh (6 lá) · Hoa Hợp Song Tụ (6 lá).",
+	"bach_hoa": "Nhóm tụ nhiều lá cùng Thức — trục sát thương bùng nổ.\nĐặc trưng: gom 3–5 lá cùng Thức (hoặc 3+2 / 3+3 / 4+2).\nGồm: Tam Hoa Tụ Đỉnh · Tam Hoa Song Đỉnh · Tứ Hoa Hợp Tụ · Ngũ Hoa Bách Hợp · Tam Hoa Song Linh (6 lá) · Hoa Hợp Song Tụ (6 lá).",
 	"linh_khi": "Nhóm đồng nhất Vũ khí — sát thương đỉnh điểm hiếm gặp.\nĐặc trưng: 4–6 lá cùng hệ Kiếm / Quyền / Ám Khí.\nGồm: Tứ Tượng Bình Nguyên · Ngũ Khí Triều Nguyên · Lục Đạo Thiên Nguyên (6 lá).",
 }
 
@@ -45,6 +45,11 @@ var _card_detail_box: VBoxContainer
 var _pile_panel: PanelContainer
 var _pile_box: VBoxContainer
 var _pile_panel_kind := ""
+var _blessing_card_popup: PanelContainer
+var _blessing_card_box: VBoxContainer
+var _can_use_mastery_now := false
+var _mastery_return_to_map := false
+var _last_battle_was_boss := false
 
 var _resource_box: HBoxContainer
 var _gold_label: Label
@@ -328,10 +333,10 @@ func _build_ui() -> void:
 	_mastery_level_icons.add_theme_constant_override("separation", 2)
 	_mastery_level_icons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	exp_row.add_child(_mastery_level_icons)
-	_mastery_button = _button("", "Bấm để dùng điểm Tinh Thông Võ Học khắc lên 1 lá bài.", 16)
-	_mastery_button.custom_minimum_size = Vector2(132, 28)
+	_mastery_button = _button("", "Thăng tiến Võ học — chỉ dùng ở giai đoạn sau khi nhận thưởng hoặc hạ gục Boss (có thể để dành).", 16)
+	_mastery_button.custom_minimum_size = Vector2(138, 28)
 	_mastery_button.visible = false
-	_mastery_button.pressed.connect(_open_mastery_panel)
+	_mastery_button.pressed.connect(func() -> void: _open_mastery_panel(false))
 	var mbtn_hbox := HBoxContainer.new()
 	mbtn_hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
 	mbtn_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -789,12 +794,47 @@ func _build_panels() -> void:
 	_place(_reward_panel, 560, 220, 800, 620)
 
 	_mastery_panel = PanelContainer.new()
+	var mastery_style := StyleBoxFlat.new()
+	mastery_style.bg_color = Color(0.11, 0.10, 0.09, 0.97)
+	mastery_style.border_color = Color(0.92, 0.78, 0.42, 0.96)
+	mastery_style.set_border_width_all(2)
+	mastery_style.set_corner_radius_all(10)
+	mastery_style.content_margin_left = 20
+	mastery_style.content_margin_right = 20
+	mastery_style.content_margin_top = 16
+	mastery_style.content_margin_bottom = 16
+	_mastery_panel.add_theme_stylebox_override("panel", mastery_style)
+	var mastery_scroll := ScrollContainer.new()
+	mastery_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mastery_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_mastery_box = VBoxContainer.new()
-	_mastery_box.add_theme_constant_override("separation", 10)
-	_mastery_panel.add_child(_mastery_box)
+	_mastery_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mastery_box.add_theme_constant_override("separation", 12)
+	mastery_scroll.add_child(_mastery_box)
+	_mastery_panel.add_child(mastery_scroll)
 	_mastery_panel.visible = false
-	_mastery_panel.z_index = 42
-	_place(_mastery_panel, 460, 200, 1000, 640)
+	_mastery_panel.z_index = 46
+	_place(_mastery_panel, 430, 150, 1060, 760)
+
+	# Popup hiển thị trực quan lá bài vừa được thăng cấp / khắc hiệu ứng từ Cổ Ngữ.
+	_blessing_card_popup = PanelContainer.new()
+	var bpop_style := StyleBoxFlat.new()
+	bpop_style.bg_color = Color(0.11, 0.10, 0.09, 0.98)
+	bpop_style.border_color = Color(0.96, 0.82, 0.42, 1.0)
+	bpop_style.set_border_width_all(2)
+	bpop_style.set_corner_radius_all(10)
+	bpop_style.content_margin_left = 24
+	bpop_style.content_margin_right = 24
+	bpop_style.content_margin_top = 20
+	bpop_style.content_margin_bottom = 20
+	_blessing_card_popup.add_theme_stylebox_override("panel", bpop_style)
+	_blessing_card_box = VBoxContainer.new()
+	_blessing_card_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_blessing_card_box.add_theme_constant_override("separation", 12)
+	_blessing_card_popup.add_child(_blessing_card_box)
+	_blessing_card_popup.visible = false
+	_blessing_card_popup.z_index = 65
+	_place(_blessing_card_popup, 710, 240, 500, 480)
 
 	_build_item_overlays()
 
@@ -1071,6 +1111,7 @@ func _refresh() -> void:
 	_mastery_exp_text.text = "Cấp %d · %d/%d" % [
 		state.mastery_level, state.mastery_exp, state.current_exp_requirement()]
 	_mastery_button.visible = state.pending_mastery_points > 0
+	_mastery_button.modulate = Color(1.0, 1.0, 1.0, 1.0) if _can_use_mastery_now else Color(0.75, 0.78, 0.75, 0.85)
 	for child in _mastery_level_icons.get_children():
 		child.queue_free()
 	if state.mastery_level > 0 and _ui_textures.has("btn_thang_tien_green"):
@@ -1082,10 +1123,10 @@ func _refresh() -> void:
 		if _ui_textures.has("btn_thang_tien_green"):
 			for _pt in range(mini(state.pending_mastery_points, 5)):
 				_mastery_btn_icons.add_child(_icon_rect(_ui_textures["btn_thang_tien_green"], Vector2(18, 18)))
-			_mastery_btn_label.text = "Thăng tiến"
+			_mastery_btn_label.text = "Thăng tiến" if _can_use_mastery_now else "Để dành (%d)" % state.pending_mastery_points
 		else:
 			_mastery_btn_label.text = "✦ Thăng tiến (%d)" % state.pending_mastery_points
-		_mastery_button.custom_minimum_size = Vector2(116 + mini(state.pending_mastery_points, 5) * 20, 28)
+		_mastery_button.custom_minimum_size = Vector2(138 + mini(state.pending_mastery_points, 5) * 20, 28)
 	_gold_label.text = "%d" % state.gold if _ui_textures.has("res_gold") else "🪙 %d" % state.gold
 	_than_vat_label.text = "%d" % state.than_vat if _ui_textures.has("res_than_vat") else "💎 %d" % state.than_vat
 	_linh_hon_label.text = "%d" % state.linh_hon if _ui_textures.has("res_linh_hon") else "🔮 %d" % state.linh_hon
@@ -1238,8 +1279,11 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 	var weapon_sym: String = "❖" if rank_val == 0 else String(PRDeck.SUIT_SYMBOLS[suit_val])
 	var num_font := 54 if _fan_hand_layout else 48
 	var icon_font := 42 if _fan_hand_layout else 38
-	var corner_x := 30.0 if _fan_hand_layout else 26.0
-	var corner_y := 42.0 if _fan_hand_layout else 38.0
+	var base_corner_x := 30.0 if _fan_hand_layout else 26.0
+	var base_corner_y := 42.0 if _fan_hand_layout else 38.0
+	# Số & icon góc trái trên dời lên trên 15px và sang trái 15px để ôm sát góc, hết rời rạc.
+	var corner_x := base_corner_x - 15.0
+	var corner_y := base_corner_y - 15.0
 	var base_display_num := 10 if rank_val == 0 else rank_val
 	var num_lbl := _label(str(base_display_num), num_font, suit_ink)
 	num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1266,7 +1310,7 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 	# - Lá Thần Thông (rank 0): 1 icon cực to ở chính giữa lá bài.
 	_add_card_center_pips(card_root, rank_val, suit_val, suit_ink, card_size)
 
-	# Nếu là lá thường có Công cộng thêm (từ sao +5/sao hoặc Tinh Thông): hiển thị +X ở góc trên bên phải ngang hàng con số góc trái trên.
+	# Nếu là lá thường có Công cộng thêm (+5/+10...): dời sang trái 15px, giữ nguyên chiều ngang (y).
 	var extra_pwr := PRDeck.card_extra_power(card)
 	if rank_val != 0 and extra_pwr > 0:
 		var sb_font := 30 if _fan_hand_layout else 26
@@ -1275,7 +1319,7 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 		sb_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		sb_lbl.add_theme_constant_override("outline_size", 4)
 		sb_lbl.add_theme_color_override("font_outline_color", Color(1.0, 0.98, 0.90, 0.94))
-		sb_lbl.position = Vector2(card_size.x - corner_x - 74.0, corner_y + 6.0)
+		sb_lbl.position = Vector2(card_size.x - base_corner_x - 89.0, base_corner_y + 6.0)
 		sb_lbl.size = Vector2(72, 42)
 		sb_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_root.add_child(sb_lbl)
@@ -1283,7 +1327,7 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 	# Nếu là lá Thần Thông: góc trên bên phải (ngang hàng số 10) hiện thân phận biến hình kèm sương khói mờ ảo.
 	var wild_badge: Dictionary = {}
 	if int(card.get("rank", 0)) == 0:
-		wild_badge = _create_wild_morph_badge(card_size, corner_x, corner_y)
+		wild_badge = _create_wild_morph_badge(card_size, base_corner_x, corner_y)
 		card_root.add_child(wild_badge["root"])
 
 	# Lớp 4: Khung thẻ tên (CHỈ HIỆN KHI HOVER vào thẻ, có animation trượt + fade).
@@ -2359,63 +2403,208 @@ func _refresh_map() -> void:
 
 # ---------------------------------------------------------------- Tinh Thông UI
 
-func _open_mastery_panel() -> void:
+func _open_mastery_panel(return_to_map: bool = false) -> void:
+	if not _can_use_mastery_now:
+		_status_label.text = "✦ Thăng tiến Võ học chỉ dùng ở giai đoạn sau khi nhận thưởng hoặc hạ gục Boss (hiện đang để dành %d điểm)." % state.pending_mastery_points
+		return
+	_mastery_return_to_map = return_to_map
 	_mastery_selected_deck_idx = -1
 	_mastery_choices = []
 	_rebuild_mastery_panel()
 	_mastery_panel.visible = true
 
 
+func _close_mastery_panel_and_continue() -> void:
+	_mastery_panel.visible = false
+	_hide_combo_tooltip()
+	if _mastery_return_to_map:
+		_mastery_return_to_map = false
+		_finish_post_reward_to_map()
+
+
+func _finish_post_reward_to_map() -> void:
+	_can_use_mastery_now = false
+	if _last_battle_was_boss:
+		_last_battle_was_boss = false
+		state.advance_act()
+		_status_label.text = "Hạ gục Boss! Tiến sang Màn %d." % state.act
+	_refresh_map()
+	_map_panel.visible = true
+	_refresh()
+
+
 func _rebuild_mastery_panel() -> void:
 	for child in _mastery_box.get_children():
 		child.queue_free()
-	_mastery_box.add_child(_label(
-		"Tinh Thông Võ Học (còn %d điểm)" % state.pending_mastery_points,
+	_hide_combo_tooltip()
+
+	var hdr_row := HBoxContainer.new()
+	hdr_row.add_theme_constant_override("separation", 10)
+	if _ui_textures.has("btn_thang_tien_green"):
+		hdr_row.add_child(_icon_rect(_ui_textures["btn_thang_tien_green"], Vector2(30, 30)))
+	hdr_row.add_child(_label(
+		"Thăng Tiến Võ Học (còn %d điểm)" % state.pending_mastery_points,
 		28, Color(1.0, 0.90, 0.55)))
+	_mastery_box.add_child(hdr_row)
+
 	if state.pending_mastery_points <= 0:
-		var close_btn := _button("Đóng", "", 22)
-		close_btn.pressed.connect(func() -> void: _mastery_panel.visible = false)
+		_mastery_box.add_child(_label("Đã sử dụng hết điểm Thăng tiến hiện có.", 20, Color(0.86, 0.88, 0.84)))
+		var close_btn := _button("Tiếp tục: mở bản đồ" if _mastery_return_to_map else "Đóng", "", 22)
+		close_btn.pressed.connect(_close_mastery_panel_and_continue)
 		_mastery_box.add_child(close_btn)
 		return
+
 	if _mastery_selected_deck_idx < 0:
-		_mastery_box.add_child(_label("Bước 1: Chọn 1 lá bài trong bộ bài để thăng tiến:", 22, Color(0.95, 0.94, 0.90)))
-		var grid := GridContainer.new()
-		grid.columns = 4
-		grid.add_theme_constant_override("h_separation", 8)
-		grid.add_theme_constant_override("v_separation", 8)
-		for idx in range(state.deck_cards.size()):
-			var c: Dictionary = state.deck_cards[idx]
-			var btn := _button("%s (Công %d)" % [PRDeck.card_label(c), PRDeck.card_power(c)],
-				PRDeck.card_full_name(c), 18)
-			btn.custom_minimum_size = Vector2(210, 48)
-			btn.pressed.connect(func() -> void:
-				_mastery_selected_deck_idx = idx
-				_mastery_choices = state.generate_mastery_choices(state.deck_cards[idx])
-				_rebuild_mastery_panel())
-			grid.add_child(btn)
-		_mastery_box.add_child(grid)
+		_mastery_box.add_child(_label(
+			"Bước 1: Bấm trực tiếp vào 1 lá bài trong bộ bài để thăng tiến (hoặc bấm Để dành lượt sau):",
+			19, Color(0.90, 0.92, 0.86)))
+		# Hiển thị dạng lưới lá bài thu nhỏ phân nhóm theo hệ vũ khí & Thức, giống hệt Chồng rút / Chồng bỏ.
+		var groups := [
+			{"key": PRDeck.SUIT_KIEM, "label": "⚔ Kiếm", "color": PRDeck.SUIT_COLORS[PRDeck.SUIT_KIEM]},
+			{"key": PRDeck.SUIT_QUYEN, "label": "✊ Quyền", "color": PRDeck.SUIT_COLORS[PRDeck.SUIT_QUYEN]},
+			{"key": PRDeck.SUIT_AM_KHI, "label": "✦ Ám Khí", "color": PRDeck.SUIT_COLORS[PRDeck.SUIT_AM_KHI]},
+			{"key": PRDeck.SUIT_NONE, "label": "❖ Thần Thông", "color": PRDeck.WILD_COLOR},
+		]
+		for g in groups:
+			var suit_key := int(g["key"])
+			var entries: Array = []
+			for idx in range(state.deck_cards.size()):
+				var card: Dictionary = state.deck_cards[idx]
+				var s := PRDeck.SUIT_NONE if int(card.get("rank", 0)) == 0 else int(card.get("suit", 0))
+				if s == suit_key:
+					entries.append({"idx": idx, "card": card})
+			if entries.is_empty():
+				continue
+			entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				var ca: Dictionary = a["card"]
+				var cb: Dictionary = b["card"]
+				var ra := int(ca.get("rank", 0))
+				var rb := int(cb.get("rank", 0))
+				if ra != rb:
+					return ra < rb
+				return PRDeck.card_power(ca) < PRDeck.card_power(cb))
+
+			_mastery_box.add_child(_label("%s (%d lá)" % [String(g["label"]), entries.size()], 19, Color(0.95, 0.92, 0.80)))
+			var flow := HFlowContainer.new()
+			flow.add_theme_constant_override("h_separation", 12)
+			flow.add_theme_constant_override("v_separation", 12)
+			for entry in entries:
+				var deck_idx := int(entry["idx"])
+				var card: Dictionary = entry["card"]
+				var mini_card := _build_mini_card(card)
+				var click_btn := Button.new()
+				click_btn.flat = true
+				click_btn.focus_mode = Control.FOCUS_NONE
+				click_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				click_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
+				var buffs := _card_buff_lines(card)
+				var chip_desc := ("\n".join(buffs) if not buffs.is_empty() else "Chưa khắc cổ ngữ / Tinh Thông.") + "\nBấm để chọn thăng tiến lá này."
+				var r_val := int(card.get("rank", 0))
+				var s_val := int(card.get("suit", 0))
+				_attach_hover_tooltip(click_btn, "◈ " + PRDeck.card_full_name(card), chip_desc,
+					"◇ " + ("Vạn năng" if r_val == 0 else String(PRDeck.SUIT_NAMES[clampi(s_val, 0, PRDeck.WEAPON_COUNT - 1)])),
+					"⚔ %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 0))], "top")
+				click_btn.pressed.connect(func() -> void:
+					_hide_combo_tooltip()
+					_mastery_selected_deck_idx = deck_idx
+					_mastery_choices = state.generate_mastery_choices(state.deck_cards[deck_idx])
+					_rebuild_mastery_panel())
+				mini_card.add_child(click_btn)
+				flow.add_child(mini_card)
+			_mastery_box.add_child(flow)
 	else:
 		var c: Dictionary = state.deck_cards[_mastery_selected_deck_idx]
 		_mastery_box.add_child(_label(
 			"Bước 2: Chọn 1 trong 3 hướng Tinh Thông cho %s (Công %d):" % [
 				PRDeck.card_full_name(c), PRDeck.card_power(c)],
-			22, Color(0.95, 0.94, 0.90)))
+			21, Color(0.95, 0.94, 0.90)))
+		var step2_row := HBoxContainer.new()
+		step2_row.add_theme_constant_override("separation", 20)
+		var card_holder := Control.new()
+		card_holder.custom_minimum_size = Vector2(150, 228)
+		var preview_mini := _build_mini_card(c)
+		preview_mini.scale = Vector2(1.36, 1.36)
+		card_holder.add_child(preview_mini)
+		step2_row.add_child(card_holder)
+
+		var choices_col := VBoxContainer.new()
+		choices_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		choices_col.add_theme_constant_override("separation", 10)
 		for choice in _mastery_choices:
-			var btn := _button("%s — %s" % [choice["name"], choice["description"]], "", 20)
+			var btn := _button("%s — %s" % [choice["name"], choice["description"]], "", 19)
 			btn.pressed.connect(func() -> void:
 				state.apply_mastery_choice(_mastery_selected_deck_idx, choice)
+				AudioMan.play_sfx("reward")
 				_mastery_selected_deck_idx = -1
 				_mastery_choices = []
-				if state.pending_mastery_points <= 0:
-					_mastery_panel.visible = false
-				else:
-					_rebuild_mastery_panel()
 				_status_label.text = "Đã khắc Tinh Thông: %s!" % String(choice["name"])
-				_refresh())
-			_mastery_box.add_child(btn)
-	var cancel_btn := _button("Để sau", "Đóng bảng, giữ lại điểm Tinh Thông.", 20)
-	cancel_btn.pressed.connect(func() -> void: _mastery_panel.visible = false)
+				_refresh()
+				if state.pending_mastery_points <= 0:
+					_close_mastery_panel_and_continue()
+				else:
+					_rebuild_mastery_panel())
+			choices_col.add_child(btn)
+		var back_btn := _button("← Chọn lá bài khác", "Quay lại danh sách lá bài.", 18)
+		back_btn.pressed.connect(func() -> void:
+			_mastery_selected_deck_idx = -1
+			_rebuild_mastery_panel())
+		choices_col.add_child(back_btn)
+		step2_row.add_child(choices_col)
+		_mastery_box.add_child(step2_row)
+
+	var cancel_text := "Bỏ qua — Để dành lượt sau (%d điểm) → Mở bản đồ" % state.pending_mastery_points \
+		if _mastery_return_to_map else "Để dành lượt sau (giữ lại %d điểm)" % state.pending_mastery_points
+	var cancel_btn := _button(cancel_text, "Bỏ qua lần này, giữ nguyên điểm Thăng tiến để tăng dồn ở lần sau.", 20)
+	cancel_btn.pressed.connect(_close_mastery_panel_and_continue)
 	_mastery_box.add_child(cancel_btn)
+
+
+func _show_blessing_card_popup(info: Dictionary) -> void:
+	for child in _blessing_card_box.get_children():
+		child.queue_free()
+	var card: Dictionary = info.get("card", {})
+	if card.is_empty():
+		return
+	var bname := String(info.get("blessing_name", "Cổ Ngữ"))
+	var summary := String(info.get("summary", "Đã nâng cấp lá bài!"))
+	var title := _label("✦ %s" % bname, 26, Color(1.0, 0.90, 0.52))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_blessing_card_box.add_child(title)
+
+	var center := CenterContainer.new()
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(150, 228)
+	var mini := _build_mini_card(card)
+	mini.scale = Vector2(1.36, 1.36)
+	holder.add_child(mini)
+	center.add_child(holder)
+	_blessing_card_box.add_child(center)
+
+	var name_lbl := _label("%s (Công %d · %d★)" % [
+		PRDeck.card_full_name(card), PRDeck.card_power(card), int(card.get("star_tier", 0))],
+		21, Color(0.98, 0.96, 0.90))
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_blessing_card_box.add_child(name_lbl)
+
+	var desc_lbl := _label(summary, 18, Color(0.72, 0.95, 0.72))
+	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_blessing_card_box.add_child(desc_lbl)
+
+	var ok_btn := _button("Đã hiểu", "", 22)
+	ok_btn.pressed.connect(func() -> void:
+		_blessing_card_popup.visible = false
+		_hide_combo_tooltip())
+	_blessing_card_box.add_child(ok_btn)
+
+	_blessing_card_popup.visible = true
+	_blessing_card_popup.pivot_offset = _blessing_card_popup.size * 0.5
+	_blessing_card_popup.scale = Vector2(0.84, 0.84)
+	_blessing_card_popup.modulate.a = 0.0
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_blessing_card_popup, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_blessing_card_popup, "modulate:a", 1.0, 0.18)
+	Fx.burst(_blessing_card_popup.position + _blessing_card_popup.size * 0.5, "gold", 22)
+	AudioMan.play_sfx("reward")
 
 
 # ---------------------------------------------------------------- actions
@@ -2770,6 +2959,9 @@ func _on_play_pressed() -> void:
 	if bool(result["enemy_defeated"]):
 		await get_tree().create_timer(0.55).timeout
 		var exp_msg := " (+%d EXP Tinh Thông)" % int(result.get("exp_gained", 0))
+		var lv_gained := int(result.get("mastery_levels_gained", 0))
+		if lv_gained > 0:
+			exp_msg += " · ✦ LÊN CẤP THĂNG TIẾN (+%d điểm — dùng sau khi nhận thưởng hoặc để dành)!" % lv_gained
 		_status_label.text = "Thắng trận!" + exp_msg
 		Fx.reward_burst(Vector2(960, 420))
 		AudioMan.play_sfx("reward")
@@ -3045,7 +3237,7 @@ func _build_mini_card(card: Dictionary) -> Control:
 	var chip_desc := "\n".join(buffs) if not buffs.is_empty() else "Chưa khắc cổ ngữ / Tinh Thông."
 	_attach_hover_tooltip(root, "◈ " + PRDeck.card_full_name(card), chip_desc,
 		"◇ " + ("Vạn năng" if rank_val == 0 else String(PRDeck.SUIT_NAMES[clampi(suit_val, 0, PRDeck.WEAPON_COUNT - 1)])),
-		"⚔ %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 1))], "top")
+		"⚔ %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 0))], "top")
 	return root
 
 
@@ -3074,6 +3266,8 @@ func _on_consumable_pressed(item_id: String, slot_index: int = -1) -> void:
 
 func _on_map_node_pressed(node: Dictionary) -> void:
 	_map_panel.visible = false
+	_can_use_mastery_now = false
+	_last_battle_was_boss = false
 	var max_col := int(state.map_data.get("column_count", 9)) - 1
 	state.map_column = mini(state.map_column + 1, max_col)
 	match String(node["type"]):
@@ -3093,7 +3287,7 @@ func _on_map_node_pressed(node: Dictionary) -> void:
 			_status_label.text = "Rương: nhận cổ vật %s" % String(relic["name"])
 		"statue":
 			state.pending_mastery_points += 1
-			_status_label.text = "Tượng võ học: nhận ngay 1 điểm Tinh Thông Võ Học!"
+			_status_label.text = "Tượng võ học: nhận +1 điểm Thăng Tiến Võ Học (dùng sau khi nhận thưởng hoặc để dành)!"
 		"black_market":
 			var cards := PRRewards.generate_card_options(state.rng, 1, state.act)
 			if state.gold >= 30 and not cards.is_empty():
@@ -3122,8 +3316,11 @@ func _on_map_node_pressed(node: Dictionary) -> void:
 			state.hp = mini(state.max_hp, state.hp + heal)
 			_status_label.text = "Trại nghỉ: hồi 30%% máu tối đa (+%d HP)." % heal
 		"event":
-			state.gain_mastery_exp(int(PRGameState.EXP_BY_SOURCE["event"]))
-			_status_label.text = "Sự kiện: +30 EXP Tinh Thông Võ Học!"
+			var ev_lv := state.gain_mastery_exp(int(PRGameState.EXP_BY_SOURCE["event"]))
+			if ev_lv > 0:
+				_status_label.text = "Sự kiện: +30 EXP · ✦ Lên cấp Thăng Tiến (+%d điểm — dùng sau khi nhận thưởng hoặc để dành)!" % ev_lv
+			else:
+				_status_label.text = "Sự kiện: +30 EXP Tinh Thông Võ Học!"
 		_:
 			state.start_battle(PREnemies.MONSTER_POOL[0])
 	selected.clear()
@@ -3133,6 +3330,8 @@ func _on_map_node_pressed(node: Dictionary) -> void:
 func _show_reward() -> void:
 	var tier := String(state.enemy.get("tier", "monster"))
 	var is_elite := tier == "elite"
+	_last_battle_was_boss = tier == "boss"
+	_can_use_mastery_now = false
 	_pending_reward = PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act)
 	if tier == "elite" or tier == "boss":
 		var relic_pool := PRRelics.available_pool(
@@ -3164,10 +3363,12 @@ func _rebuild_reward_panel() -> void:
 			var blessing_button := _button("Cổ ngữ: " + String(blessing["name"]),
 				String(blessing["description"]), 22)
 			blessing_button.pressed.connect(func() -> void:
-				state.apply_blessing(String(blessing["id"]))
+				var affected := state.apply_blessing(String(blessing["id"]))
 				_reward_part1_done = true
 				_rebuild_reward_panel()
-				_refresh())
+				_refresh()
+				if not affected.is_empty():
+					_show_blessing_card_popup(affected))
 			_reward_box.add_child(blessing_button)
 		var heal_button := _button("Hồi %d HP" % int(_pending_reward["heal_amount"]),
 			"Hồi máu ngay (150–250 HP).", 22)
@@ -3197,17 +3398,35 @@ func _rebuild_reward_panel() -> void:
 	if not _reward_part3_done:
 		_reward_box.add_child(_label("Phần 3 — chọn 1 trong 3 lá bài mới (trần 25 lá):", 22, Color(0.95, 0.94, 0.90)))
 		var card_row := HBoxContainer.new()
-		card_row.add_theme_constant_override("separation", 12)
+		card_row.add_theme_constant_override("separation", 18)
 		for card in _pending_reward["card_options"]:
-			var card_button := _button("%s\nCông %d" % [PRDeck.card_label(card), PRDeck.card_power(card)],
-				"Thêm lá này vào bộ bài (hoặc kho lưu trữ nếu đủ 25 lá).", 24)
-			card_button.custom_minimum_size = Vector2(170, 180)
-			card_button.pressed.connect(func() -> void:
+			var card_col := VBoxContainer.new()
+			card_col.alignment = BoxContainer.ALIGNMENT_CENTER
+			card_col.add_theme_constant_override("separation", 6)
+			var mini_card := _build_mini_card(card)
+			var click_btn := Button.new()
+			click_btn.flat = true
+			click_btn.focus_mode = Control.FOCUS_NONE
+			click_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			click_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
+			var r_val := int(card.get("rank", 0))
+			var s_val := int(card.get("suit", 0))
+			_attach_hover_tooltip(click_btn, "◈ " + PRDeck.card_full_name(card),
+				"Bấm để thêm lá bài này vào bộ bài (hoặc kho lưu trữ nếu đủ 25 lá).",
+				"◇ " + ("Vạn năng" if r_val == 0 else String(PRDeck.SUIT_NAMES[clampi(s_val, 0, PRDeck.WEAPON_COUNT - 1)])),
+				"⚔ %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 0))], "top")
+			click_btn.pressed.connect(func() -> void:
+				_hide_combo_tooltip()
 				state.add_card_to_deck(card)
 				_reward_part3_done = true
 				_rebuild_reward_panel()
 				_refresh())
-			card_row.add_child(card_button)
+			mini_card.add_child(click_btn)
+			card_col.add_child(mini_card)
+			var cap_lbl := _label("%d★ · Công %d" % [int(card.get("star_tier", 0)), PRDeck.card_power(card)], 16, Color(0.96, 0.90, 0.68))
+			cap_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			card_col.add_child(cap_lbl)
+			card_row.add_child(card_col)
 		_reward_box.add_child(card_row)
 		var skip3 := _button("Bỏ qua lá mới: +%d vàng" % int(_pending_reward["skip_gold"]),
 			"Nhận thêm vàng.", 22)
@@ -3218,11 +3437,27 @@ func _rebuild_reward_panel() -> void:
 			_refresh())
 		_reward_box.add_child(skip3)
 	if _reward_part1_done and _reward_part3_done:
-		var continue_button := _button("Đi tiếp: mở bản đồ",
-			"Chọn nút tiếp theo trên bản đồ Màn %d." % state.act, 26)
-		continue_button.pressed.connect(func() -> void:
-			_reward_panel.visible = false
-			_refresh_map()
-			_map_panel.visible = true
-			_refresh())
-		_reward_box.add_child(continue_button)
+		# Giai đoạn sau khi nhận thưởng (và hạ gục Boss): mở quyền dùng Thăng tiến Võ học!
+		_can_use_mastery_now = true
+		if state.pending_mastery_points > 0:
+			var reminder_text := "✦ Bạn đang có %d điểm Thăng tiến Võ học! Dùng ngay bây giờ hoặc bỏ qua để dành lượt sau." % state.pending_mastery_points
+			_reward_box.add_child(_label(reminder_text, 20, Color(0.55, 0.95, 0.62)))
+			var mastery_now_btn := _button("✦ Thăng tiến Võ học ngay (%d điểm)" % state.pending_mastery_points,
+				"Chọn lá bài trong bộ bài để khắc Tinh Thông.", 24)
+			mastery_now_btn.pressed.connect(func() -> void:
+				_reward_panel.visible = false
+				_open_mastery_panel(true))
+			_reward_box.add_child(mastery_now_btn)
+			var skip_mastery_btn := _button("Bỏ qua (để dành lượt sau) → Mở bản đồ",
+				"Giữ nguyên %d điểm Thăng tiến sang lần sau." % state.pending_mastery_points, 22)
+			skip_mastery_btn.pressed.connect(func() -> void:
+				_reward_panel.visible = false
+				_finish_post_reward_to_map())
+			_reward_box.add_child(skip_mastery_btn)
+		else:
+			var continue_button := _button("Đi tiếp: mở bản đồ",
+				"Chọn nút tiếp theo trên bản đồ Màn %d." % state.act, 26)
+			continue_button.pressed.connect(func() -> void:
+				_reward_panel.visible = false
+				_finish_post_reward_to_map())
+			_reward_box.add_child(continue_button)

@@ -1,6 +1,6 @@
 class_name PRHandEvaluator
 extends RefCounted
-## Nhận diện TẤT CẢ 14 Hợp Chiêu kích hoạt từ các lá đã chọn (hỗ trợ 5/5 và 6/6).
+## Nhận diện TẤT CẢ 15 Hợp Chiêu kích hoạt từ các lá đã chọn (hỗ trợ 5/5 và 6/6).
 ## NGUỒN: docs/he-thong-kiem-quyen-am-khi.md mục 8, 9, 13, 14.
 ##
 ## Luật đã chốt:
@@ -140,6 +140,7 @@ static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 
 	# --- Bách Hoa Tụ Hợp & Kích Thổ Sinh Cơ ---
 	var ranks_by_count := _ranks_sorted_by_count_then_power(cards, by_rank)
+	var ngu := _indices_for_count(by_rank, ranks_by_count, 5)
 	var tu := _indices_for_count(by_rank, ranks_by_count, 4)
 	var sam_ranks := _ranks_with_min_count(cards, by_rank, 3)
 	var pair_ranks := _ranks_with_min_count(cards, by_rank, 2)
@@ -152,6 +153,8 @@ static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 		_add(result, locked, _make_instance("hoa_hop_song_tu", cards, quads_pair))
 	if double_trips.size() == 6:
 		_add(result, locked, _make_instance("tam_hoa_song_linh", cards, double_trips))
+	if ngu.size() >= 5:
+		_add(result, locked, _make_instance("ngu_hoa_bach_hop", cards, _best_n_of_rank(cards, ngu, 5)))
 	if tu.size() >= 4:
 		_add(result, locked, _make_instance("tu_hoa_hop_tu", cards, _best_n_of_rank(cards, tu, 4)))
 	if full_house.size() == 5:

@@ -75,6 +75,9 @@ const USER_RELICS := [
 		"source": "user", "numbers_temporary": true,
 		"kind": "group_mult", "group": "linh_khi", "amount": 0.5,
 		"description": "Linh Khí Quy Nguyên +0.5 hệ số."},
+	{"id": "co_vat_doi_bai", "name": "Cổ Vật Lưu Chuyển", "tier": "green",
+		"source": "user", "kind": "redraw_per_turn", "amount": 1,
+		"description": "Mỗi lượt được cộng thêm +1 lần đổi bài."},
 	# Dòng Cổ Vật Tam Hợp (chốt 2026-12-13: Tam Hợp là Cổ Vật; bậc Tam Liên/Tứ Phúc/Ngũ Thánh
 	# chỉ rơi ở Tinh anh / Boss và chỉ mở khóa sau khi đã có Tam Hợp Song Bội trên người).
 	{"id": "tam_hop_song_boi", "name": "Tam Hợp Song Bội", "tier": "green",
@@ -145,6 +148,16 @@ static func tam_hop_level(relic_ids: Array) -> int:
 
 static func has_tam_hop_song_boi(relic_ids: Array) -> bool:
 	return relic_ids.has("tam_hop_song_boi") or tam_hop_level(relic_ids) >= 1
+
+
+## Tổng số lượt đổi bài cộng thêm mỗi lượt từ các cổ vật đang đeo.
+static func extra_redraws_per_turn(relic_ids: Array) -> int:
+	var extra := 0
+	for relic_id in relic_ids:
+		var relic := get_relic(String(relic_id))
+		if String(relic.get("kind", "")) == "redraw_per_turn":
+			extra += int(relic.get("amount", 0))
+	return extra
 
 
 ## Pool cổ vật được phép xuất hiện.

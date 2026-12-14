@@ -165,6 +165,10 @@ func add_card_to_deck(card: Dictionary) -> bool:
 	return false
 
 
+func effective_redraw_gain_per_turn() -> int:
+	return redraw_gain_per_turn + PRRelics.extra_redraws_per_turn(relic_ids)
+
+
 func start_battle(enemy_id: String) -> void:
 	enemy = PREnemies.get_enemy(enemy_id)
 	enemy_hp = int(enemy["max_hp"])
@@ -175,7 +179,7 @@ func start_battle(enemy_id: String) -> void:
 	discard_pile = []
 	hand = []
 	turn_number = 1
-	redraws_left = mini(redraw_cap, redraw_gain_per_turn)
+	redraws_left = mini(redraw_cap, effective_redraw_gain_per_turn())
 	guaranteed_crit_next = false
 	shield_layers = []
 	player_stacks = PRStatusEffects.empty_stacks()
@@ -555,7 +559,7 @@ func _enemy_act() -> Dictionary:
 
 func _start_next_turn() -> void:
 	turn_number += 1
-	redraws_left = mini(redraw_cap, redraws_left + redraw_gain_per_turn)
+	redraws_left = mini(redraw_cap, redraws_left + effective_redraw_gain_per_turn())
 	var expired := PRStatusEffects.expire_shield(shield_layers)
 	shield_layers = expired["layers"]
 	var enemy_expired := PRStatusEffects.expire_shield(enemy_shield_layers)
@@ -580,12 +584,15 @@ func _locked_combo_ids() -> Array:
 
 
 ## Áp dụng cổ ngữ nhận được (phần thưởng / tượng võ học).
-func apply_blessing(blessing_id: String) -> void:
+## Trả về Dictionary thông tin lá bài vừa được thăng cấp/khắc (hoặc {} nếu cổ ngữ không tác động lên lá cụ thể).
+func apply_blessing(blessing_id: String) -> Dictionary:
 	if blessing_ids.has(blessing_id) and blessing_id != "hoi_mau_la_10":
-		return
+		return {}
 	if not blessing_ids.has(blessing_id):
 		blessing_ids.append(blessing_id)
 	var blessing := PRBlessings.get_blessing(blessing_id)
+	var affected_card: Dictionary = {}
+	var effect_summary := ""
 	match String(blessing.get("kind", "")):
 		"card_heal_blessing":
 			# Khắc chúc phúc hồi máu 10% (hoặc nâng lên 15% -> 20%) lên 1 lá bài.
@@ -593,22 +600,41 @@ func apply_blessing(blessing_id: String) -> void:
 				var cur := float(card.get("heal_blessing_pct", 0.0))
 				if cur <= 0.0:
 					card["heal_blessing_pct"] = 0.10
+					affected_card = card
+					effect_summary = "Khắc Hồi Nguyên: hồi máu 10% sát thương của lá"
 					break
 				elif cur < 0.15:
 					card["heal_blessing_pct"] = 0.15
+					affected_card = card
+					effect_summary = "Nâng Hồi Nguyên: hồi máu 15% sát thương của lá"
 					break
 				elif cur < 0.20:
 					card["heal_blessing_pct"] = 0.20
+					affected_card = card
+					effect_summary = "Nâng Hồi Nguyên tối đa: hồi máu 20% sát thương của lá"
 					break
 		"add_card":
-			add_card_to_deck(PRDeck.make_than_thong())
+			var new_card := PRDeck.make_than_thong()
+			add_card_to_deck(new_card)
+			affected_card = new_card
+			effect_summary = "Thêm vào bộ bài: Thần Thông (Vạn năng)"
 		"element_card":
 			if not deck_cards.is_empty():
 				var i := rng.randi_range(0, deck_cards.size() - 1)
-				deck_cards[i]["element"] = PRStatusEffects.ELEMENTS[rng.randi_range(0, 2)]
+				var elem := String(PRStatusEffects.ELEMENTS[rng.randi_range(0, 2)])
+				deck_cards[i]["element"] = elem
+				affected_card = deck_cards[i]
+				effect_summary = "Khắc nguyên tố %s lên lá bài" % String(PRStatusEffects.ELEMENT_NAMES.get(elem, elem))
 		"shield_multiplier":
 			shield_multiplier += float(blessing["amount"])
 		"shield_duration":
 			shield_duration_bonus += int(blessing["amount"])
 		"shield_at_turn_start":
 			shield_at_turn_start += int(blessing["amount"])
+	if not affected_card.is_empty():
+		return {
+			"blessing_name": String(blessing.get("name", blessing_id)),
+			"card": affected_card,
+			"summary": effect_summary,
+		}
+	return {}

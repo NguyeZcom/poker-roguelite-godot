@@ -1,6 +1,6 @@
 class_name PRComboData
 extends RefCounted
-## Bảng dữ liệu 14 Hợp Chiêu (4 nhóm vòng đời, không ghi chữ "Cụm").
+## Bảng dữ liệu 15 Hợp Chiêu (4 nhóm vòng đời, không ghi chữ "Cụm").
 ## NGUỒN: docs/he-thong-kiem-quyen-am-khi.md mục 9 & 13 (chốt 2026-12-13).
 ## Một bảng điểm duy nhất dùng cả game; 4 chiêu 6 lá chỉ kích khi tung đủ 6 lá.
 
@@ -21,7 +21,7 @@ const GROUP_NAMES := {
 const DISPLAY_ORDER: Array[String] = [
 	"don_kich", "song_kich", "song_kich_hop", "tam_kich_lien_hop",
 	"tu_lien_thuc", "ngu_lien_thuc",
-	"tam_hoa_tu_dinh", "tam_hoa_song_dinh", "tu_hoa_hop_tu", "tam_hoa_song_linh", "hoa_hop_song_tu",
+	"tam_hoa_tu_dinh", "tam_hoa_song_dinh", "tu_hoa_hop_tu", "ngu_hoa_bach_hop", "tam_hoa_song_linh", "hoa_hop_song_tu",
 	"tu_tuong_binh_nguyen", "ngu_khi_trieu_nguyen", "luc_dao_thien_nguyen",
 ]
 
@@ -75,6 +75,11 @@ const COMBOS := {
 		"name": "Tứ Hoa Hợp Tụ", "group": GROUP_BACH_HOA,
 		"base_points": 80, "base_mult": 4.0, "requires_six": false,
 		"description": "4 Lá cùng Thức\n(Ví dụ: 4⚔    4✊    4✦    4⚔)",
+	},
+	"ngu_hoa_bach_hop": {
+		"name": "Ngũ Hoa Bách Hợp", "group": GROUP_BACH_HOA,
+		"base_points": 140, "base_mult": 5.5, "requires_six": false,
+		"description": "5 Lá cùng Thức\n(Ví dụ: 5⚔    5✊    5✦    5⚔    5✊)",
 	},
 	"tam_hoa_song_linh": {
 		"name": "Tam Hoa Song Linh", "group": GROUP_BACH_HOA,
