@@ -8,9 +8,9 @@ const PREVIEW_RANDOM_STAR_TIERS := false
 
 const GROUP_ICONS := {
 	"kich_tho": {"symbol": "◈", "color": Color(0.76, 0.52, 0.28)},   # Nâu đất (Thổ)
-	"lien_kich": {"symbol": "❖", "color": Color(0.36, 0.82, 0.98)},  # Xanh dương/cyan
-	"bach_hoa": {"symbol": "✿", "color": Color(0.32, 0.88, 0.48)},   # Xanh lá (Bách Hoa)
-	"linh_khi": {"symbol": "✦", "color": Color(0.74, 0.46, 0.96)},   # Tím (Linh Khí)
+	"lien_kich": {"symbol": "❖", "color": Color(0.32, 0.88, 0.48)},  # Xanh lá (Khai Diệp — giữ nguyên!)
+	"bach_hoa": {"symbol": "✿", "color": Color(0.36, 0.82, 0.98)},   # Xanh dương/cyan (Bách Hoa)
+	"linh_khi": {"symbol": "✦", "color": Color(0.86, 0.48, 0.96)},   # Tím (Linh Khí)
 }
 const GROUP_ORDER: Array[String] = ["kich_tho", "lien_kich", "bach_hoa", "linh_khi"]
 const GROUP_DESCRIPTIONS := {
@@ -669,12 +669,13 @@ func _build_combo_table() -> void:
 			var grp_id_captured := last_group
 			grp_panel.mouse_entered.connect(func() -> void:
 				var gtex: Texture2D = _ui_textures.get("group_" + grp_id_captured, null)
+				var gcol: Color = GROUP_ICONS.get(grp_id_captured, {"color": Color(1.0, 0.91, 0.56)})["color"]
 				_show_unified_tooltip(
 					String(PRComboData.GROUP_NAMES.get(grp_id_captured, grp_id_captured)),
 					"◇ Nhóm Hợp Chiêu",
 					"",
 					String(GROUP_DESCRIPTIONS.get(grp_id_captured, "")),
-					grp_panel, "left", gtex)
+					grp_panel, "left", gtex, gcol)
 				_combo_tooltip_panel.position.x = maxf(16.0, _combo_panel.global_position.x - _combo_tooltip_panel.size.x - 14.0))
 			grp_panel.mouse_exited.connect(_hide_combo_tooltip)
 			box.add_child(grp_panel)
@@ -1482,13 +1483,15 @@ func _wrap_text_lines(text: String, font: Font, font_size: int, max_w: float) ->
 
 
 func _show_unified_tooltip(title: String, subtitle: String, stats: String, body: String,
-		anchor: Control, prefer_side: String = "auto", icon_tex: Texture2D = null) -> void:
+		anchor: Control, prefer_side: String = "auto", icon_tex: Texture2D = null,
+		title_color: Color = Color(1.0, 0.91, 0.56)) -> void:
 	if not is_instance_valid(_combo_tooltip_panel) or not is_instance_valid(anchor):
 		return
 	if _combo_tooltip_icon:
 		_combo_tooltip_icon.texture = icon_tex
 		_combo_tooltip_icon.visible = icon_tex != null
 	_combo_tooltip_title.text = title
+	_combo_tooltip_title.add_theme_color_override("font_color", title_color)
 	_combo_tooltip_title.visible = title != ""
 	_combo_tooltip_group.text = subtitle
 	_combo_tooltip_group.visible = subtitle != ""
@@ -1656,12 +1659,13 @@ func _show_combo_tooltip(data: Dictionary, row: Control) -> void:
 	var base_mult := float(data["base_mult"])
 	var base_total := int(round(float(base_pts) * base_mult))
 	var gtex: Texture2D = _ui_textures.get("group_" + grp, null)
+	var gcol: Color = GROUP_ICONS.get(grp, {"color": Color(1.0, 0.91, 0.56)})["color"]
 	_show_unified_tooltip(
 		String(data["name"]) if gtex else ("◈ %s" % String(data["name"])),
 		"◇ %s" % group_name,
 		"⚔ %d = %d × %.1f" % [base_total, base_pts, base_mult],
 		String(data.get("description", "")),
-		row, "left", gtex)
+		row, "left", gtex, gcol)
 	# Căn sát bên trái Bảng Hợp Chiêu (không đè lên bảng).
 	var tip_size := _combo_tooltip_panel.size
 	_combo_tooltip_panel.position.x = maxf(16.0, _combo_panel.global_position.x - tip_size.x - 14.0)
@@ -2031,9 +2035,10 @@ func _show_preview_line_tooltip(line: Dictionary, tam_mult: int, anchor: Control
 	if tam_mult > 1:
 		desc += "\nĐang kích Tam Hợp ×%d tổng sát thương." % tam_mult
 	var gtex: Texture2D = _ui_textures.get("group_" + grp, null)
+	var gcol: Color = ginfo.get("color", Color(1.0, 0.91, 0.56))
 	_show_unified_tooltip(
 		String(line.get("name", "")) if gtex else ("%s %s" % [String(ginfo["symbol"]), String(line.get("name", ""))]),
-		"◇ %s" % group_name, formula, desc, anchor, "top", gtex)
+		"◇ %s" % group_name, formula, desc, anchor, "top", gtex, gcol)
 
 
 ## Hiện icon đại diện từng cụm combo trên đầu lá bài (chống chớp tắt + animation pop-in mượt).
@@ -2122,10 +2127,11 @@ func _show_group_combo_tooltip(grp: String, grp_combos: Array, anchor: Control) 
 		var data := PRComboData.get_combo(String(combo["id"]))
 		desc_lines.append("• %s: %s" % [String(combo["name"]), String(data.get("description", "")).replace("\n", " / ")])
 	var gtex: Texture2D = _ui_textures.get("group_" + grp, null)
+	var gcol: Color = ginfo.get("color", Color(1.0, 0.91, 0.56))
 	_show_unified_tooltip(
 		group_name if gtex else ("%s %s" % [String(ginfo["symbol"]), group_name]),
 		"Đang kích %d chiêu" % grp_combos.size(),
-		"\n".join(stat_lines), "\n".join(desc_lines), anchor, "top", gtex)
+		"\n".join(stat_lines), "\n".join(desc_lines), anchor, "top", gtex, gcol)
 
 
 func _on_card_hover(index: int, entered: bool, card_root: Control) -> void:

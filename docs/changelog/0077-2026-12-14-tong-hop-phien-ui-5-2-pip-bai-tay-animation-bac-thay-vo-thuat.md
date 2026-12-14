@@ -44,7 +44,7 @@
   - Phóng to icon trên Tooltip lên **`46×46`** (>+30%).
 - **Icon Combo không khung & Màu nhóm chuẩn:**
   - Bỏ hoàn toàn khung viền hình chữ nhật ở **tất cả** icon combo: thanh preview giữa `52×52` (nâng lên `y = 548`), trên đầu lá bài `38×38` (`y = -46`, >+30%), Bảng Hợp Chiêu `28×28` kèm hover vào tiêu đề nhóm mở Unified Tooltip giới thiệu chi tiết.
-  - Đổi đúng màu 4 nhóm: **Kích Thổ** nâu đất, **Liên Kích** xanh dương/cyan, **Bách Hoa** xanh lá, **Linh Khí** tím.
+  - Đồng bộ chuẩn màu **cả icon PNG lẫn text** cho 4 nhóm: **Kích Thổ** nâu đất, **Liên Kích Khai Diệp** xanh lá (giữ nguyên), **Bách Hoa** xanh dương/cyan (`group_bach_hoa.png` đổi sang hoa xanh dương), **Linh Khí** tím (`group_linh_khi.png` đổi sang xoáy tím).
 - **Animation chọn bài mượt & Chuỗi đếm số giãn cách đều (×2) + Chém từng phát theo từng chiêu:**
   - Trượt mượt lá bài lên/xuống (`0.24s`) khi chọn/bỏ chọn (`_apply_selection_animations()`, không `queue_free()` gây chớp tắt) + pop-in icon combo mượt (`0.26–0.28s`).
   - Mỗi khi bấm **`Ra Chiêu!`** (luôn chạy bất kể bật hay tắt `"Tự tính sát thương"`): chạy `_play_per_combo_attack_sequence()` lần lượt từ trái sang phải qua từng Hợp Chiêu — đếm số giãn cách đều **10 nấc trong `0.5s`** (tốc độ ×2), nháy sáng Cổ Vật có ảnh hưởng (kể cả `Bậc Thầy Võ Thuật` & `Tam Hợp`) → Hero lao lên **chém quái 1 phát đúng sát thương chiêu đó** (tụt máu/giáp quái từng nhát) → reset về `0` rồi mới sang chiêu tiếp theo.
