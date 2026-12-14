@@ -104,6 +104,11 @@
     - Thêm **`Hỗn Nguyên Diệt Thế`** (`130 × 5.2`) cho **5 lá cùng Vũ khí đủ Thức 1 đến 5** (cộng dồn đủ cả 5 chiêu chứa trong nó). Đủ 100% 16 Hợp Chiêu trên 4 nhóm.
     - Bảng **Chọn Chúc Phúc** không còn cố định Hồi máu + Tăng máu tối đa mà bốc ngẫu nhiên xác suất cân bằng 3 khối từ toàn bộ bể (`tất cả Cổ Ngữ chưa sở hữu` + `Hồi máu` + `Tăng máu tối đa`).
 
+  - **Dọn sạch toàn bộ các mục còn sót từ đầu phiên (`scripts/ui/main.gd`, `scripts/core/hand_evaluator.gd`, `docs/ideas.md`):**
+    - Thêm animation sáng viền xanh ngọc + nảy cho **Đá Cổ Ngữ** (`_update_active_blessing_highlight`) ngay từ lúc chọn bài khi có Cổ Ngữ kích hoạt.
+    - Hover vào Cổ vật đang đeo hoặc Cổ ngữ thưởng hiện thẳng phần cộng thêm **`(+10)` / `(+0.5)`** ngay trên dòng Bảng Hợp Chiêu.
+    - Đồng bộ dời tọa độ số góc trái trên & `+5` cho lá bài thu nhỏ (`_build_mini_card`); bấm ngoài popup tự tắt cho cả `_map_panel` & `_blessing_card_popup`; thay sạch chữ `"vàng"` còn sót ở Chợ đen/Cửa hàng bằng biểu tượng `🪙`; sửa `"14 Hợp Chiêu"` → `"16 Hợp Chiêu"`; đổi sạch toàn bộ tên hàm nội bộ còn dính chữ Poker trong `hand_evaluator.gd` và tiêu đề `docs/ideas.md` sang thuần Võ Thuật.
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
 - `tests/run_tests.gd`: **88 passed, 0 failed** (bổ sung test `Ngũ Khí Triều Nguyên` 5 cùng Vũ khí, `Hỗn Nguyên Diệt Thế` 5 cùng Vũ khí đủ 1–5 và 3 khối Chúc Phúc ngẫu nhiên cân bằng).

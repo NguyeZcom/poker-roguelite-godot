@@ -1,6 +1,6 @@
 extends Control
 ## Cảnh chính — khung giao diện PC 1920x1080 đến 2560x1440.
-## Hệ thống Kiếm / Quyền / Ám Khí — Màn 1 (2001 HP, 16 lá khởi đầu, 14 Hợp Chiêu,
+## Hệ thống Kiếm / Quyền / Ám Khí — Màn 1 (2001 HP, 16 lá khởi đầu, 16 Hợp Chiêu,
 ## Tinh Thông Võ Học, bản đồ 9 nút, 4 ô vật phẩm góc trái trên có tooltip viền).
 
 ## Luật thật: mặc định mọi lá đều 1 sao khung trắng; chỉ bài thưởng xịn / nâng cấp mới lên 2..5 sao.
@@ -508,7 +508,7 @@ func _build_ui() -> void:
 		if not _combo_panel.visible:
 			_hide_combo_tooltip())
 	_place(_combo_toggle_button, 1560, 18, 188, 46)
-	_help_button = _button("?", "Võ Học Toàn Thư: Kiếm/Quyền/Ám Khí, 14 Hợp Chiêu, Cổ vật, Cổ ngữ, Tinh Thông & Bản đồ.", 24)
+	_help_button = _button("?", "Võ Học Toàn Thư: Kiếm/Quyền/Ám Khí, 16 Hợp Chiêu, Cổ vật, Cổ ngữ, Tinh Thông & Bản đồ.", 24)
 	_help_button.custom_minimum_size = Vector2(50, 46)
 	if _ui_textures.has("btn_help"):
 		_help_button.text = ""
@@ -1092,6 +1092,13 @@ func _input(event: InputEvent) -> void:
 		if not in_pile and not in_draw and not in_disc:
 			_pile_panel.visible = false
 			_pile_panel_kind = ""
+	if _blessing_card_popup and _blessing_card_popup.visible:
+		if not _blessing_card_popup.get_global_rect().has_point(pos):
+			_blessing_card_popup.visible = false
+			_hide_combo_tooltip()
+	if _map_panel and _map_panel.visible and state.enemy_hp > 0:
+		if not _map_panel.get_global_rect().has_point(pos):
+			_map_panel.visible = false
 
 
 func _build_settings_panel() -> void:
@@ -1872,6 +1879,7 @@ func _update_preview_and_highlights() -> void:
 	_refresh_card_combo_icons(eval_indices, preview)
 	_refresh_wild_morph_badges(eval_indices, preview)
 	_update_active_relic_highlights(preview)
+	_update_active_blessing_highlight(preview)
 
 	if selected.is_empty():
 		var full_shield := PRStatusEffects.shield_from_unplayed(state.hand, state.shield_multiplier)
@@ -2403,15 +2411,21 @@ func _show_card_detail_popup(card: Dictionary) -> void:
 func _preview_hover_combo_delta(combo_id: String, grp: String) -> Dictionary:
 	var add_pts := 0
 	var add_mult := 0.0
+	var shown_pts := 0
+	var shown_mult := 0.0
 	var highlight := false
 	if _hover_preview_blessing_id != "":
 		var bl := PRBlessings.get_blessing(_hover_preview_blessing_id)
 		var bkind := String(bl.get("kind", ""))
 		if bkind == "group_mult" and String(bl.get("group", "")) == grp:
-			add_mult += float(bl.get("amount", 0.0))
+			var am := float(bl.get("amount", 0.0))
+			add_mult += am
+			shown_mult += am
 			highlight = true
 		elif bkind == "combo_points_all":
-			add_pts += int(bl.get("amount", 0))
+			var ap := int(bl.get("amount", 0))
+			add_pts += ap
+			shown_pts += ap
 			highlight = true
 		elif bkind == "la_don_cao" and combo_id == "don_kich":
 			highlight = true
@@ -2419,12 +2433,66 @@ func _preview_hover_combo_delta(combo_id: String, grp: String) -> Dictionary:
 		var rl := PRRelics.get_relic(_hover_preview_relic_id)
 		var rkind := String(rl.get("kind", ""))
 		if rkind == "combo_points_all":
+			shown_pts += int(rl.get("amount", 0))
 			highlight = true
 		elif rkind == "combo_mult" and String(rl.get("combo_id", "")) == combo_id:
+			shown_mult += float(rl.get("amount", 0.0))
 			highlight = true
 		elif rkind == "group_mult" and String(rl.get("group", "")) == grp:
+			shown_mult += float(rl.get("amount", 0.0))
 			highlight = true
-	return {"add_pts": add_pts, "add_mult": add_mult, "highlight": highlight}
+	return {
+		"add_pts": add_pts,
+		"add_mult": add_mult,
+		"shown_pts": shown_pts,
+		"shown_mult": shown_mult,
+		"highlight": highlight,
+	}
+
+
+func _update_active_blessing_highlight(preview: Dictionary) -> void:
+	if not is_instance_valid(_stone_button):
+		return
+	var active := false
+	var lines: Array = preview.get("lines", [])
+	var cards: Array = preview.get("cards", [])
+	if not lines.is_empty():
+		if state.blessing_ids.has("sanh_mult"):
+			for ln in lines:
+				if String(ln.get("group", "")) == PRComboData.GROUP_LIEN_KICH:
+					active = true
+					break
+		if not active and state.blessing_ids.has("la_don_cao"):
+			for ln in lines:
+				if String(ln.get("id", "")) == "don_kich":
+					active = true
+					break
+		if not active:
+			for c in cards:
+				if float(c.get("heal_blessing_pct", 0.0)) > 0.0:
+					active = true
+					break
+	if not active and int(preview.get("shield_gain", 0)) > 0:
+		if state.blessing_ids.has("shield_multiplier") or state.blessing_ids.has("shield_duration"):
+			active = true
+	if active:
+		var glow := StyleBoxFlat.new()
+		glow.bg_color = Color(0.10, 0.28, 0.20, 0.55)
+		glow.border_color = Color(0.38, 0.98, 0.62, 0.98)
+		glow.set_border_width_all(3)
+		glow.set_corner_radius_all(12)
+		_stone_button.add_theme_stylebox_override("normal", glow)
+		if is_instance_valid(_stone_view):
+			_stone_view.modulate = Color(1.25, 1.38, 1.22, 1.0)
+			_stone_view.pivot_offset = _stone_view.size * 0.5
+			var tw := create_tween().bind_node(_stone_view)
+			tw.tween_property(_stone_view, "scale", Vector2(1.07, 1.07), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(_stone_view, "scale", Vector2(1.03, 1.03), 0.14)
+	else:
+		_stone_button.remove_theme_stylebox_override("normal")
+		if is_instance_valid(_stone_view):
+			_stone_view.modulate = Color.WHITE
+			_stone_view.scale = Vector2.ONE
 
 
 func _update_active_relic_highlights(preview: Dictionary) -> void:
@@ -2514,8 +2582,16 @@ func _refresh_combo_highlights(preview: Dictionary) -> void:
 		var disp_pts := maxi(0, int(eff["effective_points"]) + int(hov["add_pts"]))
 		var disp_mult := maxf(0.1, float(eff["effective_mult"]) + float(hov["add_mult"]))
 		var is_hover_hl := bool(hov["highlight"])
-		pow_lbl.text = str(disp_pts)
-		mult_lbl.text = "×%.1f" % disp_mult
+		var shown_pts := int(hov.get("shown_pts", 0))
+		var shown_mult := float(hov.get("shown_mult", 0.0))
+		if is_hover_hl and shown_pts > 0:
+			pow_lbl.text = "%d(+%d)" % [disp_pts, shown_pts]
+		else:
+			pow_lbl.text = str(disp_pts)
+		if is_hover_hl and shown_mult > 0.001:
+			mult_lbl.text = "×%.1f(+%.1f)" % [disp_mult, shown_mult]
+		else:
+			mult_lbl.text = "×%.1f" % disp_mult
 		var is_boss_locked := state.boss_locked_combo_id == cid_str
 		var is_lit := active_ids.has(combo_id) and not is_boss_locked
 		var pow_col := Color(0.36, 0.96, 0.48) if pts_delta > 0 \
@@ -3498,20 +3574,20 @@ func _build_mini_card(card: Dictionary) -> Control:
 		var num_lbl := _label(str(rank_val), 22, suit_ink)
 		num_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		num_lbl.position = Vector2(12, 18)
+		num_lbl.position = Vector2(5, 11)
 		num_lbl.size = Vector2(30, 26)
 		num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(num_lbl)
 		if _ui_textures.has(suit_key):
 			var sr := _icon_rect(_ui_textures[suit_key], Vector2(18, 18))
-			sr.position = Vector2(18, 42)
+			sr.position = Vector2(11, 35)
 			root.add_child(sr)
 		else:
 			var sym := String(PRDeck.SUIT_SYMBOLS[clampi(suit_val, 0, PRDeck.WEAPON_COUNT - 1)])
 			var il := _label(sym, 18, suit_ink)
 			il.autowrap_mode = TextServer.AUTOWRAP_OFF
 			il.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			il.position = Vector2(12, 42)
+			il.position = Vector2(5, 35)
 			il.size = Vector2(30, 22)
 			il.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			root.add_child(il)
@@ -3523,7 +3599,7 @@ func _build_mini_card(card: Dictionary) -> Control:
 		sbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		sbl.add_theme_constant_override("outline_size", 3)
 		sbl.add_theme_color_override("font_outline_color", Color(1.0, 0.98, 0.90, 0.92))
-		sbl.position = Vector2(msize.x - 48.0, 20)
+		sbl.position = Vector2(msize.x - 55.0, 20)
 		sbl.size = Vector2(36, 20)
 		sbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(sbl)
@@ -3623,9 +3699,9 @@ func _on_map_node_pressed(node: Dictionary) -> void:
 			if state.gold >= 30 and not cards.is_empty():
 				state.gold -= 30
 				state.add_card_to_deck(cards[0])
-				_status_label.text = "Chợ đen: mua lá %s (-30 vàng)." % PRDeck.card_full_name(cards[0])
+				_status_label.text = "Chợ đen: mua lá %s (-30 🪙)." % PRDeck.card_full_name(cards[0])
 			else:
-				_status_label.text = "Chợ đen: không đủ 30 vàng để mua bài."
+				_status_label.text = "Chợ đen: không đủ 30 🪙 để mua bài."
 		"shop":
 			if state.gold >= 30:
 				var added := state.add_consumable({
@@ -3636,11 +3712,11 @@ func _on_map_node_pressed(node: Dictionary) -> void:
 				})
 				if added:
 					state.gold -= 30
-					_status_label.text = "Cửa hàng: mua Đan Hồi Máu (-30 vàng)."
+					_status_label.text = "Cửa hàng: mua Đan Hồi Máu (-30 🪙)."
 				else:
 					_status_label.text = "Cửa hàng: túi vật phẩm đã đầy (%d/%d ô)." % [state.consumables.size(), state.item_slot_count]
 			else:
-				_status_label.text = "Cửa hàng: không đủ 30 vàng."
+				_status_label.text = "Cửa hàng: không đủ 30 🪙."
 		"camp":
 			var heal := int(round(float(state.max_hp) * 0.30))
 			state.hp = mini(state.max_hp, state.hp + heal)

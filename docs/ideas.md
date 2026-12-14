@@ -1,4 +1,4 @@
-# Poker Roguelite — Ý tưởng để dành (tách riêng)
+# Hội Bài Thủ Rừng Nấm — Ý tưởng để dành (tách riêng)
 ## Hội Bài Thủ Rừng Nấm
 
 File này chỉ chứa ý tưởng Ngài ghi để sau moi ra dùng. Chưa làm, chưa đưa vào thiết kế chính, chưa đưa vào game, trừ khi Ngài bảo làm.

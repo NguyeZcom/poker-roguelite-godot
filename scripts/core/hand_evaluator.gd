@@ -119,27 +119,27 @@ static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 
 	# --- Linh Khí Quy Nguyên (đồng vũ khí) & Liên Kích Khai Diệp (sảnh) ---
 	# Quy chuẩn cộng dồn toàn game: Hợp Chiêu bậc cao kích hoạt luôn Hợp Chiêu bậc thấp chứa trong nó.
-	var flush_suit := _preferred_flush_suit(by_suit)
-	var sanh5 := _straight_indices(cards, by_rank, [1, 2, 3, 4, 5], flush_suit)
-	var sanh4 := _best_straight4(cards, by_rank, flush_suit)
-	var thung6 := _flush_indices(cards, by_suit, 6) if has_six else []
-	var hon_nguyen := _straight_flush5_indices(cards, by_suit)
-	var thung5 := _flush_indices(cards, by_suit, 5)
-	var thung4 := _flush_indices(cards, by_suit, 4)
+	var weapon_suit := _preferred_weapon_suit(by_suit)
+	var ngu_lien := _lien_thuc_indices(cards, by_rank, [1, 2, 3, 4, 5], weapon_suit)
+	var tu_lien := _best_tu_lien_thuc(cards, by_rank, weapon_suit)
+	var luc_dao := _dong_vu_khi_indices(cards, by_suit, 6) if has_six else []
+	var hon_nguyen := _hon_nguyen_indices(cards, by_suit)
+	var ngu_khi := _dong_vu_khi_indices(cards, by_suit, 5)
+	var tu_tuong := _dong_vu_khi_indices(cards, by_suit, 4)
 
-	if thung6.size() == 6:
-		_add(result, locked, _make_instance("luc_dao_thien_nguyen", cards, thung6))
+	if luc_dao.size() == 6:
+		_add(result, locked, _make_instance("luc_dao_thien_nguyen", cards, luc_dao))
 	if hon_nguyen.size() == 5:
 		_add(result, locked, _make_instance("hon_nguyen_diet_the", cards, hon_nguyen))
-	if thung5.size() == 5:
-		_add(result, locked, _make_instance("ngu_khi_trieu_nguyen", cards, thung5))
-	if thung4.size() == 4:
-		_add(result, locked, _make_instance("tu_tuong_binh_nguyen", cards, thung4))
+	if ngu_khi.size() == 5:
+		_add(result, locked, _make_instance("ngu_khi_trieu_nguyen", cards, ngu_khi))
+	if tu_tuong.size() == 4:
+		_add(result, locked, _make_instance("tu_tuong_binh_nguyen", cards, tu_tuong))
 
-	if sanh5.size() == 5:
-		_add(result, locked, _make_instance("ngu_lien_thuc", cards, sanh5))
-	if sanh4.size() == 4:
-		_add(result, locked, _make_instance("tu_lien_thuc", cards, sanh4))
+	if ngu_lien.size() == 5:
+		_add(result, locked, _make_instance("ngu_lien_thuc", cards, ngu_lien))
+	if tu_lien.size() == 4:
+		_add(result, locked, _make_instance("tu_lien_thuc", cards, tu_lien))
 
 	# --- Bách Hoa Tụ Hợp & Kích Thổ Sinh Cơ ---
 	var ranks_by_count := _ranks_sorted_by_count_then_power(cards, by_rank)
@@ -147,21 +147,21 @@ static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 	var tu := _indices_for_count(by_rank, ranks_by_count, 4)
 	var sam_ranks := _ranks_with_min_count(cards, by_rank, 3)
 	var pair_ranks := _ranks_with_min_count(cards, by_rank, 2)
-	var full_house := _full_house_indices(cards, by_rank)
-	var quads_pair := _quads_pair_indices(cards, by_rank) if has_six else []
-	var double_trips := _double_trips_indices(cards, by_rank) if has_six else []
+	var tam_song_dinh := _tam_hoa_song_dinh_indices(cards, by_rank)
+	var hoa_song_tu := _hoa_hop_song_tu_indices(cards, by_rank) if has_six else []
+	var tam_song_linh := _tam_hoa_song_linh_indices(cards, by_rank) if has_six else []
 
 	# Bách Hoa Tụ Hợp (bậc cao kích hoạt bậc thấp chứa trong nó)
-	if quads_pair.size() == 6:
-		_add(result, locked, _make_instance("hoa_hop_song_tu", cards, quads_pair))
-	if double_trips.size() == 6:
-		_add(result, locked, _make_instance("tam_hoa_song_linh", cards, double_trips))
+	if hoa_song_tu.size() == 6:
+		_add(result, locked, _make_instance("hoa_hop_song_tu", cards, hoa_song_tu))
+	if tam_song_linh.size() == 6:
+		_add(result, locked, _make_instance("tam_hoa_song_linh", cards, tam_song_linh))
 	if ngu.size() >= 5:
 		_add(result, locked, _make_instance("ngu_hoa_bach_hop", cards, _best_n_of_rank(cards, ngu, 5)))
 	if tu.size() >= 4:
 		_add(result, locked, _make_instance("tu_hoa_hop_tu", cards, _best_n_of_rank(cards, tu, 4)))
-	if full_house.size() == 5:
-		_add(result, locked, _make_instance("tam_hoa_song_dinh", cards, full_house))
+	if tam_song_dinh.size() == 5:
+		_add(result, locked, _make_instance("tam_hoa_song_dinh", cards, tam_song_dinh))
 	if not sam_ranks.is_empty():
 		var best_sam := _best_n_of_rank(cards, by_rank[sam_ranks[0]], 3)
 		_add(result, locked, _make_instance("tam_hoa_tu_dinh", cards, best_sam))
@@ -225,7 +225,7 @@ static func _best_n_of_rank(cards: Array, indices: Array, n: int,
 	return sorted.slice(0, mini(n, sorted.size()))
 
 
-static func _preferred_flush_suit(by_suit: Dictionary) -> int:
+static func _preferred_weapon_suit(by_suit: Dictionary) -> int:
 	var best_suit := -1
 	var best_count := 3
 	for suit in by_suit.keys():
@@ -274,7 +274,7 @@ static func _indices_for_count(by_rank: Dictionary, ranks: Array, count: int) ->
 	return []
 
 
-static func _full_house_indices(cards: Array, by_rank: Dictionary) -> Array:
+static func _tam_hoa_song_dinh_indices(cards: Array, by_rank: Dictionary) -> Array:
 	var best: Array = []
 	var best_points := -1
 	for sam_rank in by_rank.keys():
@@ -295,7 +295,7 @@ static func _full_house_indices(cards: Array, by_rank: Dictionary) -> Array:
 	return best
 
 
-static func _quads_pair_indices(cards: Array, by_rank: Dictionary) -> Array:
+static func _hoa_hop_song_tu_indices(cards: Array, by_rank: Dictionary) -> Array:
 	var best: Array = []
 	var best_points := -1
 	for quad_rank in by_rank.keys():
@@ -316,7 +316,7 @@ static func _quads_pair_indices(cards: Array, by_rank: Dictionary) -> Array:
 	return best
 
 
-static func _double_trips_indices(cards: Array, by_rank: Dictionary) -> Array:
+static func _tam_hoa_song_linh_indices(cards: Array, by_rank: Dictionary) -> Array:
 	var sam_ranks := _ranks_with_min_count(cards, by_rank, 3)
 	if sam_ranks.size() < 2:
 		return []
@@ -326,7 +326,7 @@ static func _double_trips_indices(cards: Array, by_rank: Dictionary) -> Array:
 	return indices
 
 
-static func _straight_indices(cards: Array, by_rank: Dictionary, sequence: Array,
+static func _lien_thuc_indices(cards: Array, by_rank: Dictionary, sequence: Array,
 		preferred_suit: int = -1) -> Array:
 	var indices: Array = []
 	for rank in sequence:
@@ -336,12 +336,12 @@ static func _straight_indices(cards: Array, by_rank: Dictionary, sequence: Array
 	return indices
 
 
-static func _best_straight4(cards: Array, by_rank: Dictionary,
+static func _best_tu_lien_thuc(cards: Array, by_rank: Dictionary,
 		preferred_suit: int = -1) -> Array:
 	var best: Array = []
 	var best_points := -1
 	for sequence in [[1, 2, 3, 4], [2, 3, 4, 5]]:
-		var indices := _straight_indices(cards, by_rank, sequence, preferred_suit)
+		var indices := _lien_thuc_indices(cards, by_rank, sequence, preferred_suit)
 		if indices.size() != 4:
 			continue
 		var pts := 0
@@ -353,7 +353,7 @@ static func _best_straight4(cards: Array, by_rank: Dictionary,
 	return best
 
 
-static func _flush_indices(cards: Array, by_suit: Dictionary, count: int) -> Array:
+static func _dong_vu_khi_indices(cards: Array, by_suit: Dictionary, count: int) -> Array:
 	var best: Array = []
 	var best_points := -1
 	for suit in by_suit.keys():
@@ -370,7 +370,7 @@ static func _flush_indices(cards: Array, by_suit: Dictionary, count: int) -> Arr
 
 
 ## Tìm 5 lá cùng 1 vũ khí và đủ cả 5 Thức (1..5) có tổng Công cao nhất (kể cả khi cầm 6 lá).
-static func _straight_flush5_indices(cards: Array, by_suit: Dictionary) -> Array:
+static func _hon_nguyen_indices(cards: Array, by_suit: Dictionary) -> Array:
 	var best: Array = []
 	var best_power := -1
 	for suit in by_suit.keys():
