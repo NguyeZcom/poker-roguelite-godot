@@ -1997,6 +1997,8 @@ func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary
 		dmg_text = "⚔ %d" % dmg_val
 		if tam_mult > 1:
 			dmg_text += "  (×%d)" % tam_mult
+		if bool(preview.get("all_five_used_active", false)):
+			dmg_text += "  (+50%)"
 	else:
 		dmg_text = "⚔ ?"
 	_preview_dmg_label = _label(dmg_text, 24, Color(1.0, 0.93, 0.62))
@@ -2571,6 +2573,8 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 				Color(1.0, 0.58, 0.36) if is_crit else Color(1.0, 0.93, 0.62))
 		_status_label.text = "%s (%d/%d)..." % [combo_name, idx + 1, count]
 		_pulse_matching_relics(line, played_cards)
+		if bool(result.get("all_five_used_active", false)) and _relic_slots.has("bac_thay_vo_thuat"):
+			_pulse_relic_node(_relic_slots["bac_thay_vo_thuat"])
 		if tam_mult > 1:
 			for rid in _relic_slots.keys():
 				if String(rid).begins_with("tam_hop_"):

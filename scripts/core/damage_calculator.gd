@@ -92,7 +92,21 @@ static func calculate(combos: Array, _cards: Array, options: Dictionary = {}) ->
 
 	var is_crit := bool(options.get("is_crit", false))
 	var crit_bonus := float(options.get("crit_damage_bonus", PRStatusEffects.DEFAULT_CRIT_DAMAGE_BONUS))
-	var total_before_shield := after_ice * (1.0 + crit_bonus) if is_crit else after_ice
+	var after_crit := after_ice * (1.0 + crit_bonus) if is_crit else after_ice
+
+	# Cổ vật Bậc Thầy Võ Thuật: khi đánh >= 5 lá và TẤT CẢ các lá đều nằm trong Hợp Chiêu thực sự -> +50% sát thương cuối.
+	var all_five_bonus := float(options.get("all_five_used_bonus", 0.0))
+	var all_five_active := false
+	if all_five_bonus > 0.0 and _cards.size() >= 5:
+		var used_in_combos := {}
+		for combo in combos:
+			if String(combo.get("id", "")) == "don_kich":
+				continue
+			for ci in combo.get("card_indices", []):
+				used_in_combos[int(ci)] = true
+		if used_in_combos.size() >= _cards.size():
+			all_five_active = true
+	var total_before_shield := after_crit * (1.0 + all_five_bonus) if all_five_active else after_crit
 
 	var rounded := int(round(total_before_shield))
 	var enemy_shield := maxi(0, int(options.get("enemy_shield", 0)))
@@ -110,6 +124,8 @@ static func calculate(combos: Array, _cards: Array, options: Dictionary = {}) ->
 		"ice_stacks": ice_stacks,
 		"after_ice": after_ice,
 		"is_crit": is_crit,
+		"all_five_used_active": all_five_active,
+		"all_five_used_bonus": all_five_bonus if all_five_active else 0.0,
 		"total_before_shield": rounded,
 		"shield_absorbed": absorbed,
 		"final_damage": rounded - absorbed,

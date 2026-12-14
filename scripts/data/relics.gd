@@ -27,6 +27,10 @@ const TIER_NAMES := {
 ## đánh dấu "numbers_temporary": true.
 ## ============================================================
 const USER_RELICS := [
+	{"id": "bac_thay_vo_thuat", "name": "Bậc Thầy Võ Thuật", "tier": "yellow",
+		"source": "user", "starter_only": true,
+		"kind": "all_five_used_mult", "amount": 0.50,
+		"description": "Tinh thông mọi loại võ thuật nhưng luôn trong trạng thái cuồng chiến. Khi dùng cả 5 Lá đều được sử dụng và nằm trong Hợp Chiêu thì tăng 50% sát thương cuối."},
 	{"id": "relic_high_cards", "name": "Cổ Vật Thức Cao", "tier": "white",
 		"source": "user", "numbers_temporary": true,
 		"kind": "card_category_points", "category": "high", "amount": 2,
@@ -153,7 +157,7 @@ static func available_pool(has_song_boi: bool, source_tier: String = "normal") -
 	var is_elite_or_boss := source_tier == "elite" or source_tier == "boss"
 	var out: Array = []
 	for relic in all_relics():
-		if bool(relic.get("idea_only", false)):
+		if bool(relic.get("idea_only", false)) or bool(relic.get("starter_only", false)):
 			continue
 		if bool(relic.get("elite_boss_only", false)) and not is_elite_or_boss:
 			continue
@@ -173,6 +177,7 @@ static func damage_options(relic_ids: Array, cards: Array) -> Dictionary:
 	var mult_by_combo := {}
 	var point_by_group := {}
 	var mult_by_group := {}
+	var all_five_used_bonus := 0.0
 	for relic_id in relic_ids:
 		var relic := get_relic(String(relic_id))
 		if relic.is_empty():
@@ -189,10 +194,13 @@ static func damage_options(relic_ids: Array, cards: Array) -> Dictionary:
 			"combo_points_all":
 				for combo_id in PRComboData.COMBOS.keys():
 					point_by_combo[combo_id] = int(point_by_combo.get(combo_id, 0)) + int(relic["amount"])
+			"all_five_used_mult":
+				all_five_used_bonus += float(relic.get("amount", 0.50))
 	return {
 		"card_point_bonus": card_bonus,
 		"point_bonus_by_combo": point_by_combo,
 		"mult_bonus_by_combo": mult_by_combo,
 		"point_bonus_by_group": point_by_group,
 		"mult_bonus_by_group": mult_by_group,
+		"all_five_used_bonus": all_five_used_bonus,
 	}

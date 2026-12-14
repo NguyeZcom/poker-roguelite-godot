@@ -97,7 +97,7 @@ func new_run() -> void:
 	item_slot_count = DEFAULT_ITEM_SLOTS
 	deck_cards = PRDeck.build_starting_deck()
 	storage_cards = []
-	relic_ids = []
+	relic_ids = ["bac_thay_vo_thuat"]  # Cổ vật mặc định lúc khởi đầu
 	blessing_ids = []
 	curse_ids = []
 	mastery_level = 0

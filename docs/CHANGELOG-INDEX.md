@@ -81,3 +81,4 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [79. [5.2 Art] Bộ asset Chibi Wuxia (Kiếm sĩ, HUD HP trên EXP, nút UI to) & Vẽ mới 4 icon combo không khung viền (2026-12-14)](changelog/0079-art-5-2-chibi-hero-hud-hp-tren-exp-va-4-icon-combo-khong-khung.md)
 - [80. Nhảy số giãn cách đều 1.0s/chiêu + Chém quái từng phát theo từng chiêu (2026-12-14)](changelog/0080-nhay-so-gian-cach-deu-1s-va-chem-quai-tung-phat-theo-tung-chieu.md)
 - [81. Lá bài thu nhỏ Chồng rút/bỏ, khóa Thần Thông thưởng thường, đếm x2, bỏ khung + lọc viền trắng icon combo & 1 sao mặc định (+5 Công/sao) (2026-12-14)](changelog/0081-la-bai-thu-nho-khoa-than-thong-dem-x2-icon-khong-khung-1-sao-mac-dinh.md)
+- [82. Thêm Cổ vật mặc định lúc khởi đầu: Bậc Thầy Võ Thuật (+50% sát thương cuối khi đủ 5 lá nằm trong Hợp Chiêu) (2026-12-14)](changelog/0082-co-vat-mac-dinh-bac-thay-vo-thuat.md)

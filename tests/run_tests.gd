@@ -275,10 +275,32 @@ func _test_act1_enemies_and_rewards() -> void:
 func _test_game_state_2001_exp_redraw_items() -> void:
 	var state := PRGameState.new(12345)
 	state.new_run()
-	_check("new run HP 2001, deck 16, map 9 columns",
+	_check("new run HP 2001, deck 16, map 9 columns, starter relic Bac Thay Vo Thuat",
 		state.hp == 2001 and state.max_hp == 2001
 		and state.deck_cards.size() == 16
-		and int(state.map_data["column_count"]) == 9)
+		and int(state.map_data["column_count"]) == 9
+		and state.relic_ids.has("bac_thay_vo_thuat"))
+	# Kiểm tra cổ vật khởi đầu Bậc Thầy Võ Thuật (+50% dmg cuối khi cả 5 lá đều nằm trong Hợp Chiêu).
+	state.hand = [
+		PRDeck.make_card(2, 0), PRDeck.make_card(2, 1),
+		PRDeck.make_card(3, 0), PRDeck.make_card(3, 1), PRDeck.make_card(3, 2),
+	]
+	var full5_with := state.preview([0, 1, 2, 3, 4])
+	state.relic_ids = []
+	var full5_without := state.preview([0, 1, 2, 3, 4])
+	state.relic_ids = ["bac_thay_vo_thuat"]
+	_check("Bac Thay Vo Thuat adds +50% final dmg when all 5 cards are in combos",
+		bool(full5_with.get("all_five_used_active", false))
+		and int(full5_with["total_before_shield"]) == int(round(float(full5_without["subtotal"]) * 1.5)),
+		"with=%d without_sub=%s" % [int(full5_with["total_before_shield"]), str(full5_without["subtotal"])])
+	# Nếu đánh 5 lá mà có lá thừa không nằm trong Hợp Chiêu -> KHÔNG kích Bậc Thầy Võ Thuật.
+	state.hand = [
+		PRDeck.make_card(5, 0), PRDeck.make_card(5, 1),
+		PRDeck.make_card(1, 0), PRDeck.make_card(2, 1), PRDeck.make_card(4, 2),
+	]
+	var spare5 := state.preview([0, 1, 2, 3, 4])
+	_check("Bac Thay Vo Thuat does NOT trigger if any of 5 cards is unused",
+		not bool(spare5.get("all_five_used_active", false)))
 	# Kinh nghiệm Tinh Thông: 5 quái (20) + 2 tinh anh (60) = 220 = đúng 2 cấp (100 + 120).
 	var lv := state.gain_mastery_exp(5 * 20 + 2 * 60)
 	_check("EXP 220 grants exactly 2 mastery levels (100+120)",
