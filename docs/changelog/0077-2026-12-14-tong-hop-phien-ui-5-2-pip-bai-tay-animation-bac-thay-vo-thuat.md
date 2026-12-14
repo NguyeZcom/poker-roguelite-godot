@@ -113,8 +113,17 @@
     - Nạp `bg_wild_2..5` (`nen-than-thong-tier-2..5.png`, chuẩn alpha mask `nen-la-bai.png` không lem 1px) và dùng `_wild_bg_texture_for_card(card)` cho cả lá bài trên tay lẫn lá bài thu nhỏ để nền Thần Thông tự tiến hóa theo bậc sao `2★ → 3★ → 4★ → 5★`.
     - Ghi nhận `battle_max_turn_damage`, `battle_max_hit_damage` (`battle_max_hit_combo_name`) & `run_max_turn_damage` / `run_max_hit_damage`, hiển thị nổi bật ngay đầu bảng **Chiến Lợi Phẩm** cuối trận thắng (và khi thua trận).
 
+  - **Triển khai hoàn tất 7 hạng mục Ý tưởng 5 (`scripts/data/relics.gd`, `scripts/data/combo_data.gd`, `scripts/core/hand_evaluator.gd`, `scripts/ui/main.gd`, `tests/run_tests.gd`):**
+    1. **Giao diện đầy đủ + Unified Tooltip cho mọi nút bản đồ (`_node_panel`):** Dựng đầy đủ panel tương tác nền tối viền vàng cho **Sự kiện** (2 sự kiện nhiều lựa chọn kèm tooltip lợi/hại), **Cửa hàng** (4 Đan dược + 1 Cổ vật có icon, giá `🪙` và tooltip chi tiết), **Chợ đen** (3 lá bài thu nhỏ có tooltip đếm lá cùng Thức/hệ trong bộ bài), **Trại nghỉ** (Nghỉ ngơi `+30% HP` hoặc Thiền định `+45 EXP`), **Rương** (mở nhận Cổ vật bằng Acquire Popup) và **Tượng võ học** (`+1 điểm Thăng tiến` kèm nút mở Thăng tiến ngay).
+    2. **Thăng tiến Võ học mở bất cứ lúc nào NGOÀI giao tranh (`_is_outside_combat`):** Người chơi có thể bấm nút `+` trên thanh EXP để nâng cấp ngay sau khi lên cấp ở Sự kiện / Tượng võ học / Trại nghỉ / sau nhận thưởng (và vẫn có thể bỏ qua để dành).
+    3. **Chuẩn hóa mô tả `Bậc Thầy Võ Thuật`:** Xuống dòng tách bạch 2 đoạn (`"Tinh thông mọi loại võ thuật nhưng luôn trong trạng thái cuồng chiến.\nKhi cả 5 Lá bài đều được sử dụng trong Hợp Chiêu, sát thương cuối tăng 50%."`).
+    4. **Tối ưu layout 6 lá bài (Màn 2–3):** Tự động co size khi `hand.size() >= 6` (`198×304` thẳng / `216×330` xòe quạt, tỉ lệ pip & chữ co đồng bộ qua `sz_scale`, căn giữa `x = 270..1650`), hoàn toàn không đè lên cụm `Đổi bài` trái hay cụm `Tự Chọn / Bỏ / Ra Chiêu` phải.
+    5. **Popup trực quan khi nhận vật phẩm / Cổ vật / bài mới (`_show_acquire_popup`):** Hiển thị khung viền vàng/tím/xanh ngọc kèm icon, tên, phân loại và mô tả chi tiết mỗi khi mua/nhận Đan dược, Cổ vật (Cửa hàng, Rương, Tinh anh, Boss), lá bài mới (Chợ đen) hoặc điểm Thăng tiến (Tượng/Sự kiện).
+    6. **Thêm Hợp Chiêu 6 lá `Vạn Hoa Phần Thiên`** (`van_hoa_phan_thien`, nhóm Bách Hoa Tụ Hợp, 6 lá cùng Thức, `220 × 7.0`).
+    7. **Thêm 2 Hợp Chiêu 6 lá tối thượng nhóm Linh Khí Quy Nguyên:** **`Lục Nguyên Thôn Thiên`** (`luc_nguyen_thon_thien`, 5 lá Thùng Phá Sảnh + 1 Thần Thông = `999 × 10.0`) và **`Lục Nguyên Song Thần`** (`luc_nguyen_song_than`, 4 lá cùng vũ khí khác Thức + 2 Thần Thông tạo Thùng Phá Sảnh 6 lá = `3456 × 12.0`, thay thế bản 1 Thần Thông không cộng dồn chồng). Tổng cộng **19 Hợp Chiêu**.
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
-- `tests/run_tests.gd`: **89 passed, 0 failed** (bổ sung test ghi nhận thống kê sát thương cao nhất trận & cả run).
+- `tests/run_tests.gd`: **93 passed, 0 failed** (bổ sung 3 unit test cho `van_hoa_phan_thien`, `luc_nguyen_thon_thien`, `luc_nguyen_song_than`).
 - Smoke cảnh chính 30 frame (`--quit-after 30`): **EXIT 0**, 0 lỗi parse/runtime.
 - Kiểm tra thị giác & nhịp chuột trực tiếp trên Windows: chờ người dùng kiểm chứng qua shortcut.

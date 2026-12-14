@@ -30,7 +30,7 @@ const USER_RELICS := [
 	{"id": "bac_thay_vo_thuat", "name": "Bậc Thầy Võ Thuật", "tier": "yellow",
 		"source": "user", "starter_only": true,
 		"kind": "all_five_used_mult", "amount": 0.50,
-		"description": "Tinh thông mọi loại võ thuật nhưng luôn trong trạng thái cuồng chiến. Khi dùng cả 5 Lá đều được sử dụng và nằm trong Hợp Chiêu thì tăng 50% sát thương cuối."},
+		"description": "Tinh thông mọi loại võ thuật nhưng luôn trong trạng thái cuồng chiến.\nKhi cả 5 Lá bài đều được sử dụng trong Hợp Chiêu, sát thương cuối tăng 50%."},
 	{"id": "relic_high_cards", "name": "Cổ Vật Thức Cao", "tier": "white",
 		"source": "user", "numbers_temporary": true,
 		"kind": "card_category_points", "category": "high", "amount": 2,

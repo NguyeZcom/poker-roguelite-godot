@@ -55,6 +55,21 @@ File nhật ký chỉnh sửa: `workspace/poker-roguelite-changelog.md`
 
 ---
 
+## Ý tưởng 5 — Sự kiện / Cửa hàng hoàn chỉnh & Thăng tiến ngoài giao tranh (2026-12-14)
+
+- **1. Dựng hoàn chỉnh tính năng Sự kiện, Cửa hàng, Chợ đen, Trại nghỉ, Rương...:** Khi vào các nút Sự kiện / Cửa hàng / Chợ đen... phải mở giao diện lựa chọn hoàn chỉnh có Unified Tooltip đầy đủ cho từng lựa chọn (không chỉ hiện 1 dòng text tự động cộng/trừ như hiện tại).
+- **2. Thăng tiến Võ học dùng được bất cứ lúc nào NGOÀI giao tranh:** Khi lên cấp / nhận điểm Thăng tiến Võ học ở Sự kiện, Tượng võ học, sau nhận thưởng, hạ Boss... người chơi có thể bấm tăng điểm ngay lập tức — nguyên tắc chung là **dùng được bất cứ lúc nào khi không đang trong trận giao tranh** (và vẫn có thể bỏ qua để dành).
+- **3. Viết lại mô tả Cổ vật `Bậc Thầy Võ Thuật` chuẩn xác hơn:** Sau đoạn giới thiệu đầu thì xuống hàng, dòng tiếp theo ghi rõ: `"Khi cả 5 Lá bài đều được sử dụng trong Hợp Chiêu, sát thương cuối tăng 50%."`
+- **4. Tối ưu hiển thị khi cầm 6 lá (Màn 2–3):** Giảm nhẹ kích thước lá bài & xếp khít hơn khi `hand.size() >= 6` để không chiếm quá nhiều chiều ngang và tuyệt đối không đè lên cụm nút `Tự Chọn / Bỏ / Ra Chiêu` bên phải (hoặc cụm Đổi bài bên trái).
+- **5. Popup hiển thị trực quan khi nhận bất kỳ phần thưởng/vật phẩm/Cổ vật mới:** Nhận item, Cổ vật, Đan dược... đều phải bật popup đẹp hiển thị rõ ràng (giống popup nhận/nâng lá bài), không dùng dòng text thông báo đơn điệu.
+- **6. Thêm Hợp Chiêu 6 lá `Vạn Hoa Phần Thiên` (nhóm Bách Hoa Tụ Hợp):** Combo **6 lá cùng Thức** (chưa có trong 16 Hợp Chiêu hiện tại).
+- **7. Thêm Hợp Chiêu 6 lá tối thượng `Lục Nguyên Thôn Thiên` (nhóm Linh Khí Quy Nguyên, gắn với thang Boss Màn 3 ~`100.000 HP`):**
+  - Bản 1 Thần Thông (5 lá cùng Vũ khí đủ Thức 1–5 + 1 Thần Thông): **`999 × 10`** (~`10k` gốc; ăn Tam Hợp + Bậc Thầy + Chí mạng lên `50k–90k`).
+  - Bản 2 Thần Thông (4 lá cùng Vũ khí khác Thức + 2 Thần Thông tạo Thùng Phá Sảnh 6 lá): **`3456 × 12`** (~`41.5k` gốc; ăn Tam Hợp + Bậc Thầy + Chí mạng đủ kết liễu Boss 3 `100k HP`, không cộng dồn chồng lên bản 1 Thần Thông).
+- Trạng thái: **đã triển khai hoàn tất vào game (2026-12-15, xem `docs/changelog/0077`).**
+
+---
+
 ## Cách dùng file này
 
 - Ngài ghi thêm ý tưởng mới thì Tiểu nhân thêm vào đây, không lẫn vào file thiết kế chính.

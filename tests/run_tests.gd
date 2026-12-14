@@ -156,6 +156,31 @@ func _test_hop_chieu_6_cards() -> void:
 		if String(c["id"]) == "hoa_hop_song_tu":
 			has_hoa_hop = true
 	_check("6/6 Hoa Hop Song Tu (4+2) detected", has_hoa_hop)
+	# Vạn Hoa Phần Thiên (6 lá cùng Thức): 5⚔ 5✊ 5✦ 5⚔ 5✊ 0(wild)
+	var six_kind := _cards([[5, 0], [5, 1], [5, 2], [5, 0], [5, 1], [0, -1]])
+	var sk_combos := PRHandEvaluator.evaluate(six_kind)
+	var has_van_hoa := false
+	for c in sk_combos:
+		if String(c["id"]) == "van_hoa_phan_thien":
+			has_van_hoa = true
+	_check("6/6 Van Hoa Phan Thien (6 same rank) detected", has_van_hoa)
+	# Lục Nguyên Thôn Thiên (5 Thùng Phá Sảnh + 1 Thần Thông = 999 x 10.0)
+	var has_luc_nguyen_1 := false
+	for c in combos:
+		if String(c["id"]) == "luc_nguyen_thon_thien":
+			has_luc_nguyen_1 = (int(c["base_points"]) == 999 and absf(float(c["base_mult"]) - 10.0) < 0.01)
+	_check("6/6 Luc Nguyen Thon Thien (5 SF + 1 Wild = 999x10) detected", has_luc_nguyen_1)
+	# Lục Nguyên Song Thần (4 cùng hệ khác Thức + 2 Thần Thông = 3456 x 12.0, thay thế bản 1 Thần Thông)
+	var six_song_than := _cards([[1, 0], [2, 0], [3, 0], [4, 0], [0, -1], [0, -1]])
+	var st_combos := PRHandEvaluator.evaluate(six_song_than)
+	var has_song_than := false
+	var has_single_wild_sf := false
+	for c in st_combos:
+		if String(c["id"]) == "luc_nguyen_song_than":
+			has_song_than = (int(c["base_points"]) == 3456 and absf(float(c["base_mult"]) - 12.0) < 0.01)
+		elif String(c["id"]) == "luc_nguyen_thon_thien":
+			has_single_wild_sf = true
+	_check("6/6 Luc Nguyen Song Than (2 Wild SF = 3456x12, replaces 1-wild)", has_song_than and not has_single_wild_sf)
 
 
 func _test_tam_hop_and_act_scaling() -> void:

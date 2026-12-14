@@ -1,6 +1,6 @@
 class_name PRHandEvaluator
 extends RefCounted
-## Nhận diện TẤT CẢ 16 Hợp Chiêu kích hoạt từ các lá đã chọn (hỗ trợ 5/5 và 6/6).
+## Nhận diện TẤT CẢ 19 Hợp Chiêu kích hoạt từ các lá đã chọn (hỗ trợ 5/5 và 6/6).
 ## NGUỒN: docs/he-thong-kiem-quyen-am-khi.md mục 8, 9, 13, 14.
 ##
 ## Luật đã chốt:
@@ -140,6 +140,16 @@ static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 
 	if luc_dao.size() == 6:
 		_add(result, locked, _make_instance("luc_dao_thien_nguyen", cards, luc_dao))
+	# Tuyệt kỹ 6 lá Linh Khí tối thượng: 6 lá cùng Vũ khí đủ Thức 1..5 kèm 1 hoặc 2 Thần Thông.
+	if has_six and luc_dao.size() == 6 and hon_nguyen.size() == 5:
+		var wild_in_six := 0
+		for ci in luc_dao:
+			if String(cards[int(ci)].get("id", "")) == "than_thong":
+				wild_in_six += 1
+		if wild_in_six >= 2:
+			_add(result, locked, _make_instance("luc_nguyen_song_than", cards, luc_dao))
+		elif wild_in_six == 1:
+			_add(result, locked, _make_instance("luc_nguyen_thon_thien", cards, luc_dao))
 	if hon_nguyen.size() == 5:
 		_add(result, locked, _make_instance("hon_nguyen_diet_the", cards, hon_nguyen))
 	if ngu_khi.size() == 5:
@@ -154,6 +164,7 @@ static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 
 	# --- Bách Hoa Tụ Hợp & Kích Thổ Sinh Cơ ---
 	var ranks_by_count := _ranks_sorted_by_count_then_power(cards, by_rank)
+	var luc := _indices_for_count(by_rank, ranks_by_count, 6) if has_six else []
 	var ngu := _indices_for_count(by_rank, ranks_by_count, 5)
 	var tu := _indices_for_count(by_rank, ranks_by_count, 4)
 	var sam_ranks := _ranks_with_min_count(cards, by_rank, 3)
@@ -163,6 +174,8 @@ static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 	var tam_song_linh := _tam_hoa_song_linh_indices(cards, by_rank) if has_six else []
 
 	# Bách Hoa Tụ Hợp (bậc cao kích hoạt bậc thấp chứa trong nó)
+	if luc.size() >= 6:
+		_add(result, locked, _make_instance("van_hoa_phan_thien", cards, _best_n_of_rank(cards, luc, 6)))
 	if hoa_song_tu.size() == 6:
 		_add(result, locked, _make_instance("hoa_hop_song_tu", cards, hoa_song_tu))
 	if tam_song_linh.size() == 6:

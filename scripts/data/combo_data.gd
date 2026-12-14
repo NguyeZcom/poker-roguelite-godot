@@ -1,6 +1,6 @@
 class_name PRComboData
 extends RefCounted
-## Bảng dữ liệu 16 Hợp Chiêu (4 nhóm vòng đời, không ghi chữ "Cụm").
+## Bảng dữ liệu 19 Hợp Chiêu (4 nhóm vòng đời, không ghi chữ "Cụm").
 ## NGUỒN: docs/he-thong-kiem-quyen-am-khi.md mục 9 & 13 (chốt 2026-12-13).
 ## Một bảng điểm duy nhất dùng cả game; 4 chiêu 6 lá chỉ kích khi tung đủ 6 lá.
 
@@ -21,8 +21,8 @@ const GROUP_NAMES := {
 const DISPLAY_ORDER: Array[String] = [
 	"don_kich", "song_kich", "song_kich_hop", "tam_kich_lien_hop",
 	"tu_lien_thuc", "ngu_lien_thuc",
-	"tam_hoa_tu_dinh", "tam_hoa_song_dinh", "tu_hoa_hop_tu", "ngu_hoa_bach_hop", "tam_hoa_song_linh", "hoa_hop_song_tu",
-	"tu_tuong_binh_nguyen", "ngu_khi_trieu_nguyen", "hon_nguyen_diet_the", "luc_dao_thien_nguyen",
+	"tam_hoa_tu_dinh", "tam_hoa_song_dinh", "tu_hoa_hop_tu", "ngu_hoa_bach_hop", "tam_hoa_song_linh", "hoa_hop_song_tu", "van_hoa_phan_thien",
+	"tu_tuong_binh_nguyen", "ngu_khi_trieu_nguyen", "hon_nguyen_diet_the", "luc_dao_thien_nguyen", "luc_nguyen_thon_thien", "luc_nguyen_song_than",
 ]
 
 const COMBOS := {
@@ -91,6 +91,11 @@ const COMBOS := {
 		"base_points": 120, "base_mult": 5.2, "requires_six": true,
 		"description": "4 Lá cùng Thức\n2 Lá cùng Thức khác\n(Ví dụ: 3⚔  3✊  3✦  3⚔    |    5✊  5✦)",
 	},
+	"van_hoa_phan_thien": {
+		"name": "Vạn Hoa Phần Thiên", "group": GROUP_BACH_HOA,
+		"base_points": 220, "base_mult": 7.0, "requires_six": true,
+		"description": "6 Lá cùng Thức\n(Ví dụ: 5⚔  5✊  5✦  5⚔  5✊  5✦)",
+	},
 
 	# --- Linh Khí Quy Nguyên (cùng vũ khí) ---
 	"tu_tuong_binh_nguyen": {
@@ -112,6 +117,16 @@ const COMBOS := {
 		"name": "Lục Đạo Thiên Nguyên", "group": GROUP_LINH_KHI,
 		"base_points": 250, "base_mult": 8.0, "requires_six": true,
 		"description": "6 Lá cùng Vũ khí\n(Ví dụ: 6 lá đều ⚔)",
+	},
+	"luc_nguyen_thon_thien": {
+		"name": "Lục Nguyên Thôn Thiên", "group": GROUP_LINH_KHI,
+		"base_points": 999, "base_mult": 10.0, "requires_six": true,
+		"description": "6 Lá: 5 Lá cùng Vũ khí đủ Thức 1–5 + 1 Thần Thông\n(Tuyệt kỹ tối thượng Màn 3)",
+	},
+	"luc_nguyen_song_than": {
+		"name": "Lục Nguyên Song Thần", "group": GROUP_LINH_KHI,
+		"base_points": 3456, "base_mult": 12.0, "requires_six": true,
+		"description": "6 Lá: 4 Lá cùng Vũ khí khác Thức + 2 Thần Thông tạo Thùng Phá Sảnh\n(Đòn kết liễu tối thượng Màn 3)",
 	},
 }
 

@@ -16,8 +16,8 @@ const GROUP_ORDER: Array[String] = ["kich_tho", "lien_kich", "bach_hoa", "linh_k
 const GROUP_DESCRIPTIONS := {
 	"kich_tho": "Nhóm tổ hợp Đôi — nền tảng kích hoạt thường xuyên nhất.\nĐặc trưng: kết hợp các cặp lá cùng Thức.\nGồm: Đơn Kích · Song Kích · Song Kích Hợp · Tam Kích Liên Hợp (6 lá).",
 	"lien_kich": "Nhóm chuỗi Thức liên tiếp — dễ mở nhịp combo mạnh.\nĐặc trưng: các lá có Thức nối tiếp nhau (1→4, 2→5, 1→5).\nGồm: Tứ Liên Thức · Ngũ Liên Thức.",
-	"bach_hoa": "Nhóm tụ nhiều lá cùng Thức — trục sát thương bùng nổ.\nĐặc trưng: gom 3–5 lá cùng Thức (hoặc 3+2 / 3+3 / 4+2).\nGồm: Tam Hoa Tụ Đỉnh · Tam Hoa Song Đỉnh · Tứ Hoa Hợp Tụ · Ngũ Hoa Bách Hợp · Tam Hoa Song Linh (6 lá) · Hoa Hợp Song Tụ (6 lá).",
-	"linh_khi": "Nhóm đồng nhất Vũ khí — sát thương đỉnh điểm hiếm gặp.\nĐặc trưng: 4–6 lá cùng hệ Kiếm / Quyền / Ám Khí.\nGồm: Tứ Tượng Bình Nguyên · Ngũ Khí Triều Nguyên · Hỗn Nguyên Diệt Thế · Lục Đạo Thiên Nguyên (6 lá).",
+	"bach_hoa": "Nhóm tụ nhiều lá cùng Thức — trục sát thương bùng nổ.\nĐặc trưng: gom 3–6 lá cùng Thức (hoặc 3+2 / 3+3 / 4+2).\nGồm: Tam Hoa Tụ Đỉnh · Tam Hoa Song Đỉnh · Tứ Hoa Hợp Tụ · Ngũ Hoa Bách Hợp · Tam Hoa Song Linh (6 lá) · Hoa Hợp Song Tụ (6 lá) · Vạn Hoa Phần Thiên (6 lá).",
+	"linh_khi": "Nhóm đồng nhất Vũ khí — sát thương đỉnh điểm hiếm gặp.\nĐặc trưng: 4–6 lá cùng hệ Kiếm / Quyền / Ám Khí.\nGồm: Tứ Tượng Bình Nguyên · Ngũ Khí Triều Nguyên · Hỗn Nguyên Diệt Thế · Lục Đạo Thiên Nguyên (6 lá) · Lục Nguyên Thôn Thiên (6 lá).",
 }
 
 var state: PRGameState
@@ -47,6 +47,8 @@ var _pile_box: VBoxContainer
 var _pile_panel_kind := ""
 var _blessing_card_popup: PanelContainer
 var _blessing_card_box: VBoxContainer
+var _node_panel: PanelContainer
+var _node_box: VBoxContainer
 var _can_use_mastery_now := false
 var _mastery_return_to_map := false
 var _last_battle_was_boss := false
@@ -908,7 +910,7 @@ func _build_panels() -> void:
 	_mastery_panel.z_index = 46
 	_place(_mastery_panel, 430, 150, 1060, 760)
 
-	# Popup hiển thị trực quan lá bài vừa được thăng cấp / khắc hiệu ứng từ Cổ Ngữ.
+	# Popup hiển thị trực quan khi nhận bất kỳ Cổ vật / Đan dược / Lá bài / Cổ Ngữ mới nào.
 	_blessing_card_popup = PanelContainer.new()
 	_apply_unified_popup_style(_blessing_card_popup, 24, 20)
 	_blessing_card_box = VBoxContainer.new()
@@ -917,7 +919,18 @@ func _build_panels() -> void:
 	_blessing_card_popup.add_child(_blessing_card_box)
 	_blessing_card_popup.visible = false
 	_blessing_card_popup.z_index = 65
-	_place(_blessing_card_popup, 710, 240, 500, 480)
+	_place(_blessing_card_popup, 700, 220, 520, 500)
+
+	# Popup tương tác hoàn chỉnh cho Sự kiện, Cửa hàng, Chợ đen, Trại nghỉ, Tượng võ học.
+	_node_panel = PanelContainer.new()
+	_apply_unified_popup_style(_node_panel, 24, 20)
+	_node_box = VBoxContainer.new()
+	_node_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_node_box.add_theme_constant_override("separation", 16)
+	_node_panel.add_child(_node_box)
+	_node_panel.visible = false
+	_node_panel.z_index = 44
+	_place(_node_panel, 470, 175, 980, 680)
 
 	_build_item_overlays()
 
@@ -1217,7 +1230,7 @@ func _refresh() -> void:
 		state.mastery_level, state.mastery_exp, state.current_exp_requirement()]
 	# Dấu + lớn trên trục dọc icon Giáp CHỈ hiện khi đã lên cấp có điểm Thăng tiến (chưa lên thì ẩn hoàn toàn).
 	_mastery_button.visible = state.pending_mastery_points > 0
-	_mastery_button.modulate = Color(1.0, 1.0, 1.0, 1.0) if _can_use_mastery_now else Color(0.82, 0.92, 0.82, 0.92)
+	_mastery_button.modulate = Color(1.0, 1.0, 1.0, 1.0) if _is_outside_combat() else Color(0.82, 0.92, 0.82, 0.92)
 	for child in _mastery_btn_icons.get_children():
 		child.queue_free()
 	if state.pending_mastery_points > 0:
@@ -1316,10 +1329,16 @@ func _refresh() -> void:
 
 	var hand_count := state.hand.size()
 	var center_offset := float(hand_count - 1) * 0.5
-	var card_size := Vector2(254, 388) if _fan_hand_layout else Vector2(234, 358)
-	_hand_box.add_theme_constant_override("separation", -52 if _fan_hand_layout else 8)
-	_hand_box.position = Vector2(280, 678) if _fan_hand_layout else Vector2(290, 706)
-	_hand_box.size = Vector2(1360, 390) if _fan_hand_layout else Vector2(1340, 360)
+	var card_size := _current_hand_card_size(hand_count)
+	var is_six := hand_count >= 6
+	if _fan_hand_layout:
+		_hand_box.add_theme_constant_override("separation", -56 if is_six else -52)
+		_hand_box.position = Vector2(270, 720) if is_six else Vector2(280, 678)
+		_hand_box.size = Vector2(1380, 340) if is_six else Vector2(1360, 390)
+	else:
+		_hand_box.add_theme_constant_override("separation", 8)
+		_hand_box.position = Vector2(270, 748) if is_six else Vector2(290, 706)
+		_hand_box.size = Vector2(1380, 312) if is_six else Vector2(1340, 360)
 
 	for i in range(hand_count):
 		var built := _build_card_slot(i, state.hand[i], selected.has(i), card_size, center_offset)
@@ -1331,6 +1350,19 @@ func _refresh() -> void:
 		_hand_box.add_child(built["slot"])
 
 	_update_preview_and_highlights()
+
+
+func _current_hand_card_size(hand_count: int) -> Vector2:
+	if hand_count >= 6:
+		return Vector2(216, 330) if _fan_hand_layout else Vector2(198, 304)
+	return Vector2(254, 388) if _fan_hand_layout else Vector2(234, 358)
+
+
+func _is_outside_combat() -> bool:
+	return _can_use_mastery_now or state.enemy_hp <= 0 \
+		or (_map_panel != null and _map_panel.visible) \
+		or (_reward_panel != null and _reward_panel.visible) \
+		or (_node_panel != null and _node_panel.visible)
 
 
 func _wild_bg_texture_for_card(card: Dictionary) -> Texture2D:
@@ -1403,30 +1435,31 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 
 	# Lớp 3: Số Thức gốc góc trái trên (chỉ dành cho lá thường 1..5; lá Thần Thông đưa thẳng tổng Công vào chính giữa).
 	var weapon_sym: String = "❖" if rank_val == 0 else String(PRDeck.SUIT_SYMBOLS[suit_val])
-	var num_font := 54 if _fan_hand_layout else 48
-	var icon_font := 42 if _fan_hand_layout else 38
-	var base_corner_x := 30.0 if _fan_hand_layout else 26.0
-	var base_corner_y := 42.0 if _fan_hand_layout else 38.0
-	var corner_x := base_corner_x - 15.0
-	var corner_y := base_corner_y - 15.0
+	var sz_scale := clampf(card_size.x / (254.0 if _fan_hand_layout else 234.0), 0.78, 1.0)
+	var num_font := int(round((54.0 if _fan_hand_layout else 48.0) * sz_scale))
+	var icon_font := int(round((42.0 if _fan_hand_layout else 38.0) * sz_scale))
+	var base_corner_x := (30.0 if _fan_hand_layout else 26.0) * sz_scale
+	var base_corner_y := (42.0 if _fan_hand_layout else 38.0) * sz_scale
+	var corner_x := base_corner_x - 15.0 * sz_scale
+	var corner_y := base_corner_y - 15.0 * sz_scale
 	if rank_val != 0:
 		var num_lbl := _label(str(rank_val), num_font, suit_ink)
 		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		num_lbl.position = Vector2(corner_x, corner_y)
-		num_lbl.size = Vector2(64, 60)
+		num_lbl.size = Vector2(64.0 * sz_scale, 60.0 * sz_scale)
 		num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_root.add_child(num_lbl)
 		var suit_tex_key := "suit_%d" % suit_val
 		if _ui_textures.has(suit_tex_key):
-			var ic_sz := 40.0 if _fan_hand_layout else 36.0
+			var ic_sz := (40.0 if _fan_hand_layout else 36.0) * sz_scale
 			var suit_rect := _icon_rect(_ui_textures[suit_tex_key], Vector2(ic_sz, ic_sz))
-			suit_rect.position = Vector2(corner_x + (64.0 - ic_sz) * 0.5, corner_y + (56.0 if _fan_hand_layout else 50.0))
+			suit_rect.position = Vector2(corner_x + (64.0 * sz_scale - ic_sz) * 0.5, corner_y + (56.0 if _fan_hand_layout else 50.0) * sz_scale)
 			card_root.add_child(suit_rect)
 		else:
 			var icon_lbl := _label(weapon_sym, icon_font, suit_ink)
 			icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			icon_lbl.position = Vector2(corner_x, corner_y + (56.0 if _fan_hand_layout else 50.0))
-			icon_lbl.size = Vector2(64, 50)
+			icon_lbl.position = Vector2(corner_x, corner_y + (56.0 if _fan_hand_layout else 50.0) * sz_scale)
+			icon_lbl.size = Vector2(64.0 * sz_scale, 50.0 * sz_scale)
 			icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card_root.add_child(icon_lbl)
 
@@ -2767,8 +2800,8 @@ func _refresh_map() -> void:
 # ---------------------------------------------------------------- Tinh Thông UI
 
 func _open_mastery_panel(return_to_map: bool = false) -> void:
-	if not _can_use_mastery_now:
-		_status_label.text = "✦ Thăng tiến Võ học chỉ dùng ở giai đoạn sau khi nhận thưởng hoặc hạ gục Boss (hiện đang để dành %d điểm)." % state.pending_mastery_points
+	if not _is_outside_combat():
+		_status_label.text = "✦ Thăng tiến Võ học dùng được bất cứ lúc nào NGOÀI giao tranh (hiện đang để dành %d điểm)." % state.pending_mastery_points
 		return
 	_mastery_return_to_map = return_to_map
 	_mastery_selected_deck_idx = -1
@@ -2962,40 +2995,57 @@ func _rebuild_mastery_panel() -> void:
 
 
 func _show_blessing_card_popup(info: Dictionary) -> void:
-	for child in _blessing_card_box.get_children():
-		child.queue_free()
 	var card: Dictionary = info.get("card", {})
 	if card.is_empty():
 		return
 	var bname := String(info.get("blessing_name", "Cổ Ngữ"))
 	var summary := String(info.get("summary", "Đã nâng cấp lá bài!"))
-	var title := _label("✦ %s" % bname, 26, Color(1.0, 0.90, 0.52))
+	_show_acquire_popup("✦ " + bname,
+		"%s (Công %d · %d★)" % [PRDeck.card_full_name(card), PRDeck.card_power(card), int(card.get("star_tier", 0))],
+		summary, null, card)
+
+
+## Popup trực quan thống nhất khi nhận BẤT KỲ thứ gì mới: Cổ vật, Đan dược/Item, Lá bài, Điểm Thăng tiến...
+func _show_acquire_popup(title_text: String, subtitle_text: String, desc_text: String,
+		icon_tex: Texture2D = null, card: Dictionary = {}, on_ok: Callable = Callable(),
+		ok_label: String = "Nhận / Đã hiểu") -> void:
+	for child in _blessing_card_box.get_children():
+		child.queue_free()
+	var title := _label(title_text, 26, Color(1.0, 0.90, 0.52))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_blessing_card_box.add_child(title)
 
 	var center := CenterContainer.new()
-	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(150, 228)
-	var mini := _build_mini_card(card)
-	mini.scale = Vector2(1.36, 1.36)
-	holder.add_child(mini)
-	center.add_child(holder)
+	if not card.is_empty():
+		var holder := Control.new()
+		holder.custom_minimum_size = Vector2(150, 228)
+		var mini := _build_mini_card(card)
+		mini.scale = Vector2(1.36, 1.36)
+		holder.add_child(mini)
+		center.add_child(holder)
+	elif icon_tex != null:
+		var ic_frame := PanelContainer.new()
+		_apply_unified_popup_style(ic_frame, 18, 18)
+		ic_frame.add_child(_icon_rect(icon_tex, Vector2(92, 92)))
+		center.add_child(ic_frame)
 	_blessing_card_box.add_child(center)
 
-	var name_lbl := _label("%s (Công %d · %d★)" % [
-		PRDeck.card_full_name(card), PRDeck.card_power(card), int(card.get("star_tier", 0))],
-		21, Color(0.98, 0.96, 0.90))
-	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_blessing_card_box.add_child(name_lbl)
+	if subtitle_text != "":
+		var sub_lbl := _label(subtitle_text, 21, Color(0.98, 0.96, 0.90))
+		sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_blessing_card_box.add_child(sub_lbl)
+	if desc_text != "":
+		var desc_lbl := _label(desc_text, 18, Color(0.76, 0.95, 0.76))
+		desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_blessing_card_box.add_child(desc_lbl)
 
-	var desc_lbl := _label(summary, 18, Color(0.72, 0.95, 0.72))
-	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_blessing_card_box.add_child(desc_lbl)
-
-	var ok_btn := _button("Đã hiểu", "", 22)
+	var ok_btn := _button(ok_label, "", 21)
+	ok_btn.custom_minimum_size = Vector2(220, 48)
 	ok_btn.pressed.connect(func() -> void:
 		_blessing_card_popup.visible = false
-		_hide_combo_tooltip())
+		_hide_combo_tooltip()
+		if on_ok.is_valid():
+			on_ok.call())
 	_blessing_card_box.add_child(ok_btn)
 
 	_blessing_card_popup.visible = true
@@ -3058,7 +3108,7 @@ func _on_redraw_pressed() -> void:
 	# Bước 2: Thay thế CHỈ ĐÚNG các slot trong `changed` (không phá hủy hay vẽ lại lá không đổi).
 	var hand_count := state.hand.size()
 	var center_offset := float(hand_count - 1) * 0.5
-	var card_size := Vector2(254, 388) if _fan_hand_layout else Vector2(234, 358)
+	var card_size := _current_hand_card_size(hand_count)
 	var in_tw := create_tween()
 	in_tw.set_parallel(true)
 	var has_in := false
@@ -3698,65 +3748,415 @@ func _on_consumable_pressed(item_id: String, slot_index: int = -1) -> void:
 
 func _on_map_node_pressed(node: Dictionary) -> void:
 	_map_panel.visible = false
+	_node_panel.visible = false
 	_can_use_mastery_now = false
 	_last_battle_was_boss = false
 	var max_col := int(state.map_data.get("column_count", 9)) - 1
 	state.map_column = mini(state.map_column + 1, max_col)
+	selected.clear()
 	match String(node["type"]):
 		"monster":
 			var pool := PREnemies.MONSTER_POOL
 			state.start_battle(pool[state.rng.randi_range(0, pool.size() - 1)])
+			_refresh()
 		"elite":
 			state.start_battle(PREnemies.ELITE_POOL[0])
+			_refresh()
 		"boss":
 			state.start_battle(PREnemies.BOSS_ID)
+			_refresh()
 		"chest":
-			var pool := PRRelics.available_pool(
-				PRRelics.has_tam_hop_song_boi(state.relic_ids), "normal")
-			var relic: Dictionary = pool[state.rng.randi_range(0, pool.size() - 1)]
-			if not state.relic_ids.has(String(relic["id"])):
-				state.relic_ids.append(String(relic["id"]))
-			_status_label.text = "Rương: nhận cổ vật %s" % String(relic["name"])
+			_can_use_mastery_now = true
+			_open_chest_node()
 		"statue":
-			state.pending_mastery_points += 1
-			_status_label.text = "Tượng võ học: nhận +1 điểm Thăng Tiến Võ Học (dùng sau khi nhận thưởng hoặc để dành)!"
+			_can_use_mastery_now = true
+			_open_statue_node()
 		"black_market":
-			var cards := PRRewards.generate_card_options(state.rng, 1, state.act)
-			if state.gold >= 30 and not cards.is_empty():
-				state.gold -= 30
-				state.add_card_to_deck(cards[0])
-				_status_label.text = "Chợ đen: mua lá %s (-30 🪙)." % PRDeck.card_full_name(cards[0])
-			else:
-				_status_label.text = "Chợ đen: không đủ 30 🪙 để mua bài."
+			_can_use_mastery_now = true
+			_open_black_market_panel()
 		"shop":
-			if state.gold >= 30:
-				var added := state.add_consumable({
-					"id": "dan_hoi_mau",
-					"name": "Đan Hồi Máu",
-					"icon": "💊",
-					"description": "Dùng không tốn lượt: hồi ngay 300 HP.",
-				})
-				if added:
-					state.gold -= 30
-					_status_label.text = "Cửa hàng: mua Đan Hồi Máu (-30 🪙)."
-				else:
-					_status_label.text = "Cửa hàng: túi vật phẩm đã đầy (%d/%d ô)." % [state.consumables.size(), state.item_slot_count]
-			else:
-				_status_label.text = "Cửa hàng: không đủ 30 🪙."
+			_can_use_mastery_now = true
+			_open_shop_node_panel()
 		"camp":
-			var heal := int(round(float(state.max_hp) * 0.30))
-			state.hp = mini(state.max_hp, state.hp + heal)
-			_status_label.text = "Trại nghỉ: hồi 30%% máu tối đa (+%d HP)." % heal
+			_can_use_mastery_now = true
+			_open_camp_node_panel()
 		"event":
-			var ev_lv := state.gain_mastery_exp(int(PRGameState.EXP_BY_SOURCE["event"]))
-			if ev_lv > 0:
-				_status_label.text = "Sự kiện: +30 EXP · ✦ Lên cấp Thăng Tiến (+%d điểm — dùng sau khi nhận thưởng hoặc để dành)!" % ev_lv
-			else:
-				_status_label.text = "Sự kiện: +30 EXP Tinh Thông Võ Học!"
+			_can_use_mastery_now = true
+			_open_event_node_panel()
 		_:
 			state.start_battle(PREnemies.MONSTER_POOL[0])
-	selected.clear()
+			_refresh()
+
+
+func _close_node_and_open_map() -> void:
+	_node_panel.visible = false
+	_hide_combo_tooltip()
+	_refresh_map()
+	_map_panel.visible = true
 	_refresh()
+
+
+func _add_node_footer_buttons(allow_mastery_shortcut: bool = true) -> void:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	if allow_mastery_shortcut and state.pending_mastery_points > 0:
+		var m_btn := _button("✦ Thăng tiến Võ học\nCòn %d điểm" % state.pending_mastery_points,
+			"Đang ngoài giao tranh — bấm để nâng cấp lá bài ngay lập tức!", 18)
+		m_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		m_btn.custom_minimum_size = Vector2(0, 64)
+		m_btn.pressed.connect(func() -> void:
+			_node_panel.visible = false
+			_open_mastery_panel(true))
+		row.add_child(m_btn)
+	var cont := _button("Đi tiếp\nMở bản đồ", "Chọn nút tiếp theo trên bản đồ Màn %d." % state.act, 18)
+	cont.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cont.custom_minimum_size = Vector2(0, 64)
+	cont.pressed.connect(_close_node_and_open_map)
+	row.add_child(cont)
+	_node_box.add_child(row)
+
+
+func _open_chest_node() -> void:
+	var pool := PRRelics.available_pool(
+		PRRelics.has_tam_hop_song_boi(state.relic_ids), "normal")
+	var unowned: Array = []
+	for r in pool:
+		if not state.relic_ids.has(String(r["id"])):
+			unowned.append(r)
+	var pick_from: Array = unowned if not unowned.is_empty() else pool
+	var relic: Dictionary = pick_from[state.rng.randi_range(0, pick_from.size() - 1)]
+	if not state.relic_ids.has(String(relic["id"])):
+		state.relic_ids.append(String(relic["id"]))
+	_refresh()
+	_show_acquire_popup("✦ Rương Kho Báu — Nhận Cổ Vật Mới!",
+		String(relic["name"]),
+		String(relic["description"]),
+		_ui_textures.get("btn_chest", null), {}, _close_node_and_open_map, "Nhận → Mở bản đồ")
+
+
+func _open_statue_node() -> void:
+	state.pending_mastery_points += 1
+	_refresh()
+	for child in _node_box.get_children():
+		child.queue_free()
+	var hdr := _label("✦ Tượng Võ Học Cổ Đại", 30, Color(1.0, 0.92, 0.62))
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_node_box.add_child(hdr)
+	var ic_c := CenterContainer.new()
+	if _ui_textures.has("btn_thang_tien_green"):
+		ic_c.add_child(_icon_rect(_ui_textures["btn_thang_tien_green"], Vector2(84, 84)))
+	_node_box.add_child(ic_c)
+	var desc := _label("Bạn vừa lĩnh ngộ +1 điểm Thăng Tiến Võ Học (hiện có %d điểm).\nCó thể thăng tiến ngay lập tức hoặc để dành cho lượt sau." % state.pending_mastery_points,
+		20, Color(0.92, 0.95, 0.88))
+	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_node_box.add_child(desc)
+	_add_node_footer_buttons(true)
+	_node_panel.visible = true
+	AudioMan.play_sfx("reward")
+
+
+func _open_camp_node_panel() -> void:
+	for child in _node_box.get_children():
+		child.queue_free()
+	var hdr := _label("🔥 Trại Nghỉ Rừng Nấm", 30, Color(1.0, 0.92, 0.62))
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_node_box.add_child(hdr)
+	var sub := _label("Chọn 1 hoạt động nghỉ dưỡng trước chặng tiếp theo:", 19, Color(0.88, 0.90, 0.84))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_node_box.add_child(sub)
+	var heal := int(round(float(state.max_hp) * 0.30))
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	var rest_blk := _make_blessing_block("✚ Nghỉ Ngơi\n+%d HP" % heal, Color(0.36, 0.88, 0.52),
+		"Hồi ngay 30%% máu tối đa (%d HP)." % heal, func() -> void:
+			state.hp = mini(state.max_hp, state.hp + heal)
+			AudioMan.play_sfx("heal")
+			_refresh()
+			_show_acquire_popup("✚ Nghỉ Ngơi Hoàn Tất", "+%d HP" % heal,
+				"HP hiện tại: %d / %d" % [state.hp, state.max_hp],
+				_ui_textures.get("item_dan_hoi_mau", null), {}, _close_node_and_open_map, "Đi tiếp → Mở bản đồ"))
+	_attach_hover_tooltip(rest_blk, "Nghỉ Ngơi", "Hồi ngay 30% HP tối đa mà không tốn tài nguyên.", "Trại nghỉ", "+%d HP" % heal, "top")
+	row.add_child(rest_blk)
+	var train_blk := _make_blessing_block("✦ Tĩnh Tâm Luyện Khí\n+45 EXP Võ Học", Color(0.38, 0.80, 0.98),
+		"Nhận 45 EXP Tinh Thông Võ Học. Nếu lên cấp có thể Thăng tiến ngay!", func() -> void:
+			var lv := state.gain_mastery_exp(45)
+			AudioMan.play_sfx("reward")
+			_refresh()
+			if lv > 0:
+				_open_statue_after_levelup("✦ Tĩnh Tâm Đột Phá!", "Lên +%d cấp Tinh Thông Võ Học! Có thể Thăng tiến ngay." % lv)
+			else:
+				_show_acquire_popup("✦ Tĩnh Tâm Hoàn Tất", "+45 EXP Tinh Thông Võ Học",
+					"Tiến độ hiện tại: Cấp %d (%d/%d EXP)" % [state.mastery_level, state.mastery_exp, state.current_exp_requirement()],
+					_ui_textures.get("btn_thang_tien_green", null), {}, _close_node_and_open_map, "Đi tiếp → Mở bản đồ"))
+	_attach_hover_tooltip(train_blk, "Tĩnh Tâm Luyện Khí", "Tích lũy 45 EXP Tinh Thông Võ Học; lên cấp sẽ dùng được ngay ngoài giao tranh.", "Trại nghỉ", "+45 EXP", "top")
+	row.add_child(train_blk)
+	_node_box.add_child(row)
+	_node_panel.visible = true
+
+
+func _open_statue_after_levelup(title_txt: String, desc_txt: String) -> void:
+	for child in _node_box.get_children():
+		child.queue_free()
+	var hdr := _label(title_txt, 30, Color(1.0, 0.92, 0.62))
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_node_box.add_child(hdr)
+	var ic_c := CenterContainer.new()
+	if _ui_textures.has("btn_thang_tien_green"):
+		ic_c.add_child(_icon_rect(_ui_textures["btn_thang_tien_green"], Vector2(84, 84)))
+	_node_box.add_child(ic_c)
+	var desc := _label(desc_txt, 20, Color(0.74, 0.96, 0.78))
+	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_node_box.add_child(desc)
+	_add_node_footer_buttons(true)
+	_node_panel.visible = true
+
+
+func _open_event_node_panel() -> void:
+	for child in _node_box.get_children():
+		child.queue_free()
+	var events := [
+		{
+			"title": "📜 Bia Đá Võ Lâm Cổ",
+			"desc": "Giữa rừng nấm phủ sương, một tấm bia đá cổ phát sáng yếu ớt với ba ấn ký bí ẩn...",
+			"choices": [
+				{"name": "Lĩnh Ngộ Kiếm Ý", "color": Color(0.45, 0.88, 0.56),
+					"desc": "Nhận +40 EXP Tinh Thông Võ Học.", "tip": "An toàn, tích lũy EXP lên cấp Võ học (lên cấp tăng điểm được ngay).",
+					"act": func() -> void:
+						var lv := state.gain_mastery_exp(40)
+						_refresh()
+						if lv > 0:
+							_open_statue_after_levelup("✦ Lĩnh Ngộ Đột Phá!", "Nhận +40 EXP & lên +%d cấp Thăng Tiến Võ Học!" % lv)
+						else:
+							_show_acquire_popup("📜 Lĩnh Ngộ Thành Công", "+40 EXP Tinh Thông Võ Học",
+								"Cấp %d (%d/%d EXP)" % [state.mastery_level, state.mastery_exp, state.current_exp_requirement()],
+								_ui_textures.get("btn_thang_tien_green", null), {}, _close_node_and_open_map, "Đi tiếp → Mở bản đồ")},
+				{"name": "Hiến Huyết Khai Ấn", "color": Color(0.96, 0.52, 0.42),
+					"desc": "Mất 180 HP, nhận ngay +90 EXP Tinh Thông Võ Học!", "tip": "Đổi máu lấy lượng lớn EXP — dễ bứt cấp Thăng tiến ngay.",
+					"act": func() -> void:
+						state.hp = maxi(1, state.hp - 180)
+						var lv := state.gain_mastery_exp(90)
+						_refresh()
+						if lv > 0:
+							_open_statue_after_levelup("✦ Khai Ấn Đột Phá!", "Mất 180 HP, nhận +90 EXP & lên +%d cấp Thăng Tiến!" % lv)
+						else:
+							_show_acquire_popup("📜 Khai Ấn Thành Công", "-180 HP · +90 EXP Võ Học",
+								"Cấp %d (%d/%d EXP)" % [state.mastery_level, state.mastery_exp, state.current_exp_requirement()],
+								_ui_textures.get("btn_thang_tien_green", null), {}, _close_node_and_open_map, "Đi tiếp → Mở bản đồ")},
+				{"name": "Thu Thập Linh Thạch", "color": Color(1.0, 0.84, 0.36),
+					"desc": "Nhặt lấy +75 🪙 dưới chân bia đá rồi rời đi.", "tip": "Nhận ngay 75 đồng xu vàng để mua sắm ở Cửa hàng / Chợ đen.",
+					"act": func() -> void:
+						state.gold += 75
+						_refresh()
+						_show_acquire_popup("🪙 Thu Thập Thành Công", "+75",
+							"Số dư hiện tại: %d" % state.gold,
+							_ui_textures.get("res_gold", null), {}, _close_node_and_open_map, "Đi tiếp → Mở bản đồ")},
+			],
+		},
+		{
+			"title": "🌿 Suối Linh Khí Rừng Sâu",
+			"desc": "Dòng suối trong vắt tỏa hương đan dược — bạn định làm gì tại đây?",
+			"choices": [
+				{"name": "Uống Nước Suối", "color": Color(0.36, 0.88, 0.52),
+					"desc": "Hồi ngay +280 HP.", "tip": "Phục hồi sinh lực an toàn.",
+					"act": func() -> void:
+						state.hp = mini(state.max_hp, state.hp + 280)
+						_refresh()
+						_show_acquire_popup("🌿 Suối Linh Khí", "+280 HP",
+							"HP hiện tại: %d / %d" % [state.hp, state.max_hp],
+							_ui_textures.get("item_dan_hoi_mau", null), {}, _close_node_and_open_map, "Đi tiếp → Mở bản đồ")},
+				{"name": "Chiết Lấy Đan Dược", "color": Color(0.38, 0.80, 0.98),
+					"desc": "Nhận 1 Đan Hồi Máu (hoặc +50 🪙 nếu túi đầy).", "tip": "Bổ sung vật phẩm tiêu hao dùng trong trận.",
+					"act": func() -> void:
+						var item := {"id": "dan_hoi_mau", "name": "Đan Hồi Máu", "icon": "💊", "description": "Dùng không tốn lượt: hồi ngay 300 HP."}
+						var added := state.add_consumable(item)
+						if not added:
+							state.gold += 50
+						_refresh()
+						_show_acquire_popup("💊 Nhận Vật Phẩm" if added else "🪙 Túi Đầy — Quy Đổi",
+							"Đan Hồi Máu" if added else "+50",
+							String(item["description"]) if added else "Túi đã đầy, nhận +50 đồng xu thay thế.",
+							_ui_textures.get("item_dan_hoi_mau" if added else "res_gold", null), {}, _close_node_and_open_map, "Đi tiếp → Mở bản đồ")},
+				{"name": "Ngồi Thiền Bên Suối", "color": Color(0.86, 0.58, 0.96),
+					"desc": "Nhận +35 EXP Võ Học & +100 Max HP.", "tip": "Tăng cả máu tối đa lẫn kinh nghiệm Võ học.",
+					"act": func() -> void:
+						state.max_hp += 100
+						state.hp += 100
+						var lv := state.gain_mastery_exp(35)
+						_refresh()
+						if lv > 0:
+							_open_statue_after_levelup("✦ Thiền Định Đột Phá!", "+100 Max HP & lên +%d cấp Thăng Tiến Võ Học!" % lv)
+						else:
+							_show_acquire_popup("🌿 Thiền Định Hoàn Tất", "+100 Max HP · +35 EXP",
+								"HP tối đa: %d · Võ học Cấp %d" % [state.max_hp, state.mastery_level],
+								_ui_textures.get("btn_thang_tien_green", null), {}, _close_node_and_open_map, "Đi tiếp → Mở bản đồ")},
+			],
+		},
+	]
+	var ev: Dictionary = events[state.rng.randi_range(0, events.size() - 1)]
+	var hdr := _label(String(ev["title"]), 30, Color(1.0, 0.92, 0.62))
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_node_box.add_child(hdr)
+	var sub := _label(String(ev["desc"]), 19, Color(0.90, 0.92, 0.86))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_node_box.add_child(sub)
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	for ch in ev["choices"]:
+		var blk := _make_blessing_block(String(ch["name"]), ch["color"], String(ch["desc"]), ch["act"])
+		_attach_hover_tooltip(blk, String(ch["name"]), String(ch["tip"]), "Sự kiện", "", "top")
+		row.add_child(blk)
+	_node_box.add_child(row)
+	_node_panel.visible = true
+
+
+func _open_shop_node_panel() -> void:
+	var shop_items := [
+		{"id": "dan_hoi_mau", "name": "Đan Hồi Máu", "icon": "💊", "tex": "item_dan_hoi_mau", "price": 30, "description": "Dùng không tốn lượt: hồi ngay 300 HP."},
+		{"id": "dan_giap", "name": "Đan Giáp", "icon": "🛡", "tex": "item_dan_giap", "price": 30, "description": "Dùng không tốn lượt: nhận ngay 200 Giáp trong 1 lượt."},
+		{"id": "dan_doi_bai", "name": "Đan Đổi Bài", "icon": "⟳", "tex": "item_dan_doi_bai", "price": 35, "description": "Dùng không tốn lượt: cộng ngay +2 lượt Đổi bài."},
+		{"id": "dan_bao_kich", "name": "Đan Bạo Kích", "icon": "⚡", "tex": "item_dan_bao_kich", "price": 40, "description": "Dùng không tốn lượt: lượt tới chắc chắn Chí mạng."},
+	]
+	var rpool := PRRelics.available_pool(PRRelics.has_tam_hop_song_boi(state.relic_ids), "normal")
+	var unowned: Array = []
+	for r in rpool:
+		if not state.relic_ids.has(String(r["id"])):
+			unowned.append(r)
+	var shop_relic: Dictionary = unowned[state.rng.randi_range(0, unowned.size() - 1)] if not unowned.is_empty() else {}
+	var bought_state := {"relic_bought": false}
+	_rebuild_shop_panel(shop_items, shop_relic, bought_state)
+
+
+func _rebuild_shop_panel(shop_items: Array, shop_relic: Dictionary, bought_state: Dictionary) -> void:
+	for child in _node_box.get_children():
+		child.queue_free()
+	var hdr := _label("🏮 Cửa Hàng Đan Dược & Cổ Vật  (Hiện có: %d 🪙)" % state.gold, 28, Color(1.0, 0.92, 0.62))
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_node_box.add_child(hdr)
+
+	var item_row := HBoxContainer.new()
+	item_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	item_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	item_row.add_theme_constant_override("separation", 12)
+	for it in shop_items:
+		var price := int(it["price"])
+		var can_buy := state.gold >= price and state.consumables.size() < state.item_slot_count
+		var blk := _make_blessing_block("%s\n%d 🪙" % [String(it["name"]), price],
+			Color(0.38, 0.84, 0.96) if can_buy else Color(0.45, 0.45, 0.45),
+			String(it["description"]),
+			func() -> void:
+				if state.gold < price or state.consumables.size() >= state.item_slot_count:
+					return
+				if state.add_consumable({"id": it["id"], "name": it["name"], "icon": it["icon"], "description": it["description"]}):
+					state.gold -= price
+					AudioMan.play_sfx("coin")
+					_refresh()
+					_rebuild_shop_panel(shop_items, shop_relic, bought_state)
+					_show_acquire_popup("💊 Mua Thành Công!", String(it["name"]), String(it["description"]),
+						_ui_textures.get(String(it["tex"]), null)))
+		blk.custom_minimum_size = Vector2(205, 220)
+		blk.disabled = not can_buy
+		_attach_hover_tooltip(blk, String(it["name"]),
+			String(it["description"]) + ("\n(Túi đã đầy %d/%d ô)" % [state.consumables.size(), state.item_slot_count] if state.consumables.size() >= state.item_slot_count else ""),
+			"Cửa hàng", "Giá: %d 🪙" % price, "top")
+		item_row.add_child(blk)
+	_node_box.add_child(item_row)
+
+	if not shop_relic.is_empty() and not bool(bought_state["relic_bought"]):
+		var rprice := 90
+		var rcan := state.gold >= rprice
+		var rbtn := _button("✦ Mua Cổ Vật: %s (%d 🪙)\n%s" % [String(shop_relic["name"]), rprice, String(shop_relic["description"])],
+			String(shop_relic["description"]), 18)
+		rbtn.disabled = not rcan
+		rbtn.custom_minimum_size = Vector2(0, 74)
+		rbtn.pressed.connect(func() -> void:
+			if state.gold < rprice:
+				return
+			state.gold -= rprice
+			state.relic_ids.append(String(shop_relic["id"]))
+			bought_state["relic_bought"] = true
+			AudioMan.play_sfx("coin")
+			_refresh()
+			_rebuild_shop_panel(shop_items, shop_relic, bought_state)
+			_show_acquire_popup("✦ Nhận Cổ Vật Mới!", String(shop_relic["name"]), String(shop_relic["description"]),
+				_ui_textures.get("btn_chest", null)))
+		_node_box.add_child(rbtn)
+
+	_add_node_footer_buttons(true)
+	_node_panel.visible = true
+
+
+func _open_black_market_panel() -> void:
+	var stock_cards := PRRewards.generate_card_options(state.rng, 3, state.act, true, false)
+	var bought_flags: Array[bool] = [false, false, false]
+	_rebuild_black_market_panel(stock_cards, bought_flags)
+
+
+func _rebuild_black_market_panel(stock_cards: Array, bought_flags: Array[bool]) -> void:
+	for child in _node_box.get_children():
+		child.queue_free()
+	var hdr := _label("🏴 Chợ Đen Võ Lâm  (Hiện có: %d 🪙 · Bộ bài: %d/%d)" % [state.gold, state.deck_cards.size(), PRDeck.MAX_DECK_SIZE],
+		26, Color(1.0, 0.90, 0.56))
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_node_box.add_child(hdr)
+
+	var card_row := HBoxContainer.new()
+	card_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	card_row.add_theme_constant_override("separation", 30)
+	for i in range(stock_cards.size()):
+		var card: Dictionary = stock_cards[i]
+		var price := 35 + int(card.get("star_tier", 0)) * 15
+		var col := VBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 8)
+		var holder := Control.new()
+		holder.custom_minimum_size = Vector2(165, 252)
+		var mc := _build_mini_card(card)
+		mc.scale = Vector2(1.5, 1.5)
+		if bought_flags[i]:
+			mc.modulate = Color(0.45, 0.45, 0.45, 0.60)
+		holder.add_child(mc)
+		var click_btn := Button.new()
+		click_btn.flat = true
+		click_btn.focus_mode = Control.FOCUS_NONE
+		click_btn.disabled = bought_flags[i] or state.gold < price
+		click_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var r_val := int(card.get("rank", 0))
+		var s_val := int(card.get("suit", 0))
+		var suit_name := "Thần Thông" if r_val == 0 else String(PRDeck.SUIT_NAMES[clampi(s_val, 0, PRDeck.WEAPON_COUNT - 1)])
+		var counts := state.count_cards_by_rank_and_suit(card)
+		_attach_hover_tooltip(click_btn, "◈ " + PRDeck.card_full_name(card),
+			"Đã có trong bộ bài:\n%d Lá bài %s.\n%d Lá bài hệ %s.\nGiá mua: %d 🪙." % [
+				int(counts["same_rank"]), PRDeck.rank_label(r_val), int(counts["same_suit"]), suit_name, price],
+			"Chợ đen", "⚔ %d · %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 0))], "top")
+		var cap_i := i
+		click_btn.pressed.connect(func() -> void:
+			if bought_flags[cap_i] or state.gold < price:
+				return
+			state.gold -= price
+			state.add_card_to_deck(card)
+			bought_flags[cap_i] = true
+			AudioMan.play_sfx("coin")
+			_refresh()
+			_rebuild_black_market_panel(stock_cards, bought_flags)
+			_show_acquire_popup("🏴 Mua Bài Thành Công!", PRDeck.card_full_name(card),
+				"Đã thêm vào bộ bài (%d/%d lá)." % [state.deck_cards.size(), PRDeck.MAX_DECK_SIZE], null, card))
+		holder.add_child(click_btn)
+		col.add_child(holder)
+		var plbl := _label("Đã mua" if bought_flags[i] else "Mua: %d 🪙" % price, 18,
+			Color(0.55, 0.85, 0.55) if bought_flags[i] else (Color(1.0, 0.88, 0.42) if state.gold >= price else Color(0.92, 0.42, 0.42)))
+		plbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(plbl)
+		card_row.add_child(col)
+	_node_box.add_child(card_row)
+
+	_add_node_footer_buttons(true)
+	_node_panel.visible = true
 
 
 func _show_reward() -> void:
@@ -3782,6 +4182,10 @@ func _show_reward() -> void:
 	_reward_view = "index"
 	_rebuild_reward_panel()
 	_reward_panel.visible = true
+	if _pending_reward.has("relic_drop"):
+		var rd: Dictionary = _pending_reward["relic_drop"]
+		_show_acquire_popup("✦ Rơi Cổ Vật Mới!", String(rd.get("name", "")),
+			String(rd.get("description", "")), _ui_textures.get("btn_chest", null))
 
 
 func _make_gold_skip_button(prefix_text: String, amount: int, tip: String) -> Button:
