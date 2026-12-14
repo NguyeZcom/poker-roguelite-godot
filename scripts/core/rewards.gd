@@ -41,19 +41,33 @@ static func max_hp_reward_for_difficulty(act: int = 1, elite: bool = false, is_b
 static func generate(rng: RandomNumberGenerator, owned_blessing_ids: Array,
 		elite: bool = false, act: int = 1, allow_than_thong_reward: bool = false,
 		is_boss: bool = false) -> Dictionary:
+	var heal_amt := roll_heal_amount(rng)
+	var max_hp_amt := max_hp_reward_for_difficulty(act, elite, is_boss, rng)
 	var blessing_pool: Array = []
 	for blessing in PRBlessings.all_blessings():
 		if bool(blessing.get("elite_boss2_only", false)) and not allow_than_thong_reward:
 			continue
 		if not owned_blessing_ids.has(blessing["id"]):
 			blessing_pool.append(blessing)
+
+	# Bể Chúc Phúc chung: toàn bộ Cổ Ngữ chưa sở hữu + Hồi Máu + Tăng Máu Tối Đa — bốc ngẫu nhiên 3 khối xác suất ngang nhau!
+	var chuc_phuc_pool: Array = []
+	for b in blessing_pool:
+		chuc_phuc_pool.append({"type": "blessing", "blessing": b})
+	chuc_phuc_pool.append({"type": "heal", "amount": heal_amt})
+	chuc_phuc_pool.append({"type": "max_hp", "amount": max_hp_amt})
+	var shuffled_blocks := PRDeck.shuffle_cards(chuc_phuc_pool, rng)
+	var picked_blocks: Array = shuffled_blocks.slice(0, mini(3, shuffled_blocks.size()))
+
 	var blessing_options: Array = []
-	if not blessing_pool.is_empty():
-		blessing_options.append(blessing_pool[rng.randi_range(0, blessing_pool.size() - 1)])
+	for blk in picked_blocks:
+		if String(blk.get("type", "")) == "blessing":
+			blessing_options.append(blk["blessing"])
 	return {
 		"part1_options": blessing_options,
-		"heal_amount": roll_heal_amount(rng),
-		"max_hp_amount": max_hp_reward_for_difficulty(act, elite, is_boss, rng),
+		"blessing_blocks": picked_blocks,
+		"heal_amount": heal_amt,
+		"max_hp_amount": max_hp_amt,
 		"gold": BASE_GOLD + (55 if is_boss else (35 if elite else 0)) + rng.randi_range(0, 20),
 		"card_options": generate_card_options(rng, 3, act, elite or is_boss, allow_than_thong_reward),
 		"skip_gold": SKIP_GOLD,

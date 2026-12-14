@@ -99,8 +99,13 @@
     - Hồi máu (`150–250`) và Tăng máu tối đa (`100–250` theo độ khó) dùng **xác suất ngẫu nhiên đều** mỗi trận.
     - **Cổ vật kích hoạt sáng viền vàng rực + nảy nhẹ NGAY TỪ LÚC CHỌN BÀI** (`_update_active_relic_highlights()`, gồm `Bậc Thầy Võ Thuật` và mọi cổ vật khớp combo); **hover vào Cổ vật đang đeo hoặc Cổ ngữ chọn thưởng** lập tức làm sáng & hiển thị số thay đổi trực tiếp trên **Bảng Hợp Chiêu**.
 
+  - **Hoàn thiện đủ 16 Hợp Chiêu (tách `Ngũ Khí Triều Nguyên` = 5 lá cùng Vũ khí & thêm `Hỗn Nguyên Diệt Thế` = 5 lá cùng Vũ khí đủ Thức 1–5) + Bốc ngẫu nhiên cân bằng 3 khối Chúc Phúc (`scripts/data/combo_data.gd`, `scripts/core/hand_evaluator.gd`, `scripts/core/rewards.gd`, `scripts/ui/main.gd`):**
+    - Sửa **`Ngũ Khí Triều Nguyên`** (`70 × 3.5`) thành đúng **5 lá cùng Vũ khí** (bất kỳ Thức nào, giúp tay bài 5 lá cùng hệ tự chọn đủ cả 5 lá).
+    - Thêm **`Hỗn Nguyên Diệt Thế`** (`130 × 5.2`) cho **5 lá cùng Vũ khí đủ Thức 1 đến 5** (cộng dồn đủ cả 5 chiêu chứa trong nó). Đủ 100% 16 Hợp Chiêu trên 4 nhóm.
+    - Bảng **Chọn Chúc Phúc** không còn cố định Hồi máu + Tăng máu tối đa mà bốc ngẫu nhiên xác suất cân bằng 3 khối từ toàn bộ bể (`tất cả Cổ Ngữ chưa sở hữu` + `Hồi máu` + `Tăng máu tối đa`).
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
-- `tests/run_tests.gd`: **87 passed, 0 failed** (bổ sung 5 test mới cho Thần Thông 2★/×3=30, luật giới hạn Thăng tiến lv 1 & lv 5/8/10 và phân phối ngẫu nhiên đều Hồi máu/Max HP).
+- `tests/run_tests.gd`: **88 passed, 0 failed** (bổ sung test `Ngũ Khí Triều Nguyên` 5 cùng Vũ khí, `Hỗn Nguyên Diệt Thế` 5 cùng Vũ khí đủ 1–5 và 3 khối Chúc Phúc ngẫu nhiên cân bằng).
 - Smoke cảnh chính 30 frame (`--quit-after 30`): **EXIT 0**, 0 lỗi parse/runtime.
 - Kiểm tra thị giác & nhịp chuột trực tiếp trên Windows: chờ người dùng kiểm chứng qua shortcut.

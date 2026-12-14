@@ -91,9 +91,18 @@ func _test_hop_chieu_5_cards() -> void:
 	var sf := _cards([[1, 0], [2, 0], [3, 0], [4, 0], [0, -1]])
 	var sf_detail := PRHandEvaluator.evaluate_detailed(sf)
 	var sf_res := PRDamageCalculator.calculate(sf_detail["combos"], sf)
-	_check("Ngu Khi Trieu Nguyen stacks all 4 sub-combos (total 832)",
-		int(sf_res["combo_count"]) == 4 and int(sf_res["total_before_shield"]) == 832,
+	_check("Hon Nguyen Diet The (5 same suit 1..5) stacks all 5 sub-combos",
+		int(sf_res["combo_count"]) == 5 and int(sf_res["total_before_shield"]) > 1000,
 		"combos=%d total=%d" % [int(sf_res["combo_count"]), int(sf_res["total_before_shield"])])
+	# 5 lá cùng Quyền không liên tiếp (4✊ 2✊ Thần Thông 1✊ 4✊) kích Ngũ Khí Triều Nguyên (thùng 5) + Tứ Tượng!
+	var flush5 := [PRDeck.make_card(4, 1), PRDeck.make_card(2, 1), PRDeck.make_than_thong(), PRDeck.make_card(1, 1), PRDeck.make_card(4, 1)]
+	var f5_combos := PRHandEvaluator.evaluate(flush5)
+	var f5_ids: Array[String] = []
+	for fc5 in f5_combos:
+		f5_ids.append(String(fc5["id"]))
+	_check("Ngu Khi Trieu Nguyen (5 same weapon) activates on non-straight 5-flush",
+		f5_ids.has("ngu_khi_trieu_nguyen") and f5_ids.has("tu_tuong_binh_nguyen") and not f5_ids.has("hon_nguyen_diet_the"),
+		"ids=%s" % str(f5_ids))
 	_check("Than Thong resolves to single identity (5, Kiem)",
 		sf_detail["wild_identities"].has(4)
 		and int(sf_detail["wild_identities"][4]["rank"]) == 5
@@ -448,18 +457,31 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 		ok_w and PRDeck.card_power(st_m.deck_cards[wild_idx]) == 30
 		and int(st_m.deck_cards[wild_idx]["star_tier"]) == 3
 		and not bool(st_m.can_mastery_card(st_m.deck_cards[wild_idx])["ok"]))
-	# Kiểm tra Hồi máu & Max HP phân phối ngẫu nhiên (không cố định 1 số).
+	# Kiểm tra 3 khối Chúc Phúc được bốc ngẫu nhiên cân bằng (không phải lúc nào cũng cố định có cả Hồi máu & Max HP).
 	var heals := {}
 	var mhps := {}
+	var had_no_heal := false
+	var had_no_mhp := false
 	var rng_u := RandomNumberGenerator.new()
 	rng_u.seed = 909
 	for _u in range(30):
 		var rwu := PRRewards.generate(rng_u, [], false, 1)
 		heals[int(rwu["heal_amount"])] = true
 		mhps[int(rwu["max_hp_amount"])] = true
-	_check("Heal and Max HP rewards vary randomly (uniform distribution)",
-		heals.size() >= 4 and mhps.size() >= 4,
-		"heals=%d mhps=%d" % [heals.size(), mhps.size()])
+		var has_h := false
+		var has_m := false
+		for blk in rwu["blessing_blocks"]:
+			if String(blk["type"]) == "heal":
+				has_h = true
+			elif String(blk["type"]) == "max_hp":
+				has_m = true
+		if not has_h:
+			had_no_heal = true
+		if not has_m:
+			had_no_mhp = true
+	_check("Blessing blocks are uniformly randomized (not always fixed Heal + Max HP)",
+		had_no_heal and had_no_mhp and heals.size() >= 4 and mhps.size() >= 4,
+		"no_heal=%s no_mhp=%s" % [str(had_no_heal), str(had_no_mhp)])
 	state.add_card_to_deck(PRDeck.make_than_thong())
 	var third_ok := state.add_card_to_deck(PRDeck.make_than_thong())
 	_check("deck caps Than Thong at max 2",

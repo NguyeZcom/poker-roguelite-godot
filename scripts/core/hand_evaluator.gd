@@ -1,6 +1,6 @@
 class_name PRHandEvaluator
 extends RefCounted
-## Nhận diện TẤT CẢ 15 Hợp Chiêu kích hoạt từ các lá đã chọn (hỗ trợ 5/5 và 6/6).
+## Nhận diện TẤT CẢ 16 Hợp Chiêu kích hoạt từ các lá đã chọn (hỗ trợ 5/5 và 6/6).
 ## NGUỒN: docs/he-thong-kiem-quyen-am-khi.md mục 8, 9, 13, 14.
 ##
 ## Luật đã chốt:
@@ -123,13 +123,16 @@ static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 	var sanh5 := _straight_indices(cards, by_rank, [1, 2, 3, 4, 5], flush_suit)
 	var sanh4 := _best_straight4(cards, by_rank, flush_suit)
 	var thung6 := _flush_indices(cards, by_suit, 6) if has_six else []
-	var ngu_khi := _straight_flush5_indices(cards, by_suit)
+	var hon_nguyen := _straight_flush5_indices(cards, by_suit)
+	var thung5 := _flush_indices(cards, by_suit, 5)
 	var thung4 := _flush_indices(cards, by_suit, 4)
 
 	if thung6.size() == 6:
 		_add(result, locked, _make_instance("luc_dao_thien_nguyen", cards, thung6))
-	if ngu_khi.size() == 5:
-		_add(result, locked, _make_instance("ngu_khi_trieu_nguyen", cards, ngu_khi))
+	if hon_nguyen.size() == 5:
+		_add(result, locked, _make_instance("hon_nguyen_diet_the", cards, hon_nguyen))
+	if thung5.size() == 5:
+		_add(result, locked, _make_instance("ngu_khi_trieu_nguyen", cards, thung5))
 	if thung4.size() == 4:
 		_add(result, locked, _make_instance("tu_tuong_binh_nguyen", cards, thung4))
 

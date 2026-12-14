@@ -17,7 +17,7 @@ const GROUP_DESCRIPTIONS := {
 	"kich_tho": "Nhóm tổ hợp Đôi — nền tảng kích hoạt thường xuyên nhất.\nĐặc trưng: kết hợp các cặp lá cùng Thức.\nGồm: Đơn Kích · Song Kích · Song Kích Hợp · Tam Kích Liên Hợp (6 lá).",
 	"lien_kich": "Nhóm chuỗi Thức liên tiếp — dễ mở nhịp combo mạnh.\nĐặc trưng: các lá có Thức nối tiếp nhau (1→4, 2→5, 1→5).\nGồm: Tứ Liên Thức · Ngũ Liên Thức.",
 	"bach_hoa": "Nhóm tụ nhiều lá cùng Thức — trục sát thương bùng nổ.\nĐặc trưng: gom 3–5 lá cùng Thức (hoặc 3+2 / 3+3 / 4+2).\nGồm: Tam Hoa Tụ Đỉnh · Tam Hoa Song Đỉnh · Tứ Hoa Hợp Tụ · Ngũ Hoa Bách Hợp · Tam Hoa Song Linh (6 lá) · Hoa Hợp Song Tụ (6 lá).",
-	"linh_khi": "Nhóm đồng nhất Vũ khí — sát thương đỉnh điểm hiếm gặp.\nĐặc trưng: 4–6 lá cùng hệ Kiếm / Quyền / Ám Khí.\nGồm: Tứ Tượng Bình Nguyên · Ngũ Khí Triều Nguyên · Lục Đạo Thiên Nguyên (6 lá).",
+	"linh_khi": "Nhóm đồng nhất Vũ khí — sát thương đỉnh điểm hiếm gặp.\nĐặc trưng: 4–6 lá cùng hệ Kiếm / Quyền / Ám Khí.\nGồm: Tứ Tượng Bình Nguyên · Ngũ Khí Triều Nguyên · Hỗn Nguyên Diệt Thế · Lục Đạo Thiên Nguyên (6 lá).",
 }
 
 var state: PRGameState
@@ -843,7 +843,7 @@ func _build_panels() -> void:
 	tabs.custom_minimum_size = Vector2(900, 560)
 	var sections := {
 		"Hướng dẫn": "Bộ bài 16 lá: Nhất–Ngũ thức (Công 1–5) × 3 vũ khí (Kiếm ⚔, Quyền ✊, Ám Khí ✦) + 1 Thần thông (Công 10, wild 1 thân phận tối ưu/lượt).\nMàn 1: 2001 HP, rút 5 dùng 5/5, Giáp = tổng Công lá giữ lại ×2 (1 lượt), Đổi bài +2/lượt tích lũy tối đa 8.",
-		"Hợp Chiêu": "15 Hợp Chiêu chia 4 nhóm vòng đời: Kích Thổ Sinh Cơ, Liên Kích Khai Diệp, Bách Hoa Tụ Hợp, Linh Khí Quy Nguyên.\nSát thương mỗi Hợp Chiêu = (Điểm nền + tổng Công lá trong chiêu) × Hệ số, cộng dồn mọi Hợp Chiêu kích hoạt.",
+		"Hợp Chiêu": "16 Hợp Chiêu chia 4 nhóm vòng đời: Kích Thổ Sinh Cơ, Liên Kích Khai Diệp, Bách Hoa Tụ Hợp, Linh Khí Quy Nguyên.\nSát thương mỗi Hợp Chiêu = (Điểm nền + tổng Công lá trong chiêu) × Hệ số, cộng dồn mọi Hợp Chiêu kích hoạt.",
 		"Tinh Thông": "Mỗi trận cộng EXP Tinh Thông Võ Học (quái 20, tinh anh 60, sự kiện 30, Boss 80). Ống EXP: 100→650 (tối đa cấp 10).\nĐầy thanh chọn 1 lá thăng tiến với 3 lựa chọn: Tăng Công +20, Thuật thức chuyển đổi, Bảo hộ, Hấp Tinh Đại Pháp, Nhất Thức Vạn Tinh.",
 		"Cổ vật & Cổ ngữ": "Cổ vật đeo dọc bên trái (cổ vật tím cần Tam Hợp Song Bội). Cổ ngữ khắc lên Đá Cổ Ngữ (xanh lá = chúc phúc, đỏ = lời nguyền). Cổ ngữ Hồi Nguyên khắc lên lá bài hồi 10–20% sát thương của lá.",
 		"Nguyên tố": "Băng giảm dmg 10%/stack. Hỏa rút 5% HP tối đa/lượt/stack. Lôi xuyên giáp, +10% chí mạng và +20% sát thương chí mạng/stack. Max 5 stack, -1 mỗi lượt. Chí mạng mặc định 10%/+50% tính riêng từng đòn đánh.",
@@ -3922,13 +3922,18 @@ func _rebuild_reward_panel() -> void:
 		_refresh())
 	_reward_box.add_child(gold_row)
 
-	# 2. Chỉ mục 2: Chọn Chúc phúc (bấm vào mở 3 khối ngang + Bỏ qua).
-	var part1_opts: Array = _pending_reward.get("part1_options", [])
-	var bl_sub := ("Cổ ngữ: %s · Hồi +%d HP · Máu tối đa +%d" % [
-		String(part1_opts[0]["name"]), int(_pending_reward["heal_amount"]), int(_pending_reward["max_hp_amount"])
-	]) if not part1_opts.is_empty() else ("Hồi +%d HP · Máu tối đa +%d" % [
-		int(_pending_reward["heal_amount"]), int(_pending_reward["max_hp_amount"])
-	])
+	# 2. Chỉ mục 2: Chọn Chúc phúc (3 khối bốc ngẫu nhiên cân bằng từ bể Cổ Ngữ + Hồi Máu + Tăng Máu Tối Đa).
+	var bl_blocks: Array = _pending_reward.get("blessing_blocks", [])
+	var bl_preview_parts: Array[String] = []
+	for blk in bl_blocks:
+		match String(blk.get("type", "")):
+			"blessing":
+				bl_preview_parts.append(String((blk["blessing"] as Dictionary).get("name", "Cổ Ngữ")))
+			"heal":
+				bl_preview_parts.append("Hồi +%d HP" % int(blk.get("amount", 0)))
+			"max_hp":
+				bl_preview_parts.append("Max HP +%d" % int(blk.get("amount", 0)))
+	var bl_sub := " · ".join(bl_preview_parts) if not bl_preview_parts.is_empty() else "Chọn 1 Chúc phúc ngẫu nhiên."
 	var blessing_row := _make_reward_index_row("btn_star", "✦", "Chọn Chúc Phúc",
 		bl_sub if not _reward_part1_done else "Đã hoàn tất phần Chúc phúc.",
 		_reward_part1_done)
@@ -3984,70 +3989,66 @@ func _build_reward_blessing_detail() -> void:
 	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_reward_box.add_child(hdr)
 
-	# 3 khối block xếp THEO CHIỀU NGANG cạnh nhau.
+	# 3 khối block xếp THEO CHIỀU NGANG — bốc ngẫu nhiên cân bằng từ toàn bộ bể Chúc Phúc.
 	var blocks_row := HBoxContainer.new()
 	blocks_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	blocks_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	blocks_row.add_theme_constant_override("separation", 18)
 
-	var part1_opts: Array = _pending_reward.get("part1_options", [])
-	if not part1_opts.is_empty():
-		var blessing: Dictionary = part1_opts[0]
-		var bid := String(blessing["id"])
-		var b_block := _make_blessing_block(
-			"✦ Cổ Ngữ\n%s" % String(blessing["name"]),
-			Color(0.45, 0.88, 0.56),
-			String(blessing["description"]),
-			func() -> void:
-				_hover_preview_blessing_id = ""
-				var affected := state.apply_blessing(bid)
-				_reward_part1_done = true
-				_reward_view = "index"
-				_rebuild_reward_panel()
-				_refresh()
-				if not affected.is_empty():
-					_show_blessing_card_popup(affected))
-		b_block.mouse_entered.connect(func() -> void:
-			_hover_preview_blessing_id = bid
-			_refresh_combo_highlights(_last_eval_preview))
-		b_block.mouse_exited.connect(func() -> void:
-			if _hover_preview_blessing_id == bid:
-				_hover_preview_blessing_id = ""
+	var bl_blocks: Array = _pending_reward.get("blessing_blocks", [])
+	for blk in bl_blocks:
+		var btype := String(blk.get("type", ""))
+		if btype == "blessing":
+			var blessing: Dictionary = blk["blessing"]
+			var bid := String(blessing["id"])
+			var b_block := _make_blessing_block(
+				"✦ Cổ Ngữ\n%s" % String(blessing["name"]),
+				Color(0.45, 0.88, 0.56),
+				String(blessing["description"]),
+				func() -> void:
+					_hover_preview_blessing_id = ""
+					var affected := state.apply_blessing(bid)
+					_reward_part1_done = true
+					_reward_view = "index"
+					_rebuild_reward_panel()
+					_refresh()
+					if not affected.is_empty():
+						_show_blessing_card_popup(affected))
+			b_block.mouse_entered.connect(func() -> void:
+				_hover_preview_blessing_id = bid
 				_refresh_combo_highlights(_last_eval_preview))
-		blocks_row.add_child(b_block)
-	else:
-		blocks_row.add_child(_make_blessing_block(
-			"✦ Cổ Ngữ",
-			Color(0.55, 0.55, 0.55),
-			"Đã sở hữu hết Cổ Ngữ trong bể hiện tại.",
-			func() -> void: pass))
-
-	var heal_amt := int(_pending_reward["heal_amount"])
-	blocks_row.add_child(_make_blessing_block(
-		"✚ Hồi Máu\n+%d HP" % heal_amt,
-		Color(0.36, 0.84, 0.48),
-		"Hồi ngay %d máu hiện tại cho nhân vật." % heal_amt,
-		func() -> void:
-			state.hp = mini(state.max_hp, state.hp + heal_amt)
-			AudioMan.play_sfx("heal")
-			_reward_part1_done = true
-			_reward_view = "index"
-			_rebuild_reward_panel()
-			_refresh()))
-
-	var mhp_amt := int(_pending_reward["max_hp_amount"])
-	blocks_row.add_child(_make_blessing_block(
-		"♥ Tăng Máu Tối Đa\n+%d Max HP" % mhp_amt,
-		Color(0.94, 0.62, 0.36),
-		"Tăng vĩnh viễn +%d HP tối đa và hồi tương ứng." % mhp_amt,
-		func() -> void:
-			state.max_hp += mhp_amt
-			state.hp += mhp_amt
-			AudioMan.play_sfx("heal")
-			_reward_part1_done = true
-			_reward_view = "index"
-			_rebuild_reward_panel()
-			_refresh()))
+			b_block.mouse_exited.connect(func() -> void:
+				if _hover_preview_blessing_id == bid:
+					_hover_preview_blessing_id = ""
+					_refresh_combo_highlights(_last_eval_preview))
+			blocks_row.add_child(b_block)
+		elif btype == "heal":
+			var heal_amt := int(blk.get("amount", 200))
+			blocks_row.add_child(_make_blessing_block(
+				"✚ Hồi Máu\n+%d HP" % heal_amt,
+				Color(0.36, 0.84, 0.48),
+				"Hồi ngay %d máu hiện tại cho nhân vật." % heal_amt,
+				func() -> void:
+					state.hp = mini(state.max_hp, state.hp + heal_amt)
+					AudioMan.play_sfx("heal")
+					_reward_part1_done = true
+					_reward_view = "index"
+					_rebuild_reward_panel()
+					_refresh()))
+		elif btype == "max_hp":
+			var mhp_amt := int(blk.get("amount", 120))
+			blocks_row.add_child(_make_blessing_block(
+				"♥ Tăng Máu Tối Đa\n+%d Max HP" % mhp_amt,
+				Color(0.94, 0.62, 0.36),
+				"Tăng vĩnh viễn +%d HP tối đa và hồi tương ứng." % mhp_amt,
+				func() -> void:
+					state.max_hp += mhp_amt
+					state.hp += mhp_amt
+					AudioMan.play_sfx("heal")
+					_reward_part1_done = true
+					_reward_view = "index"
+					_rebuild_reward_panel()
+					_refresh()))
 
 	_reward_box.add_child(blocks_row)
 
@@ -4063,6 +4064,7 @@ func _build_reward_blessing_detail() -> void:
 		var is_elite := String(state.enemy.get("tier", "monster")) == "elite"
 		var fresh := PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act, false, _last_battle_was_boss)
 		_pending_reward["part1_options"] = fresh["part1_options"]
+		_pending_reward["blessing_blocks"] = fresh["blessing_blocks"]
 		_pending_reward["heal_amount"] = fresh["heal_amount"]
 		_pending_reward["max_hp_amount"] = fresh["max_hp_amount"]
 		AudioMan.play_sfx("card_flip")

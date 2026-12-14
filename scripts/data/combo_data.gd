@@ -1,6 +1,6 @@
 class_name PRComboData
 extends RefCounted
-## Bảng dữ liệu 15 Hợp Chiêu (4 nhóm vòng đời, không ghi chữ "Cụm").
+## Bảng dữ liệu 16 Hợp Chiêu (4 nhóm vòng đời, không ghi chữ "Cụm").
 ## NGUỒN: docs/he-thong-kiem-quyen-am-khi.md mục 9 & 13 (chốt 2026-12-13).
 ## Một bảng điểm duy nhất dùng cả game; 4 chiêu 6 lá chỉ kích khi tung đủ 6 lá.
 
@@ -22,7 +22,7 @@ const DISPLAY_ORDER: Array[String] = [
 	"don_kich", "song_kich", "song_kich_hop", "tam_kich_lien_hop",
 	"tu_lien_thuc", "ngu_lien_thuc",
 	"tam_hoa_tu_dinh", "tam_hoa_song_dinh", "tu_hoa_hop_tu", "ngu_hoa_bach_hop", "tam_hoa_song_linh", "hoa_hop_song_tu",
-	"tu_tuong_binh_nguyen", "ngu_khi_trieu_nguyen", "luc_dao_thien_nguyen",
+	"tu_tuong_binh_nguyen", "ngu_khi_trieu_nguyen", "hon_nguyen_diet_the", "luc_dao_thien_nguyen",
 ]
 
 const COMBOS := {
@@ -100,7 +100,12 @@ const COMBOS := {
 	},
 	"ngu_khi_trieu_nguyen": {
 		"name": "Ngũ Khí Triều Nguyên", "group": GROUP_LINH_KHI,
-		"base_points": 100, "base_mult": 4.5, "requires_six": false,
+		"base_points": 70, "base_mult": 3.5, "requires_six": false,
+		"description": "5 Lá cùng Vũ khí\n(Ví dụ: 1⚔    2⚔    4⚔    4⚔    5⚔)",
+	},
+	"hon_nguyen_diet_the": {
+		"name": "Hỗn Nguyên Diệt Thế", "group": GROUP_LINH_KHI,
+		"base_points": 130, "base_mult": 5.2, "requires_six": false,
 		"description": "5 Lá cùng Vũ khí, đủ Thức 1 đến 5\n(Ví dụ: 1⚔    2⚔    3⚔    4⚔    5⚔)",
 	},
 	"luc_dao_thien_nguyen": {
