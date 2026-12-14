@@ -1455,11 +1455,28 @@ func _show_unified_tooltip(title: String, subtitle: String, stats: String, body:
 	_combo_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_combo_tooltip_desc.custom_minimum_size = Vector2.ZERO
 
+	_combo_tooltip_panel.custom_minimum_size = Vector2.ZERO
 	_combo_tooltip_panel.size = Vector2.ZERO
 	_combo_tooltip_panel.reset_size()
 	var tip_size := _combo_tooltip_panel.get_combined_minimum_size()
 	_combo_tooltip_panel.size = tip_size
+	_place_unified_tooltip(anchor, prefer_side, tip_size)
+	_combo_tooltip_panel.visible = true
+	call_deferred("_refit_unified_tooltip_deferred", anchor, prefer_side)
 
+
+func _refit_unified_tooltip_deferred(anchor: Control, prefer_side: String) -> void:
+	if not is_instance_valid(_combo_tooltip_panel) or not _combo_tooltip_panel.visible \
+			or not is_instance_valid(anchor):
+		return
+	_combo_tooltip_panel.size = Vector2.ZERO
+	_combo_tooltip_panel.reset_size()
+	var tip_size := _combo_tooltip_panel.get_combined_minimum_size()
+	_combo_tooltip_panel.size = tip_size
+	_place_unified_tooltip(anchor, prefer_side, tip_size)
+
+
+func _place_unified_tooltip(anchor: Control, prefer_side: String, tip_size: Vector2) -> void:
 	var rect := anchor.get_global_rect()
 	var side := prefer_side
 	if side == "auto":
@@ -1488,10 +1505,13 @@ func _show_unified_tooltip(title: String, subtitle: String, stats: String, body:
 			x = rect.position.x + (rect.size.x - tip_size.x) * 0.5
 			y = rect.position.y + rect.size.y + 10.0
 
+	if prefer_side == "left" and _combo_panel and _combo_panel.visible \
+			and anchor.is_inside_tree() and _combo_panel.is_ancestor_of(anchor):
+		x = _combo_panel.global_position.x - tip_size.x - 14.0
+
 	x = clampf(x, 16.0, 1920.0 - tip_size.x - 16.0)
 	y = clampf(y, 16.0, 1080.0 - tip_size.y - 16.0)
 	_combo_tooltip_panel.position = Vector2(x, y)
-	_combo_tooltip_panel.visible = true
 
 
 func _show_item_tooltip(item: Dictionary, slot: Control) -> void:
