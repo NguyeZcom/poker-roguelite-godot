@@ -109,8 +109,12 @@
     - Hover vào Cổ vật đang đeo hoặc Cổ ngữ thưởng hiện thẳng phần cộng thêm **`(+10)` / `(+0.5)`** ngay trên dòng Bảng Hợp Chiêu.
     - Đồng bộ dời tọa độ số góc trái trên & `+5` cho lá bài thu nhỏ (`_build_mini_card`); bấm ngoài popup tự tắt cho cả `_map_panel` & `_blessing_card_popup`; thay sạch chữ `"vàng"` còn sót ở Chợ đen/Cửa hàng bằng biểu tượng `🪙`; sửa `"14 Hợp Chiêu"` → `"16 Hợp Chiêu"`; đổi sạch toàn bộ tên hàm nội bộ còn dính chữ Poker trong `hand_evaluator.gd` và tiêu đề `docs/ideas.md` sang thuần Võ Thuật.
 
+  - **Nối bộ 4 nền Ultimate Thần Thông tiến hóa 2★–5★ của 5.2 & Thêm thống kê Sát thương cao nhất cuối trận (`scripts/core/game_state.gd`, `scripts/ui/main.gd`):**
+    - Nạp `bg_wild_2..5` (`nen-than-thong-tier-2..5.png`, chuẩn alpha mask `nen-la-bai.png` không lem 1px) và dùng `_wild_bg_texture_for_card(card)` cho cả lá bài trên tay lẫn lá bài thu nhỏ để nền Thần Thông tự tiến hóa theo bậc sao `2★ → 3★ → 4★ → 5★`.
+    - Ghi nhận `battle_max_turn_damage`, `battle_max_hit_damage` (`battle_max_hit_combo_name`) & `run_max_turn_damage` / `run_max_hit_damage`, hiển thị nổi bật ngay đầu bảng **Chiến Lợi Phẩm** cuối trận thắng (và khi thua trận).
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
-- `tests/run_tests.gd`: **88 passed, 0 failed** (bổ sung test `Ngũ Khí Triều Nguyên` 5 cùng Vũ khí, `Hỗn Nguyên Diệt Thế` 5 cùng Vũ khí đủ 1–5 và 3 khối Chúc Phúc ngẫu nhiên cân bằng).
+- `tests/run_tests.gd`: **89 passed, 0 failed** (bổ sung test ghi nhận thống kê sát thương cao nhất trận & cả run).
 - Smoke cảnh chính 30 frame (`--quit-after 30`): **EXIT 0**, 0 lỗi parse/runtime.
 - Kiểm tra thị giác & nhịp chuột trực tiếp trên Windows: chờ người dùng kiểm chứng qua shortcut.

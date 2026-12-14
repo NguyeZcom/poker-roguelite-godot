@@ -524,9 +524,14 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 	_check("kept Than Thong persists to next turn and hand refills to 5",
 		int(partial_res["total_before_shield"]) > 0
 		and state.hand.size() == 5 and has_kept_wild)
-	# Ra Chiêu cả 5 lá gây sát thương.
+	# Ra Chiêu cả 5 lá gây sát thương & ghi nhận thống kê Sát thương cao nhất cuối trận / cả run.
 	var res := state.play_cards([0, 1, 2, 3, 4])
 	_check("play cards deals positive damage", int(res["total_before_shield"]) > 0)
+	_check("max turn/hit damage stats recorded for battle and run",
+		state.battle_max_turn_damage >= int(res["total_before_shield"])
+		and state.run_max_turn_damage >= state.battle_max_turn_damage
+		and state.battle_max_hit_damage > 0,
+		"b_turn=%d b_hit=%d r_turn=%d" % [state.battle_max_turn_damage, state.battle_max_hit_damage, state.run_max_turn_damage])
 	# Nút "Tự Chọn": tay gồm đôi 5⚔ 5✊ + 3 lá lẻ không tạo combo thêm (1⚔, 2✊, 4✦)
 	# -> chỉ chọn đúng đôi [0, 1] để tối đa sát thương đồng thời giữ lại 3 lá kia làm Giáp.
 	state.hand = [

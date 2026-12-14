@@ -218,6 +218,10 @@ func _load_card_textures() -> void:
 	var paths := {
 		"bg": "res://assets/art/cards/nen-la-bai.png",
 		"bg_wild": "res://assets/art/cards/nen-than-thong-ultimate.png",
+		"bg_wild_2": "res://assets/art/cards/nen-than-thong-tier-2.png",
+		"bg_wild_3": "res://assets/art/cards/nen-than-thong-tier-3.png",
+		"bg_wild_4": "res://assets/art/cards/nen-than-thong-tier-4.png",
+		"bg_wild_5": "res://assets/art/cards/nen-than-thong-tier-5.png",
 		"frame_0": "res://assets/art/cards/khung-0-sao-so-khai.png",
 		"frame_1": "res://assets/art/cards/khung-1-sao-trang.png",
 		"frame_2": "res://assets/art/cards/khung-2-sao-xanh-la.png",
@@ -1328,6 +1332,11 @@ func _refresh() -> void:
 	_update_preview_and_highlights()
 
 
+func _wild_bg_texture_for_card(card: Dictionary) -> Texture2D:
+	var tier := clampi(int(card.get("star_tier", 2)), 2, 5)
+	return _card_textures.get("bg_wild_%d" % tier, _card_textures.get("bg_wild", null))
+
+
 func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 		card_size: Vector2, center_offset: float) -> Dictionary:
 	var slot := Control.new()
@@ -1351,10 +1360,11 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 	var rank_val := int(card.get("rank", 0))
 	var suit_val := int(card.get("suit", 0))
 
-	# Lớp 1: nền lá bài (Thần Thông dùng nền Ultimate riêng; bài thường dùng nen-la-bai.png).
-	if rank_val == 0 and _card_textures.has("bg_wild"):
+	# Lớp 1: nền lá bài (Thần Thông dùng bộ 4 nền Ultimate tiến hóa 2★–5★ của 5.2; bài thường dùng nen-la-bai.png).
+	var wild_bg_tex: Texture2D = _wild_bg_texture_for_card(card) if rank_val == 0 else null
+	if rank_val == 0 and wild_bg_tex != null:
 		var bg_wild := TextureRect.new()
-		bg_wild.texture = _card_textures["bg_wild"]
+		bg_wild.texture = wild_bg_tex
 		bg_wild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bg_wild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		bg_wild.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -3434,7 +3444,8 @@ func _on_play_pressed() -> void:
 
 	await get_tree().create_timer(0.32).timeout
 	if state.hp <= 0:
-		_status_label.text = "Mèo gục rồi. Bấm bánh răng để chơi lại."
+		_status_label.text = "Mèo gục rồi! Kỷ lục trận: ⚔ %d / lượt · Kỷ lục cả run: ⚔ %d / lượt. Bấm ⚙ để chơi lại." % [
+			state.battle_max_turn_damage, state.run_max_turn_damage]
 	_combat_busy = false
 	_refresh()
 	Fx.register_shake_targets([_cat_label, _enemy_label])
@@ -3535,11 +3546,12 @@ func _build_mini_card(card: Dictionary) -> Control:
 	var rank_val := int(card.get("rank", 0))
 	var suit_val := int(card.get("suit", 0))
 
-	if rank_val == 0 and _card_textures.has("bg_wild"):
+	var mini_wild_bg: Texture2D = _wild_bg_texture_for_card(card) if rank_val == 0 else null
+	if rank_val == 0 and mini_wild_bg != null:
 		var bgw := TextureRect.new()
 		bgw.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bgw.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		bgw.texture = _card_textures["bg_wild"]
+		bgw.texture = mini_wild_bg
 		bgw.set_anchors_preset(Control.PRESET_FULL_RECT)
 		bgw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(bgw)
@@ -3974,6 +3986,16 @@ func _rebuild_reward_panel() -> void:
 	var hdr := _label("Chiến Lợi Phẩm", 32, Color(1.0, 0.92, 0.65))
 	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_reward_box.add_child(hdr)
+
+	if state.battle_max_turn_damage > 0:
+		var hit_part := ("  ·  Chiêu mạnh nhất: %s (⚔ %d)" % [state.battle_max_hit_combo_name, state.battle_max_hit_damage]) \
+			if state.battle_max_hit_combo_name != "" else ""
+		var stat_lbl := _label(
+			"🏆 Sát thương cao nhất trận: ⚔ %d / lượt%s  (Kỷ lục run: ⚔ %d)" % [
+				state.battle_max_turn_damage, hit_part, state.run_max_turn_damage],
+			17, Color(0.74, 0.95, 0.80))
+		stat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_reward_box.add_child(stat_lbl)
 
 	if _pending_reward.has("relic_drop"):
 		var rd: Dictionary = _pending_reward["relic_drop"]

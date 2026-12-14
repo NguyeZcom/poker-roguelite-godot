@@ -80,6 +80,11 @@ var enemy_shield_layers: Array = []
 var enemy_stacks: Dictionary = PRStatusEffects.empty_stacks()
 var enemy_intent_index := 0
 var boss_locked_combo_id := ""        # Boss mỗi turn ngẫu nhiên khóa 1 Hợp Chiêu
+var battle_max_turn_damage := 0       # Sát thương cao nhất trong 1 lượt ở trận hiện tại
+var battle_max_hit_damage := 0        # Sát thương cao nhất của 1 đòn/chiêu ở trận hiện tại
+var battle_max_hit_combo_name := ""
+var run_max_turn_damage := 0          # Kỷ lục sát thương 1 lượt cao nhất cả run
+var run_max_hit_damage := 0           # Kỷ lục 1 chiêu cao nhất cả run
 
 
 func _init(seed_value: int = 0) -> void:
@@ -132,6 +137,11 @@ func new_run() -> void:
 	shield_at_turn_start = 0
 	guaranteed_crit_next = false
 	boss_locked_combo_id = ""
+	battle_max_turn_damage = 0
+	battle_max_hit_damage = 0
+	battle_max_hit_combo_name = ""
+	run_max_turn_damage = 0
+	run_max_hit_damage = 0
 
 
 ## Chuyển màn sau khi hạ Boss 1 hoặc Boss 2 (giữ kiến trúc sẵn cho 3 màn).
@@ -227,6 +237,9 @@ func start_battle(enemy_id: String) -> void:
 	shield_layers = []
 	player_stacks = PRStatusEffects.empty_stacks()
 	boss_locked_combo_id = ""
+	battle_max_turn_damage = 0
+	battle_max_hit_damage = 0
+	battle_max_hit_combo_name = ""
 	if tier == "boss":
 		_roll_boss_locked_combo()
 	_draw_to_hand_limit()
@@ -597,6 +610,19 @@ func resolve_player_action(selected_indices: Array) -> Dictionary:
 		hp = mini(max_hp, hp + heal_from_cards)
 	result["heal_from_cards"] = heal_from_cards
 	result["shield_gain"] = int(result["shield_gain"]) + extra_shield_from_cards
+
+	var turn_dmg := int(result["total_before_shield"])
+	if turn_dmg > battle_max_turn_damage:
+		battle_max_turn_damage = turn_dmg
+	if turn_dmg > run_max_turn_damage:
+		run_max_turn_damage = turn_dmg
+	for line in result.get("lines", []):
+		var l_dmg := int(line.get("final_damage", int(round(float(line.get("damage", 0.0))))))
+		if l_dmg > battle_max_hit_damage:
+			battle_max_hit_damage = l_dmg
+			battle_max_hit_combo_name = String(line.get("name", ""))
+		if l_dmg > run_max_hit_damage:
+			run_max_hit_damage = l_dmg
 
 	# Giáp quái chặn trước (trừ khi xuyên giáp).
 	var absorb := PRStatusEffects.absorb_damage(enemy_shield_layers,
