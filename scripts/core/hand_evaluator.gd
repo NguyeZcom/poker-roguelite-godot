@@ -173,7 +173,7 @@ static func _evaluate_assigned(cards: Array, options: Dictionary) -> Array:
 		two_pairs.append_array(_best_n_of_rank(cards, by_rank[pair_ranks[1]], 2))
 		_add(result, locked, _make_instance("song_kich_hop", cards, two_pairs))
 	elif tu.size() >= 4:
-		# 4 lá cùng thức tự chứa 2 cặp (tương thích luật cũ: Tứ Quý kích luôn Hai Đôi).
+		# 4 lá cùng thức tự chứa 2 cặp (Tứ Hoa Hợp Tụ kích luôn Song Kích Hợp).
 		_add(result, locked, _make_instance("song_kich_hop", cards, _best_n_of_rank(cards, tu, 4)))
 	if not pair_ranks.is_empty():
 		var one_pair := _best_n_of_rank(cards, by_rank[pair_ranks[0]], 2)

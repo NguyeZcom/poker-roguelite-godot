@@ -1,4 +1,4 @@
-# 77. Tổng hợp phiên 2026-12-14: Tích hợp UI/Chibi Assets 5.2, Pip lá bài tây 1–5, Tự Chọn, Tooltip chính xác, Animation từng chiêu (×2), Lá bài thu nhỏ Chồng rút/bỏ, 1★ mặc định (+5/sao) & Cổ vật khởi đầu Bậc Thầy Võ Thuật (2026-12-14)
+# 77. Tổng hợp phiên 2026-12-14: Tích hợp UI/Chibi Assets 5.2, Pip lá bài tây 1–5, Tự Chọn, Tooltip chính xác, Animation từng chiêu (×2), Khung 0★ sơ khai mặc định (+5/sao), Sạch từ Poker & Cổ vật khởi đầu Bậc Thầy Võ Thuật (2026-12-14)
 
 > **Gộp toàn bộ công việc phiên 2026-12-14 (Code 5.1 + Art/UI 5.2) vào duy nhất 1 changelog phụ này.**
 
@@ -14,18 +14,19 @@
   - Cố định kích thước nút **Đổi bài** (`108×180`, icon `68×68`) và nút **Ra Chiêu / Thủ** (`180×178`, icon `72×72`) bằng `VBoxContainer` con (`clip_contents = true`), hết tràn đáy.
   - Bố trí gọn cụm HUD góc trái trên (`hud_root` + hàng tài nguyên + ô vật phẩm + cột Cổ Vật), hết chồng đè.
 
-## 2. Thiết kế Lá bài tây 1–5, Mặc định 1★ (+5 Công/sao) & Lá bài thu nhỏ Chồng rút/bỏ
+## 2. Thiết kế Lá bài tây 1–5, Mặc định 0★ sơ khai (+5 Công/sao) & Lá bài thu nhỏ Chồng rút/bỏ
 - **Bố cục pip phong cách lá bài tây (`_add_card_center_pips` trong `scripts/ui/main.gd`):**
-  - Góc trái trên giữ 1 icon hệ chủ đạo (`36–40px`) dưới con số.
+  - Góc trái trên **LUÔN LUÔN giữ đúng số Thức gốc (`1..5`, Thần Thông là `10`)** + 1 icon hệ chủ đạo (`36–40px`) ở dưới; tuyệt đối không cộng dồn bonus vào con số góc trái trên (cả lá bài chính lẫn lá thu nhỏ).
   - Lòng giữa lá bài thường (`Thức 1..5`): **1 giữa lớn**, **2 dọc**, **3 dọc**, **4 hình vuông 2×2**, **5 chữ X**.
   - Riêng lá **Thần Thông (`rank 0`)**: 1 icon cực to (`112–124px`, `btn_star.png`) nổi bật giữa lá bài.
-- **Mặc định 1 sao khung trắng & `+5` Công mỗi sao vượt bậc (`scripts/core/deck.gd`, `scripts/ui/main.gd`):**
-  - Tắt cờ random preview (`PREVIEW_RANDOM_STAR_TIERS := false`) → toàn bộ bài khởi đầu mặc định 1★ khung trắng; chỉ bài thưởng xịn / nâng cấp mới lên 2★–5★.
-  - Thêm `STAR_BONUS_PER_TIER := 5` và `PRDeck.star_bonus_power(card)` cộng `(star_tier - 1) * 5` Công (`2★=+5`, `3★=+10`, `4★=+15`, `5★=+20`), hiển thị nhãn **`+5` / `+10` / ...** ở góc trên bên phải lá bài ngang hàng con số góc trái trên.
+- **Mặc định 0 sao sơ khai & `+5` Công mỗi sao (`assets/art/cards/khung-0-sao-so-khai.png`, `scripts/core/deck.gd`, `scripts/core/game_state.gd`, `scripts/core/rewards.gd`, `scripts/ui/main.gd`):**
+  - Thiết kế mới `khung-0-sao-so-khai.png` (`472×722`) giản lược từ khung 1★ trắng: bỏ hoàn toàn 4 hoa văn góc và bảng sao trên đầu, giữ viền gỗ mộc tối giản cho lá bài sơ khai bậc 0★.
+  - Tắt cờ random preview (`PREVIEW_RANDOM_STAR_TIERS := false`), đặt `star_tier = 0` mặc định cho toàn bộ lá khởi đầu (`PRDeck.make_card`); chỉ bài thưởng xịn / nâng cấp mới lên 1★–5★.
+  - `STAR_BONUS_PER_TIER := 5`: `PRDeck.star_bonus_power(card)` cộng `clampi(star_tier, 0, 5) * 5` Công (`0★=+0`, `1★=+5`, `2★=+10`, ..., `5★=+25`) và `PRDeck.card_extra_power(card)` xuất nhãn **`+5` / `+10` / ...** ở góc trên bên phải lá bài ngang hàng con số Thức góc trái trên.
 - **Icon Thăng tiến xanh lá (`btn_thang_tien_green.png`):**
   - Hiển thị lặp **N icon xanh lá liền kề nhau** cạnh thanh EXP, trên nút `Thăng tiến` và góc dưới bên phải lá bài theo số lần nâng cấp.
 - **Chồng rút / Chồng bỏ hiển thị lá bài thu nhỏ thật (`_build_mini_card`, `110×168`):**
-  - Dựng đầy đủ nền giấy, khung sao 1–5, số & icon góc trái trên, `+5/+10` sao góc trên phải, và pip bài tây thu nhỏ ở giữa (hover hiện Unified Tooltip đầy đủ).
+  - Dựng đầy đủ nền giấy, khung sao 0–5, số Thức gốc & icon góc trái trên, `+5/+10` bonus góc trên phải, và pip bài tây thu nhỏ ở giữa (hover hiện Unified Tooltip đầy đủ).
 
 ## 3. Nút `"Tự Chọn"`, Luật Thần Thông (Tối đa 2 lá) & Cổ vật khởi đầu `Bậc Thầy Võ Thuật`
 - **Đổi nút `"Chọn hết"` → `"Tự Chọn"` (`PRGameState.find_optimal_selection()`):**
@@ -44,10 +45,12 @@
   - Phóng to icon trên Tooltip lên **`46×46`** (>+30%).
 - **Icon Combo không khung & Màu nhóm chuẩn:**
   - Bỏ hoàn toàn khung viền hình chữ nhật ở **tất cả** icon combo: thanh preview giữa `52×52` (nâng lên `y = 548`), trên đầu lá bài `38×38` (`y = -46`, >+30%), Bảng Hợp Chiêu `28×28` kèm hover vào tiêu đề nhóm mở Unified Tooltip giới thiệu chi tiết.
-  - Đồng bộ chuẩn màu **cả icon PNG lẫn text** cho 4 nhóm: **Kích Thổ** nâu đất, **Liên Kích Khai Diệp** xanh lá (giữ nguyên), **Bách Hoa** xanh dương/cyan (`group_bach_hoa.png` đổi sang hoa xanh dương), **Linh Khí** tím (`group_linh_khi.png` đổi sang xoáy tím).
-- **Animation chọn bài mượt & Chuỗi đếm số giãn cách đều (×2) + Chém từng phát theo từng chiêu:**
+  - Đồng bộ chuẩn màu **cả icon PNG lẫn text** cho 4 nhóm: **Kích Thổ** nâu đất, **Liên Kích Khai Diệp** xanh lá (giữ nguyên), **Bách Hoa** xanh dương/cyan (`group_bach_hoa.png` đổi sang hoa xanh dương), **Linh Khí** tím (`group_linh_khi.png` đổi sang xoáy tím). Tiêu đề khi hover vào Hợp Chiêu / nhóm Hợp Chiêu đổi đúng theo màu của nhóm đó thay vì màu cam cố định.
+- **Chuẩn hóa 100% Hệ Võ Thuật — xóa sạch từ ngữ Poker còn sót:**
+  - Thay toàn bộ tàn dư Poker trong mã nguồn (`scripts/data/blessings.gd`: `"Mậu Thầu"` → `"Đơn Kích"`; `scripts/core/damage_calculator.gd`: `"Thùng 4"` → `"Tứ Tượng Bình Nguyên"`; `scripts/core/hand_evaluator.gd`: `"Tứ Quý / Hai Đôi"` → `"Tứ Hoa Hợp Tụ / Song Kích Hợp"`).
+- **Animation chọn bài mượt, Chuỗi đếm số giãn cách đều (×2), Chém từng phát & Hiệu ứng Cổ Vật bồi kèm combo:**
   - Trượt mượt lá bài lên/xuống (`0.24s`) khi chọn/bỏ chọn (`_apply_selection_animations()`, không `queue_free()` gây chớp tắt) + pop-in icon combo mượt (`0.26–0.28s`).
-  - Mỗi khi bấm **`Ra Chiêu!`** (luôn chạy bất kể bật hay tắt `"Tự tính sát thương"`): chạy `_play_per_combo_attack_sequence()` lần lượt từ trái sang phải qua từng Hợp Chiêu — đếm số giãn cách đều **10 nấc trong `0.5s`** (tốc độ ×2), nháy sáng Cổ Vật có ảnh hưởng (kể cả `Bậc Thầy Võ Thuật` & `Tam Hợp`) → Hero lao lên **chém quái 1 phát đúng sát thương chiêu đó** (tụt máu/giáp quái từng nhát) → reset về `0` rồi mới sang chiêu tiếp theo.
+  - Mỗi khi bấm **`Ra Chiêu!`** (luôn chạy bất kể bật hay tắt `"Tự tính sát thương"`): chạy `_play_per_combo_attack_sequence()` lần lượt từ trái sang phải qua từng Hợp Chiêu — đếm số giãn cách đều **10 nấc trong `0.5s`** (tốc độ ×2) → **nháy sáng Cổ Vật bồi kèm combo** (`_pulse_matching_relics()` đã sửa khớp đúng toàn bộ `kind` thật của `PRRelics`: `combo_mult`, `group_mult`, `combo_points_all`, `card_category_points`; `_pulse_relic_node()` phóng to nảy `1.28×`, chớp vàng rực, nổ hạt `Fx.burst(center, "gold", 16)` + chữ buff bay lên như `+50% Sát thương!`, `×2 Tam Hợp!`, `+0.5×`, `+5 Công`, `+5 Điểm`) → Hero lao lên **chém quái 1 phát đúng sát thương chiêu đó** (tụt máu/giáp quái từng nhát) → reset về `0` rồi mới sang chiêu tiếp theo.
 
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.

@@ -136,6 +136,7 @@ func _ready() -> void:
 func _load_card_textures() -> void:
 	var paths := {
 		"bg": "res://assets/art/cards/nen-la-bai.png",
+		"frame_0": "res://assets/art/cards/khung-0-sao-so-khai.png",
 		"frame_1": "res://assets/art/cards/khung-1-sao-trang.png",
 		"frame_2": "res://assets/art/cards/khung-2-sao-xanh-la.png",
 		"frame_3": "res://assets/art/cards/khung-3-sao-tim.png",
@@ -195,9 +196,8 @@ func _icon_rect(tex: Texture2D, sz: Vector2) -> TextureRect:
 
 
 func _frame_texture_for_card(card: Dictionary, slot_index: int = 0) -> Texture2D:
-	var tier := clampi(int(card.get("star_tier", 1)), 1, 5)
+	var tier := clampi(int(card.get("star_tier", 0)), 0, 5)
 	if PREVIEW_RANDOM_STAR_TIERS:
-		# Hiển thị đủ 1-5 sao trên tay bài để Ngài xem giao diện cả 5 khung.
 		tier = ((slot_index + state.turn_number) % 5) + 1
 	return _card_textures.get("frame_%d" % tier, null)
 
@@ -1232,7 +1232,7 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 			frame_rect.modulate = Color(1.18, 1.14, 0.96)
 		card_root.add_child(frame_rect)
 
-	# Lớp 3: Số & icon vũ khí TO nằm TRÊN layer khung viền, đặt gọn góc trái trên (không khung bọc số).
+	# Lớp 3: Số Thức gốc (LUÔN LUÔN 1..5, hoặc 10 với Thần Thông — KHÔNG cộng gộp +5 vào số này) & icon vũ khí góc trái trên.
 	var rank_val := int(card.get("rank", 0))
 	var suit_val := int(card.get("suit", 0))
 	var weapon_sym: String = "❖" if rank_val == 0 else String(PRDeck.SUIT_SYMBOLS[suit_val])
@@ -1240,7 +1240,8 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 	var icon_font := 42 if _fan_hand_layout else 38
 	var corner_x := 30.0 if _fan_hand_layout else 26.0
 	var corner_y := 42.0 if _fan_hand_layout else 38.0
-	var num_lbl := _label(str(PRDeck.card_power(card)), num_font, suit_ink)
+	var base_display_num := 10 if rank_val == 0 else rank_val
+	var num_lbl := _label(str(base_display_num), num_font, suit_ink)
 	num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	num_lbl.position = Vector2(corner_x, corner_y)
 	num_lbl.size = Vector2(64, 60)
@@ -1261,21 +1262,21 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 		card_root.add_child(icon_lbl)
 
 	# Lòng giữa lá bài:
-	# - Lá thường (Thức 1..5): sắp xếp icon hệ theo bố cục lá bài tây (1 giữa, 2 dọc, 3 dọc, 4 vuông, 5 chữ X).
+	# - Lá thường (Thức 1..5): sắp xếp icon hệ cân đối (1 giữa, 2 dọc, 3 dọc, 4 vuông, 5 chữ X).
 	# - Lá Thần Thông (rank 0): 1 icon cực to ở chính giữa lá bài.
 	_add_card_center_pips(card_root, rank_val, suit_val, suit_ink, card_size)
 
-	# Nếu là lá thường và có sao > 1★: hiển thị +Công từ sao (+5/sao) ở góc trên bên phải ngang hàng con số góc trái trên.
-	var star_bonus := PRDeck.star_bonus_power(card)
-	if rank_val != 0 and star_bonus > 0:
+	# Nếu là lá thường có Công cộng thêm (từ sao +5/sao hoặc Tinh Thông): hiển thị +X ở góc trên bên phải ngang hàng con số góc trái trên.
+	var extra_pwr := PRDeck.card_extra_power(card)
+	if rank_val != 0 and extra_pwr > 0:
 		var sb_font := 30 if _fan_hand_layout else 26
-		var sb_lbl := _label("+%d" % star_bonus, sb_font, Color(0.18, 0.56, 0.24))
+		var sb_lbl := _label("+%d" % extra_pwr, sb_font, Color(0.16, 0.54, 0.22))
 		sb_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		sb_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		sb_lbl.add_theme_constant_override("outline_size", 4)
-		sb_lbl.add_theme_color_override("font_outline_color", Color(1.0, 0.98, 0.90, 0.92))
-		sb_lbl.position = Vector2(card_size.x - corner_x - 68.0, corner_y + 6.0)
-		sb_lbl.size = Vector2(66, 42)
+		sb_lbl.add_theme_color_override("font_outline_color", Color(1.0, 0.98, 0.90, 0.94))
+		sb_lbl.position = Vector2(card_size.x - corner_x - 74.0, corner_y + 6.0)
+		sb_lbl.size = Vector2(72, 42)
 		sb_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_root.add_child(sb_lbl)
 
@@ -2580,11 +2581,11 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 		_status_label.text = "%s (%d/%d)..." % [combo_name, idx + 1, count]
 		_pulse_matching_relics(line, played_cards)
 		if bool(result.get("all_five_used_active", false)) and _relic_slots.has("bac_thay_vo_thuat"):
-			_pulse_relic_node(_relic_slots["bac_thay_vo_thuat"])
+			_pulse_relic_node(_relic_slots["bac_thay_vo_thuat"], "+50% Sát thương!")
 		if tam_mult > 1:
 			for rid in _relic_slots.keys():
 				if String(rid).begins_with("tam_hop_"):
-					_pulse_relic_node(_relic_slots[rid])
+					_pulse_relic_node(_relic_slots[rid], "×%d Tam Hợp!" % tam_mult)
 
 		# Đếm số GIÃN CÁCH ĐỀU từ 0 -> hit_dmg với tốc độ ×2 (0.5s, 10 nấc đều, mỗi nấc 0.05s).
 		var ticks := 10
@@ -2660,49 +2661,61 @@ func _pulse_matching_relics(line: Dictionary, played_cards: Array) -> void:
 		if relic.is_empty():
 			continue
 		var kind := String(relic.get("kind", ""))
-		var matched := false
-		if kind == "combo_bonus" and String(relic.get("combo_id", "")) == cid:
-			matched = true
-		elif kind == "group_bonus" and String(relic.get("group", "")) == grp:
-			matched = true
-		elif kind == "card_odd":
-			for ci in idxs:
-				var ii := int(ci)
-				if ii >= 0 and ii < played_cards.size():
-					var rk := int(played_cards[ii].get("rank", 0))
-					if rk == 3 or rk == 5:
-						matched = true
-						break
-		elif kind == "card_even":
-			for ci in idxs:
-				var ii := int(ci)
-				if ii >= 0 and ii < played_cards.size():
-					var rk := int(played_cards[ii].get("rank", 0))
-					if rk == 2 or rk == 4:
-						matched = true
-						break
-		elif kind == "suit_bonus":
-			var target_suit := int(relic.get("suit", -1))
-			for ci in idxs:
-				var ii := int(ci)
-				if ii >= 0 and ii < played_cards.size() and PRDeck.card_suits(played_cards[ii]).has(target_suit):
-					matched = true
-					break
-		if matched:
-			_pulse_relic_node(_relic_slots[rid])
+		var tag := ""
+		match kind:
+			"combo_mult":
+				if String(relic.get("combo_id", "")) == cid:
+					tag = "+%.1f×" % float(relic.get("amount", 0.0))
+			"group_mult":
+				if String(relic.get("group", "")) == grp:
+					tag = "+%.1f×" % float(relic.get("amount", 0.0))
+			"combo_points_all":
+				tag = "+%d Điểm" % int(relic.get("amount", 0))
+			"card_category_points":
+				var cat := String(relic.get("category", ""))
+				var hits := 0
+				for ci in idxs:
+					var ii := int(ci)
+					if ii >= 0 and ii < played_cards.size() and PRDeck.card_categories(played_cards[ii]).has(cat):
+						hits += 1
+				if hits > 0:
+					tag = "+%d Công" % (hits * int(relic.get("amount", 0)))
+		if tag != "":
+			_pulse_relic_node(_relic_slots[rid], tag)
 
 
-func _pulse_relic_node(node: Control) -> void:
+## Hiệu ứng Cổ Vật bồi kèm combo: phóng to + chớp sáng vàng rực + nổ hạt vàng + chữ nổi bay lên!
+func _pulse_relic_node(node: Control, tag_text: String = "") -> void:
 	if not is_instance_valid(node):
 		return
 	var tw := create_tween().bind_node(node)
 	tw.set_parallel(true)
-	tw.tween_property(node, "scale", Vector2(1.18, 1.18), 0.14) \
+	tw.tween_property(node, "scale", Vector2(1.28, 1.28), 0.14) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(node, "modulate", Color(1.60, 1.48, 0.85, 1.0), 0.14)
+	tw.tween_property(node, "modulate", Color(2.1, 1.85, 0.80, 1.0), 0.14)
 	tw.chain().set_parallel(true)
-	tw.tween_property(node, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_QUAD)
-	tw.tween_property(node, "modulate", Color.WHITE, 0.24).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(node, "scale", Vector2.ONE, 0.30).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(node, "modulate", Color.WHITE, 0.30).set_trans(Tween.TRANS_QUAD)
+
+	var center := node.get_global_rect().get_center()
+	Fx.burst(center, "gold", 16)
+	AudioMan.play_sfx("reward", "UI", -14.0)
+	if tag_text != "":
+		var pop_lbl := _label(tag_text, 20, Color(1.0, 0.94, 0.42))
+		pop_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		pop_lbl.add_theme_constant_override("outline_size", 4)
+		pop_lbl.add_theme_color_override("font_outline_color", Color(0.12, 0.08, 0.04, 0.95))
+		pop_lbl.position = Vector2(center.x + 56.0, center.y - 16.0)
+		pop_lbl.z_index = 85
+		pop_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(pop_lbl)
+		var ltw := create_tween().bind_node(pop_lbl)
+		ltw.set_parallel(true)
+		ltw.tween_property(pop_lbl, "position:y", center.y - 62.0, 0.72) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		ltw.tween_property(pop_lbl, "modulate:a", 0.0, 0.72) \
+			.set_delay(0.28)
+		ltw.chain().tween_callback(pop_lbl.queue_free)
 
 
 func _on_play_pressed() -> void:
@@ -2962,7 +2975,8 @@ func _build_mini_card(card: Dictionary) -> Control:
 		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(fr)
 
-	var num_lbl := _label(str(PRDeck.card_power(card)), 22, suit_ink)
+	var mini_base_num := 10 if rank_val == 0 else rank_val
+	var num_lbl := _label(str(mini_base_num), 22, suit_ink)
 	num_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	num_lbl.position = Vector2(12, 18)
@@ -2985,9 +2999,9 @@ func _build_mini_card(card: Dictionary) -> Control:
 		il.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(il)
 
-	var sbonus := PRDeck.star_bonus_power(card)
+	var sbonus := PRDeck.card_extra_power(card)
 	if rank_val != 0 and sbonus > 0:
-		var sbl := _label("+%d" % sbonus, 14, Color(0.18, 0.56, 0.24))
+		var sbl := _label("+%d" % sbonus, 14, Color(0.16, 0.54, 0.22))
 		sbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		sbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		sbl.add_theme_constant_override("outline_size", 3)

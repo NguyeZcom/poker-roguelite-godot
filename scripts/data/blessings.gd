@@ -70,7 +70,7 @@ const ASSISTANT_BLESSINGS := [
 	{"id": "la_don_cao", "name": "Lá Đơn Cao", "tier": "green",
 		"source": "assistant", "numbers_temporary": true,
 		"kind": "la_don_cao",
-		"description": "Đề xuất: Mậu Thầu tính điểm lá cao nhất."},
+		"description": "Đề xuất: Đơn Kích tính điểm lá cao nhất."},
 	{"id": "shield_multiplier", "name": "Giáp Dày", "tier": "green",
 		"source": "assistant", "numbers_temporary": true,
 		"kind": "shield_multiplier", "amount": 0.5,

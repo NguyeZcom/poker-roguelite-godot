@@ -133,7 +133,7 @@ static func calculate(combos: Array, _cards: Array, options: Dictionary = {}) ->
 
 
 ## Dòng chữ preview từng bước, vd:
-##   Thùng 4 = (25 nền + 20 lá) x2.0 = 90
+##   Tứ Tượng Bình Nguyên = (35 nền + 20 lá) x2.4 = 132
 ##   Tổng 216
 static func format_preview(result: Dictionary) -> String:
 	var parts: Array[String] = []

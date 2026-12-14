@@ -24,7 +24,7 @@ const SUIT_NONE := -1
 const WEAPON_COUNT := 3
 const MAX_DECK_SIZE := 25
 const MAX_THAN_THONG := 2
-const STAR_BONUS_PER_TIER := 5  # Tạm thời mỗi sao vượt 1★ cộng +5 Công kích (2★=+5, 3★=+10, 4★=+15, 5★=+20)
+const STAR_BONUS_PER_TIER := 5  # Mỗi sao cộng +5 Công kích (0★=+0, 1★=+5, 2★=+10, 3★=+15, 4★=+20, 5★=+25)
 
 const SUIT_SYMBOLS := ["⚔", "✊", "✦"]
 const SUIT_NAMES := ["Kiếm", "Quyền", "Ám Khí"]
@@ -63,8 +63,8 @@ static func points_for_rank(rank: int) -> int:
 
 
 static func star_bonus_power(card: Dictionary) -> int:
-	var tier := clampi(int(card.get("star_tier", 1)), 1, 5)
-	return (tier - 1) * STAR_BONUS_PER_TIER
+	var tier := clampi(int(card.get("star_tier", 0)), 0, 5)
+	return tier * STAR_BONUS_PER_TIER
 
 
 static func card_power(card: Dictionary) -> int:
@@ -72,6 +72,12 @@ static func card_power(card: Dictionary) -> int:
 	var factor := maxi(1, int(card.get("base_mult_factor", 1)))
 	var bonus := int(card.get("bonus_points", 0))
 	return base * factor + bonus + star_bonus_power(card)
+
+
+## Tổng Công cộng thêm so với giá trị gốc của lá (để hiển thị +5, +10... ở góc trên bên phải lá bài).
+static func card_extra_power(card: Dictionary) -> int:
+	var base := int(card.get("points", points_for_rank(int(card.get("rank", 1)))))
+	return maxi(0, card_power(card) - base)
 
 
 static func make_card(rank: int, suit: int, element: String = "") -> Dictionary:
@@ -86,7 +92,7 @@ static func make_card(rank: int, suit: int, element: String = "") -> Dictionary:
 		"points": points_for_rank(rank),
 		"bonus_points": 0,
 		"base_mult_factor": 1,
-		"star_tier": 1,  # Mặc định mọi lá đều 1 sao; chỉ lên sao khi được nâng cấp.
+		"star_tier": 0,  # Mặc định mọi lá đều 0 sao sơ khai; chỉ lên sao khi nâng cấp / bài thưởng xịn.
 		"extra_suits": [],
 		"heal_blessing_pct": 0.0,
 		"mastery_tags": [],

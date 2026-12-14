@@ -53,16 +53,16 @@ static func generate_card_options(rng: RandomNumberGenerator, count: int,
 				rng.randi_range(1, 5),
 				rng.randi_range(0, PRDeck.WEAPON_COUNT - 1),
 				element)
-			# Bài thưởng có thể xịn hơn (2★/3★) ở trận khó / Tinh anh / Boss.
+			# Bài thưởng có thể xịn hơn (1★/2★) ở trận khó / Tinh anh / Boss (mặc định lá thường là 0★).
 			var r := rng.randf()
 			if elite:
-				if r < 0.12:
-					card["star_tier"] = 3
-				elif r < 0.42:
+				if r < 0.15:
 					card["star_tier"] = 2
-			elif act >= 2 and r < 0.22:
-				card["star_tier"] = 2
-		var key := String(card["id"]) + "|" + String(card["element"]) + "|" + str(int(card.get("star_tier", 1)))
+				elif r < 0.50:
+					card["star_tier"] = 1
+			elif act >= 2 and r < 0.25:
+				card["star_tier"] = 1
+		var key := String(card["id"]) + "|" + String(card["element"]) + "|" + str(int(card.get("star_tier", 0)))
 		if seen.has(key):
 			continue
 		seen[key] = true
