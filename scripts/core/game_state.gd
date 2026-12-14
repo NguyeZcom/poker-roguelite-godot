@@ -17,6 +17,7 @@ extends RefCounted
 const STARTING_HP := 2001
 const MASTERY_EXP_TABLE: Array[int] = [100, 120, 150, 190, 240, 300, 370, 450, 540, 650]
 const MAX_MASTERY_LEVEL := 10
+const THAN_THONG_MASTERY_LEVELS: Array[int] = [5, 8, 10]
 const EXP_BY_SOURCE := {"monster": 20, "elite": 60, "event": 30, "boss": 80}
 const DEFAULT_ITEM_SLOTS := 2
 const MAX_ITEM_SLOTS := 4
@@ -347,10 +348,34 @@ func generate_mastery_choices(card: Dictionary) -> Array:
 	return shuffled.slice(0, mini(3, shuffled.size()))
 
 
+## Kiểm tra điều kiện Thăng tiến Võ học cho 1 lá bài theo cấp độ Võ học hiện tại:
+## - Lá Thần Thông (mặc định 2★, tối đa 3 lần nâng -> 5★): CHỈ nâng được tại các mốc cấp 5 / 8 / 10.
+## - Lá bài thường (0★..4★): chỉ áp dụng được lên lá có bậc sao <= mastery_level (vd cấp 1 -> lá 0★ và 1★).
+func can_mastery_card(card: Dictionary) -> Dictionary:
+	var rank_val := int(card.get("rank", 1))
+	var tier := int(card.get("star_tier", 2 if rank_val == 0 else 0))
+	if tier >= 5:
+		return {"ok": false, "reason": "Đã đạt tối đa (5★)"}
+	if rank_val == 0:
+		var upgrades_done := maxi(0, tier - 2)
+		if upgrades_done >= THAN_THONG_MASTERY_LEVELS.size():
+			return {"ok": false, "reason": "Đã nâng tối đa 3 lần"}
+		var req_lv := THAN_THONG_MASTERY_LEVELS[upgrades_done]
+		if mastery_level < req_lv:
+			return {"ok": false, "reason": "Cần Võ học Cấp %d" % req_lv}
+		return {"ok": true, "reason": ""}
+	if tier > mastery_level:
+		return {"ok": false, "reason": "Cần Võ học Cấp %d" % tier}
+	return {"ok": true, "reason": ""}
+
+
 func apply_mastery_choice(deck_index: int, choice: Dictionary) -> bool:
 	if pending_mastery_points <= 0 or deck_index < 0 or deck_index >= deck_cards.size():
 		return false
 	var card: Dictionary = deck_cards[deck_index]
+	var check := can_mastery_card(card)
+	if not bool(check["ok"]):
+		return false
 	var cid := String(choice.get("id", ""))
 	if cid == "power_20":
 		card["bonus_points"] = int(card.get("bonus_points", 0)) + 20
@@ -368,7 +393,8 @@ func apply_mastery_choice(deck_index: int, choice: Dictionary) -> bool:
 			if not extras.has(extra_suit):
 				extras.append(extra_suit)
 				card["extra_suits"] = extras
-	card["star_tier"] = mini(5, int(card.get("star_tier", 0)) + 1)
+	var default_tier := 2 if int(card.get("rank", 1)) == 0 else 0
+	card["star_tier"] = mini(5, int(card.get("star_tier", default_tier)) + 1)
 	pending_mastery_points -= 1
 	return true
 
@@ -612,8 +638,6 @@ func resolve_player_action(selected_indices: Array) -> Dictionary:
 		var exp_gain := int(enemy.get("exp", EXP_BY_SOURCE.get(String(enemy.get("tier", "monster")), 20)))
 		result["exp_gained"] = exp_gain
 		result["mastery_levels_gained"] = gain_mastery_exp(exp_gain)
-		if String(enemy.get("tier", "")) == "elite":
-			pending_mastery_points += 1
 	return result
 
 

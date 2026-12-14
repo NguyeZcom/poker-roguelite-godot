@@ -7,19 +7,35 @@ extends RefCounted
 
 const BASE_GOLD := 45
 const SKIP_GOLD := 30
-const HEAL_AMOUNT := 200
+const HEAL_MIN := 150
+const HEAL_MAX := 250
 const MAX_HP_MIN := 100
 const MAX_HP_MAX := 250
 const THAN_THONG_RATES := {1: 0.005, 2: 0.02, 3: 0.05}
 
 
-static func max_hp_reward_for_difficulty(act: int = 1, elite: bool = false, is_boss: bool = false) -> int:
+## Hồi máu & Tăng máu tối đa ngẫu nhiên xác suất đều trong từng khung độ khó.
+static func roll_heal_amount(rng: RandomNumberGenerator) -> int:
+	return rng.randi_range(15, 25) * 10
+
+
+static func max_hp_reward_for_difficulty(act: int = 1, elite: bool = false, is_boss: bool = false,
+		rng: RandomNumberGenerator = null) -> int:
 	var a := clampi(act, 1, 3)
+	var lo := 100
+	var hi := 160
 	if is_boss:
-		return mini(MAX_HP_MAX, 220 + (a - 1) * 15)
-	if elite:
-		return mini(MAX_HP_MAX, 165 + (a - 1) * 25)
-	return clampi(100 + (a - 1) * 30, MAX_HP_MIN, MAX_HP_MAX)
+		lo = mini(MAX_HP_MAX, 200 + (a - 1) * 15)
+		hi = MAX_HP_MAX
+	elif elite:
+		lo = mini(MAX_HP_MAX, 150 + (a - 1) * 20)
+		hi = mini(MAX_HP_MAX, 210 + (a - 1) * 20)
+	else:
+		lo = clampi(100 + (a - 1) * 20, MAX_HP_MIN, MAX_HP_MAX)
+		hi = clampi(160 + (a - 1) * 20, MAX_HP_MIN, MAX_HP_MAX)
+	if rng == null:
+		return int(round(float(lo + hi) * 0.5))
+	return rng.randi_range(lo / 10, hi / 10) * 10
 
 
 static func generate(rng: RandomNumberGenerator, owned_blessing_ids: Array,
@@ -36,8 +52,8 @@ static func generate(rng: RandomNumberGenerator, owned_blessing_ids: Array,
 		blessing_options.append(blessing_pool[rng.randi_range(0, blessing_pool.size() - 1)])
 	return {
 		"part1_options": blessing_options,
-		"heal_amount": HEAL_AMOUNT,
-		"max_hp_amount": max_hp_reward_for_difficulty(act, elite, is_boss),
+		"heal_amount": roll_heal_amount(rng),
+		"max_hp_amount": max_hp_reward_for_difficulty(act, elite, is_boss, rng),
 		"gold": BASE_GOLD + (55 if is_boss else (35 if elite else 0)) + rng.randi_range(0, 20),
 		"card_options": generate_card_options(rng, 3, act, elite or is_boss, allow_than_thong_reward),
 		"skip_gold": SKIP_GOLD,

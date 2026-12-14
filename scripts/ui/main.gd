@@ -127,6 +127,9 @@ var _reward_gold_done := false
 var _reward_part1_done := false
 var _reward_part3_done := false
 var _reward_view := "index"  # "index" | "blessing" | "cards"
+var _hover_preview_blessing_id := ""
+var _hover_preview_relic_id := ""
+var _last_eval_preview: Dictionary = {}
 var _music_volume := 0.0
 var _sfx_volume := 0.9
 var _show_grid := true
@@ -214,6 +217,7 @@ func _append_combat_debug_log(result: Dictionary, played_indices: Array[int]) ->
 func _load_card_textures() -> void:
 	var paths := {
 		"bg": "res://assets/art/cards/nen-la-bai.png",
+		"bg_wild": "res://assets/art/cards/nen-than-thong-ultimate.png",
 		"frame_0": "res://assets/art/cards/khung-0-sao-so-khai.png",
 		"frame_1": "res://assets/art/cards/khung-1-sao-trang.png",
 		"frame_2": "res://assets/art/cards/khung-2-sao-xanh-la.png",
@@ -1265,6 +1269,14 @@ func _refresh() -> void:
 			slot.pivot_offset = Vector2(60, 36)
 			_attach_hover_tooltip(slot, "◈ " + r_name, r_desc,
 				"◇ Cổ vật" + ((" · " + r_tier) if r_tier != "" else ""), "", "right")
+			var cap_rid := rid
+			slot.mouse_entered.connect(func() -> void:
+				_hover_preview_relic_id = cap_rid
+				_refresh_combo_highlights(_last_eval_preview))
+			slot.mouse_exited.connect(func() -> void:
+				if _hover_preview_relic_id == cap_rid:
+					_hover_preview_relic_id = ""
+					_refresh_combo_highlights(_last_eval_preview))
 			_relic_box.add_child(slot)
 			_relic_slots[rid] = slot
 		else:
@@ -1329,8 +1341,19 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 
 	var suit_ink := PRDeck.card_color(card)
 
-	# Lớp 1: nền lá bài (nen-la-bai.png) sáng sạch, pha cực nhẹ tông vũ khí.
-	if _card_textures.has("bg"):
+	var rank_val := int(card.get("rank", 0))
+	var suit_val := int(card.get("suit", 0))
+
+	# Lớp 1: nền lá bài (Thần Thông dùng nền Ultimate riêng; bài thường dùng nen-la-bai.png).
+	if rank_val == 0 and _card_textures.has("bg_wild"):
+		var bg_wild := TextureRect.new()
+		bg_wild.texture = _card_textures["bg_wild"]
+		bg_wild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg_wild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		bg_wild.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg_wild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_root.add_child(bg_wild)
+	elif _card_textures.has("bg"):
 		var bg_tex := TextureRect.new()
 		bg_tex.texture = _card_textures["bg"]
 		bg_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1346,7 +1369,7 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 		fallback_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_root.add_child(fallback_bg)
 
-	# Lớp 2: khung sao 5.2 (khung-1..5-sao-*.png).
+	# Lớp 2: khung sao 5.2 (khung-0..5-sao-*.png).
 	var frame_tex := _frame_texture_for_card(card, i)
 	var frame_rect: TextureRect = null
 	if frame_tex:
@@ -1360,42 +1383,39 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 			frame_rect.modulate = Color(1.18, 1.14, 0.96)
 		card_root.add_child(frame_rect)
 
-	# Lớp 3: Số Thức gốc (LUÔN LUÔN 1..5, hoặc 10 với Thần Thông — KHÔNG cộng gộp +5 vào số này) & icon vũ khí góc trái trên.
-	var rank_val := int(card.get("rank", 0))
-	var suit_val := int(card.get("suit", 0))
+	# Lớp 3: Số Thức gốc góc trái trên (chỉ dành cho lá thường 1..5; lá Thần Thông đưa thẳng tổng Công vào chính giữa).
 	var weapon_sym: String = "❖" if rank_val == 0 else String(PRDeck.SUIT_SYMBOLS[suit_val])
 	var num_font := 54 if _fan_hand_layout else 48
 	var icon_font := 42 if _fan_hand_layout else 38
 	var base_corner_x := 30.0 if _fan_hand_layout else 26.0
 	var base_corner_y := 42.0 if _fan_hand_layout else 38.0
-	# Số & icon góc trái trên dời lên trên 15px và sang trái 15px để ôm sát góc, hết rời rạc.
 	var corner_x := base_corner_x - 15.0
 	var corner_y := base_corner_y - 15.0
-	var base_display_num := 10 if rank_val == 0 else rank_val
-	var num_lbl := _label(str(base_display_num), num_font, suit_ink)
-	num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	num_lbl.position = Vector2(corner_x, corner_y)
-	num_lbl.size = Vector2(64, 60)
-	num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card_root.add_child(num_lbl)
-	var suit_tex_key := "suit_%d" % suit_val
-	if rank_val != 0 and _ui_textures.has(suit_tex_key):
-		var ic_sz := 40.0 if _fan_hand_layout else 36.0
-		var suit_rect := _icon_rect(_ui_textures[suit_tex_key], Vector2(ic_sz, ic_sz))
-		suit_rect.position = Vector2(corner_x + (64.0 - ic_sz) * 0.5, corner_y + (56.0 if _fan_hand_layout else 50.0))
-		card_root.add_child(suit_rect)
-	else:
-		var icon_lbl := _label(weapon_sym, icon_font, suit_ink)
-		icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		icon_lbl.position = Vector2(corner_x, corner_y + (56.0 if _fan_hand_layout else 50.0))
-		icon_lbl.size = Vector2(64, 50)
-		icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card_root.add_child(icon_lbl)
+	if rank_val != 0:
+		var num_lbl := _label(str(rank_val), num_font, suit_ink)
+		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		num_lbl.position = Vector2(corner_x, corner_y)
+		num_lbl.size = Vector2(64, 60)
+		num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_root.add_child(num_lbl)
+		var suit_tex_key := "suit_%d" % suit_val
+		if _ui_textures.has(suit_tex_key):
+			var ic_sz := 40.0 if _fan_hand_layout else 36.0
+			var suit_rect := _icon_rect(_ui_textures[suit_tex_key], Vector2(ic_sz, ic_sz))
+			suit_rect.position = Vector2(corner_x + (64.0 - ic_sz) * 0.5, corner_y + (56.0 if _fan_hand_layout else 50.0))
+			card_root.add_child(suit_rect)
+		else:
+			var icon_lbl := _label(weapon_sym, icon_font, suit_ink)
+			icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			icon_lbl.position = Vector2(corner_x, corner_y + (56.0 if _fan_hand_layout else 50.0))
+			icon_lbl.size = Vector2(64, 50)
+			icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card_root.add_child(icon_lbl)
 
 	# Lòng giữa lá bài:
 	# - Lá thường (Thức 1..5): sắp xếp icon hệ cân đối (1 giữa, 2 dọc, 3 dọc, 4 vuông, 5 chữ X).
-	# - Lá Thần Thông (rank 0): 1 icon cực to ở chính giữa lá bài.
-	_add_card_center_pips(card_root, rank_val, suit_val, suit_ink, card_size)
+	# - Lá Thần Thông (rank 0): đưa thẳng tổng Công (10, 30...) vào chính tâm Bát Quái cực nổi bật.
+	_add_card_center_pips(card_root, rank_val, suit_val, suit_ink, card_size, PRDeck.card_power(card))
 
 	# Nếu là lá thường có Công cộng thêm (+5/+10...): dời sang trái 15px, giữ nguyên chiều ngang (y).
 	var extra_pwr := PRDeck.card_extra_power(card)
@@ -1493,7 +1513,7 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 
 ## Bố trí icon trong lòng lá bài theo chuẩn lá bài tây (Thức 1..5) và icon cực to ở giữa cho Thần Thông.
 func _add_card_center_pips(card_root: Control, rank_val: int, suit_val: int,
-		suit_ink: Color, card_size: Vector2) -> void:
+		suit_ink: Color, card_size: Vector2, wild_power: int = 10) -> void:
 	# Vùng an toàn ở lòng giữa lá bài (né khung sao trên, góc số trái trên và viền dưới).
 	var area_x := card_size.x * 0.19
 	var area_y := card_size.y * 0.34
@@ -1501,23 +1521,18 @@ func _add_card_center_pips(card_root: Control, rank_val: int, suit_val: int,
 	var area_h := card_size.y * 0.48
 
 	if rank_val == 0:
-		# Riêng lá Thần Thông: 1 icon cực to nổi bật ngay chính giữa lá bài.
-		var big_sz := 124.0 if _fan_hand_layout else 112.0
-		var cx := card_size.x * 0.5 - big_sz * 0.5
-		var cy := card_size.y * 0.54 - big_sz * 0.5
-		if _ui_textures.has("btn_star"):
-			var star_rect := _icon_rect(_ui_textures["btn_star"], Vector2(big_sz, big_sz))
-			star_rect.position = Vector2(cx, cy)
-			star_rect.modulate = Color(1.0, 0.96, 0.85, 0.96)
-			card_root.add_child(star_rect)
-		else:
-			var big_lbl := _label("❖", int(big_sz * 0.85), suit_ink)
-			big_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			big_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			big_lbl.position = Vector2(cx, cy)
-			big_lbl.size = Vector2(big_sz, big_sz)
-			big_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			card_root.add_child(big_lbl)
+		# Riêng lá Thần Thông Ultimate: hiển thị thẳng tổng Công (10, 30...) cỡ cực lớn ngay chính giữa vòng Bát Quái.
+		var num_sz := 86 if _fan_hand_layout else 78
+		var big_num := _label(str(wild_power), num_sz, Color(1.0, 0.90, 0.48))
+		big_num.autowrap_mode = TextServer.AUTOWRAP_OFF
+		big_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		big_num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		big_num.add_theme_constant_override("outline_size", 8)
+		big_num.add_theme_color_override("font_outline_color", Color(0.06, 0.12, 0.10, 0.96))
+		big_num.position = Vector2(0.0, card_size.y * 0.50 - 54.0)
+		big_num.size = Vector2(card_size.x, 108.0)
+		big_num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_root.add_child(big_num)
 		return
 
 	# Tọa độ chuẩn hóa (0..1) bên trong lòng giữa theo đúng bố cục bài tây 1..5.
@@ -1852,9 +1867,11 @@ func _update_preview_and_highlights() -> void:
 		eval_indices.append(_hovered_card_index)
 		eval_indices.sort()
 	var preview := state.preview(eval_indices) if not eval_indices.is_empty() else {}
+	_last_eval_preview = preview
 	_refresh_combo_highlights(preview)
 	_refresh_card_combo_icons(eval_indices, preview)
 	_refresh_wild_morph_badges(eval_indices, preview)
+	_update_active_relic_highlights(preview)
 
 	if selected.is_empty():
 		var full_shield := PRStatusEffects.shield_from_unplayed(state.hand, state.shield_multiplier)
@@ -2383,6 +2400,91 @@ func _show_card_detail_popup(card: Dictionary) -> void:
 	_card_detail_panel.visible = true
 
 
+func _preview_hover_combo_delta(combo_id: String, grp: String) -> Dictionary:
+	var add_pts := 0
+	var add_mult := 0.0
+	var highlight := false
+	if _hover_preview_blessing_id != "":
+		var bl := PRBlessings.get_blessing(_hover_preview_blessing_id)
+		var bkind := String(bl.get("kind", ""))
+		if bkind == "group_mult" and String(bl.get("group", "")) == grp:
+			add_mult += float(bl.get("amount", 0.0))
+			highlight = true
+		elif bkind == "combo_points_all":
+			add_pts += int(bl.get("amount", 0))
+			highlight = true
+		elif bkind == "la_don_cao" and combo_id == "don_kich":
+			highlight = true
+	if _hover_preview_relic_id != "":
+		var rl := PRRelics.get_relic(_hover_preview_relic_id)
+		var rkind := String(rl.get("kind", ""))
+		if rkind == "combo_points_all":
+			highlight = true
+		elif rkind == "combo_mult" and String(rl.get("combo_id", "")) == combo_id:
+			highlight = true
+		elif rkind == "group_mult" and String(rl.get("group", "")) == grp:
+			highlight = true
+	return {"add_pts": add_pts, "add_mult": add_mult, "highlight": highlight}
+
+
+func _update_active_relic_highlights(preview: Dictionary) -> void:
+	var lines: Array = preview.get("lines", [])
+	var cards: Array = preview.get("cards", [])
+	var all_five := bool(preview.get("all_five_used_active", false))
+	var tam_mult := int(preview.get("tam_hop_multiplier", 1))
+	for rid in _relic_slots.keys():
+		var slot: Button = _relic_slots[rid]
+		if not is_instance_valid(slot):
+			continue
+		var relic := PRRelics.get_relic(String(rid))
+		var kind := String(relic.get("kind", ""))
+		var active := false
+		if kind == "all_five_used_mult" and all_five:
+			active = true
+		elif kind == "tam_hop" and tam_mult > 1:
+			active = true
+		elif not lines.is_empty():
+			match kind:
+				"combo_points_all":
+					active = true
+				"combo_mult":
+					var target_cid := String(relic.get("combo_id", ""))
+					for ln in lines:
+						if String(ln.get("id", "")) == target_cid:
+							active = true
+							break
+				"group_mult":
+					var target_grp := String(relic.get("group", ""))
+					for ln in lines:
+						if String(ln.get("group", "")) == target_grp:
+							active = true
+							break
+				"card_category_points":
+					var target_cat := String(relic.get("category", ""))
+					for ln in lines:
+						for ci in ln.get("card_indices", []):
+							if int(ci) >= 0 and int(ci) < cards.size() and PRDeck.card_categories(cards[int(ci)]).has(target_cat):
+								active = true
+								break
+						if active:
+							break
+		if active:
+			var glow_st := StyleBoxFlat.new()
+			glow_st.bg_color = Color(0.28, 0.22, 0.10, 0.96)
+			glow_st.border_color = Color(1.0, 0.88, 0.34, 1.0)
+			glow_st.set_border_width_all(3)
+			glow_st.set_corner_radius_all(8)
+			slot.add_theme_stylebox_override("normal", glow_st)
+			slot.modulate = Color(1.26, 1.18, 0.92, 1.0)
+			var tw := create_tween().bind_node(slot)
+			tw.tween_property(slot, "scale", Vector2(1.07, 1.07), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(slot, "scale", Vector2(1.03, 1.03), 0.14)
+		else:
+			slot.remove_theme_stylebox_override("normal")
+			slot.modulate = Color.WHITE
+			slot.scale = Vector2.ONE
+
+
 ## Làm sáng đầu dòng các Hợp Chiêu đang kích hoạt trên Bảng Hợp Chiêu khi chọn/hover bài,
 ## ẩn hoàn toàn các combo 6 lá khi chưa mở lá thứ 6 và tự co giãn chiều cao bảng.
 func _refresh_combo_highlights(preview: Dictionary) -> void:
@@ -2402,13 +2504,19 @@ func _refresh_combo_highlights(preview: Dictionary) -> void:
 		panel.visible = not hidden_six
 		if hidden_six:
 			continue
-		# Cập nhật động điểm Công & Hệ số theo Cổ vật / Cổ ngữ / Lời nguyền (tăng = xanh lá, giảm = đỏ).
-		var eff := state.effective_combo_stats(String(combo_id))
-		var pts_delta := int(eff["point_delta"])
-		var mult_delta := float(eff["mult_delta"])
-		pow_lbl.text = str(int(eff["effective_points"]))
-		mult_lbl.text = "×%.1f" % float(eff["effective_mult"])
-		var is_boss_locked := state.boss_locked_combo_id == String(combo_id)
+		# Cập nhật động điểm Công & Hệ số theo Cổ vật / Cổ ngữ / Lời nguyền + preview khi đang hover Cổ ngữ/Cổ vật.
+		var cid_str := String(combo_id)
+		var cdata: Dictionary = PRComboData.get_combo(cid_str)
+		var eff := state.effective_combo_stats(cid_str)
+		var hov := _preview_hover_combo_delta(cid_str, String(cdata.get("group", "")))
+		var pts_delta := int(eff["point_delta"]) + int(hov["add_pts"])
+		var mult_delta := float(eff["mult_delta"]) + float(hov["add_mult"])
+		var disp_pts := maxi(0, int(eff["effective_points"]) + int(hov["add_pts"]))
+		var disp_mult := maxf(0.1, float(eff["effective_mult"]) + float(hov["add_mult"]))
+		var is_hover_hl := bool(hov["highlight"])
+		pow_lbl.text = str(disp_pts)
+		mult_lbl.text = "×%.1f" % disp_mult
+		var is_boss_locked := state.boss_locked_combo_id == cid_str
 		var is_lit := active_ids.has(combo_id) and not is_boss_locked
 		var pow_col := Color(0.36, 0.96, 0.48) if pts_delta > 0 \
 			else (Color(0.98, 0.36, 0.36) if pts_delta < 0 \
@@ -2432,6 +2540,22 @@ func _refresh_combo_highlights(preview: Dictionary) -> void:
 			name_lbl.add_theme_color_override("font_color", Color(0.96, 0.56, 0.56))
 			pow_lbl.add_theme_color_override("font_color", Color(0.76, 0.48, 0.48))
 			mult_lbl.add_theme_color_override("font_color", Color(0.76, 0.48, 0.48))
+		elif is_hover_hl:
+			var hst := StyleBoxFlat.new()
+			hst.bg_color = Color(0.16, 0.36, 0.30, 0.90)
+			hst.border_color = Color(0.38, 0.96, 0.64, 1.0)
+			hst.border_width_left = 4
+			hst.set_corner_radius_all(4)
+			hst.content_margin_left = 6
+			hst.content_margin_right = 4
+			hst.content_margin_top = 1
+			hst.content_margin_bottom = 1
+			panel.add_theme_stylebox_override("panel", hst)
+			dot.text = "▲"
+			dot.add_theme_color_override("font_color", Color(0.38, 0.98, 0.62))
+			name_lbl.add_theme_color_override("font_color", Color(0.92, 1.0, 0.92))
+			pow_lbl.add_theme_color_override("font_color", Color(0.38, 0.98, 0.62) if int(hov["add_pts"]) > 0 else pow_col)
+			mult_lbl.add_theme_color_override("font_color", Color(0.38, 0.98, 0.62) if float(hov["add_mult"]) > 0.001 else mult_col)
 		elif is_lit:
 			var lit := StyleBoxFlat.new()
 			lit.bg_color = Color(0.24, 0.44, 0.22, 0.88)
@@ -2635,14 +2759,29 @@ func _rebuild_mastery_panel() -> void:
 			for entry in entries:
 				var deck_idx := int(entry["idx"])
 				var card: Dictionary = entry["card"]
+				var eligibility := state.can_mastery_card(card)
+				var can_pick := bool(eligibility["ok"])
+				var lock_reason := String(eligibility["reason"])
 				var mini_card := _build_mini_card(card)
+				if not can_pick:
+					mini_card.modulate = Color(0.55, 0.55, 0.58, 0.76)
+					var lock_lbl := _label("🔒 " + lock_reason, 11, Color(1.0, 0.46, 0.46))
+					lock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					lock_lbl.add_theme_constant_override("outline_size", 3)
+					lock_lbl.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.04, 0.95))
+					lock_lbl.position = Vector2(2, 142)
+					lock_lbl.size = Vector2(106, 22)
+					lock_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					mini_card.add_child(lock_lbl)
 				var click_btn := Button.new()
 				click_btn.flat = true
 				click_btn.focus_mode = Control.FOCUS_NONE
-				click_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+				click_btn.disabled = not can_pick
+				click_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if can_pick else Control.CURSOR_FORBIDDEN
 				click_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
 				var buffs := _card_buff_lines(card)
-				var chip_desc := ("\n".join(buffs) if not buffs.is_empty() else "Chưa khắc cổ ngữ / Tinh Thông.") + "\nBấm để chọn thăng tiến lá này."
+				var chip_desc := ("\n".join(buffs) if not buffs.is_empty() else "Chưa khắc cổ ngữ / Tinh Thông.") + \
+					("\nBấm để chọn thăng tiến lá này." if can_pick else ("\n🔒 Không thể chọn: %s." % lock_reason))
 				var r_val := int(card.get("rank", 0))
 				var s_val := int(card.get("suit", 0))
 				_attach_hover_tooltip(click_btn, "◈ " + PRDeck.card_full_name(card), chip_desc,
@@ -2658,49 +2797,68 @@ func _rebuild_mastery_panel() -> void:
 			_mastery_box.add_child(flow)
 	else:
 		var c: Dictionary = state.deck_cards[_mastery_selected_deck_idx]
-		_mastery_box.add_child(_label(
+		var step2_hdr := _label(
 			"Bước 2: Chọn 1 trong 3 hướng Tinh Thông cho %s (Công %d):" % [
 				PRDeck.card_full_name(c), PRDeck.card_power(c)],
-			21, Color(0.95, 0.94, 0.90)))
-		var step2_row := HBoxContainer.new()
-		step2_row.add_theme_constant_override("separation", 20)
+			22, Color(0.95, 0.94, 0.90))
+		step2_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_mastery_box.add_child(step2_hdr)
+
+		var preview_center := CenterContainer.new()
 		var card_holder := Control.new()
 		card_holder.custom_minimum_size = Vector2(150, 228)
 		var preview_mini := _build_mini_card(c)
 		preview_mini.scale = Vector2(1.36, 1.36)
 		card_holder.add_child(preview_mini)
-		step2_row.add_child(card_holder)
+		preview_center.add_child(card_holder)
+		_mastery_box.add_child(preview_center)
 
-		var choices_col := VBoxContainer.new()
-		choices_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		choices_col.add_theme_constant_override("separation", 10)
-		for choice in _mastery_choices:
-			var btn := _button("%s — %s" % [choice["name"], choice["description"]], "", 19)
-			btn.pressed.connect(func() -> void:
-				state.apply_mastery_choice(_mastery_selected_deck_idx, choice)
-				AudioMan.play_sfx("reward")
-				_mastery_selected_deck_idx = -1
-				_mastery_choices = []
-				_status_label.text = "Đã khắc Tinh Thông: %s!" % String(choice["name"])
-				_refresh()
-				if state.pending_mastery_points <= 0:
-					_close_mastery_panel_and_continue()
-				else:
-					_rebuild_mastery_panel())
-			choices_col.add_child(btn)
-		var back_btn := _button("← Chọn lá bài khác", "Quay lại danh sách lá bài.", 18)
+		# Trình bày 3 hướng Tinh Thông thành 3 khối block ngang giống chọn Chúc phúc trong Phần thưởng.
+		var blocks_row := HBoxContainer.new()
+		blocks_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		blocks_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		blocks_row.add_theme_constant_override("separation", 18)
+		var block_colors := [Color(0.45, 0.88, 0.56), Color(0.38, 0.80, 0.98), Color(0.96, 0.72, 0.36)]
+		for ci in range(_mastery_choices.size()):
+			var choice: Dictionary = _mastery_choices[ci]
+			var accent: Color = block_colors[ci % block_colors.size()]
+			blocks_row.add_child(_make_blessing_block(
+				"✦ %s" % String(choice["name"]),
+				accent,
+				String(choice["description"]),
+				func() -> void:
+					state.apply_mastery_choice(_mastery_selected_deck_idx, choice)
+					AudioMan.play_sfx("reward")
+					_mastery_selected_deck_idx = -1
+					_mastery_choices = []
+					_status_label.text = "Đã khắc Tinh Thông: %s!" % String(choice["name"])
+					_refresh()
+					if state.pending_mastery_points <= 0:
+						_close_mastery_panel_and_continue()
+					else:
+						_rebuild_mastery_panel()))
+		_mastery_box.add_child(blocks_row)
+
+	var footer_row := HBoxContainer.new()
+	footer_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer_row.add_theme_constant_override("separation", 16)
+	if _mastery_selected_deck_idx >= 0:
+		var back_btn := _button("← Chọn lá bài khác\nQuay lại Bước 1", "Quay lại danh sách lá bài.", 18)
+		back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		back_btn.custom_minimum_size = Vector2(0, 64)
 		back_btn.pressed.connect(func() -> void:
 			_mastery_selected_deck_idx = -1
 			_rebuild_mastery_panel())
-		choices_col.add_child(back_btn)
-		step2_row.add_child(choices_col)
-		_mastery_box.add_child(step2_row)
-
-	var cancel_text := "Bỏ qua — Để dành lượt sau (%d điểm) → Mở bản đồ" % state.pending_mastery_points \
-		if _mastery_return_to_map else "Để dành lượt sau (giữ lại %d điểm)" % state.pending_mastery_points
-	var cancel_btn := _button(cancel_text, "Bỏ qua lần này, giữ nguyên điểm Thăng tiến để tăng dồn ở lần sau.", 20)
+		footer_row.add_child(back_btn)
+	var cancel_text := "Bỏ qua — Để dành (%d điểm)\nMở bản đồ" % state.pending_mastery_points \
+		if _mastery_return_to_map else "Để dành lượt sau\nGiữ lại %d điểm" % state.pending_mastery_points
+	var cancel_btn := _button(cancel_text, "Bỏ qua lần này, giữ nguyên điểm Thăng tiến để tăng dồn ở lần sau.", 18)
+	cancel_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel_btn.custom_minimum_size = Vector2(0, 64)
 	cancel_btn.pressed.connect(_close_mastery_panel_and_continue)
-	_mastery_box.add_child(cancel_btn)
+	footer_row.add_child(cancel_btn)
+	_mastery_box.add_child(footer_row)
 
 
 func _show_blessing_card_popup(info: Dictionary) -> void:
@@ -3301,7 +3459,15 @@ func _build_mini_card(card: Dictionary) -> Control:
 	var rank_val := int(card.get("rank", 0))
 	var suit_val := int(card.get("suit", 0))
 
-	if _card_textures.has("bg"):
+	if rank_val == 0 and _card_textures.has("bg_wild"):
+		var bgw := TextureRect.new()
+		bgw.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bgw.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		bgw.texture = _card_textures["bg_wild"]
+		bgw.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bgw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(bgw)
+	elif _card_textures.has("bg"):
 		var bg := TextureRect.new()
 		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -3327,29 +3493,28 @@ func _build_mini_card(card: Dictionary) -> Control:
 		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(fr)
 
-	var mini_base_num := 10 if rank_val == 0 else rank_val
-	var num_lbl := _label(str(mini_base_num), 22, suit_ink)
-	num_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	num_lbl.position = Vector2(12, 18)
-	num_lbl.size = Vector2(30, 26)
-	num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(num_lbl)
-
 	var suit_key := "suit_%d" % suit_val
-	if rank_val != 0 and _ui_textures.has(suit_key):
-		var sr := _icon_rect(_ui_textures[suit_key], Vector2(18, 18))
-		sr.position = Vector2(18, 42)
-		root.add_child(sr)
-	else:
-		var sym := "❖" if rank_val == 0 else String(PRDeck.SUIT_SYMBOLS[clampi(suit_val, 0, PRDeck.WEAPON_COUNT - 1)])
-		var il := _label(sym, 18, suit_ink)
-		il.autowrap_mode = TextServer.AUTOWRAP_OFF
-		il.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		il.position = Vector2(12, 42)
-		il.size = Vector2(30, 22)
-		il.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		root.add_child(il)
+	if rank_val != 0:
+		var num_lbl := _label(str(rank_val), 22, suit_ink)
+		num_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		num_lbl.position = Vector2(12, 18)
+		num_lbl.size = Vector2(30, 26)
+		num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(num_lbl)
+		if _ui_textures.has(suit_key):
+			var sr := _icon_rect(_ui_textures[suit_key], Vector2(18, 18))
+			sr.position = Vector2(18, 42)
+			root.add_child(sr)
+		else:
+			var sym := String(PRDeck.SUIT_SYMBOLS[clampi(suit_val, 0, PRDeck.WEAPON_COUNT - 1)])
+			var il := _label(sym, 18, suit_ink)
+			il.autowrap_mode = TextServer.AUTOWRAP_OFF
+			il.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			il.position = Vector2(12, 42)
+			il.size = Vector2(30, 22)
+			il.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			root.add_child(il)
 
 	var sbonus := PRDeck.card_extra_power(card)
 	if rank_val != 0 and sbonus > 0:
@@ -3363,17 +3528,22 @@ func _build_mini_card(card: Dictionary) -> Control:
 		sbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(sbl)
 
-	# Pip bài tây thu nhỏ ở lòng giữa lá bài (tỉ lệ ~0.47 so với lá chính).
+	# Pip bài tây thu nhỏ ở lòng giữa lá bài (riêng Thần Thông hiện thẳng tổng Công ở chính tâm Bát Quái).
 	var area_x := msize.x * 0.19
 	var area_y := msize.y * 0.34
 	var area_w := msize.x * 0.62
 	var area_h := msize.y * 0.48
 	if rank_val == 0:
-		var bsz := 54.0
-		if _ui_textures.has("btn_star"):
-			var st := _icon_rect(_ui_textures["btn_star"], Vector2(bsz, bsz))
-			st.position = Vector2(msize.x * 0.5 - bsz * 0.5, msize.y * 0.54 - bsz * 0.5)
-			root.add_child(st)
+		var wild_num := _label(str(PRDeck.card_power(card)), 40, Color(1.0, 0.90, 0.48))
+		wild_num.autowrap_mode = TextServer.AUTOWRAP_OFF
+		wild_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		wild_num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		wild_num.add_theme_constant_override("outline_size", 5)
+		wild_num.add_theme_color_override("font_outline_color", Color(0.06, 0.12, 0.10, 0.96))
+		wild_num.position = Vector2(0, msize.y * 0.50 - 26.0)
+		wild_num.size = Vector2(msize.x, 52.0)
+		wild_num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(wild_num)
 	else:
 		var layouts := {
 			1: [Vector2(0.50, 0.50)],
@@ -3515,51 +3685,70 @@ func _show_reward() -> void:
 func _make_gold_skip_button(prefix_text: String, amount: int, tip: String) -> Button:
 	var btn := Button.new()
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.custom_minimum_size = Vector2(280, 50)
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size = Vector2(0, 68)
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if tip != "":
 		_attach_hover_tooltip(btn, prefix_text, tip, "", "+%d" % amount, "top")
-	var row := HBoxContainer.new()
-	row.set_anchors_preset(Control.PRESET_FULL_RECT)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 6)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var lbl := _label(prefix_text, 19, Color(0.96, 0.94, 0.88))
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_FULL_RECT)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 3)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lbl := _label(prefix_text, 17, Color(0.96, 0.94, 0.88))
 	lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(lbl)
+	col.add_child(lbl)
+	var row2 := HBoxContainer.new()
+	row2.alignment = BoxContainer.ALIGNMENT_CENTER
+	row2.add_theme_constant_override("separation", 5)
+	row2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _ui_textures.has("res_gold"):
-		row.add_child(_icon_rect(_ui_textures["res_gold"], Vector2(22, 22)))
-	var amt_lbl := _label("+%d" % amount, 20, Color(1.0, 0.88, 0.42))
+		row2.add_child(_icon_rect(_ui_textures["res_gold"], Vector2(20, 20)))
+	var amt_lbl := _label("+%d" % amount, 19, Color(1.0, 0.88, 0.42))
 	amt_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	amt_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(amt_lbl)
-	btn.add_child(row)
+	row2.add_child(amt_lbl)
+	col.add_child(row2)
+	btn.add_child(col)
 	return btn
 
 
 func _make_reward_reroll_button(on_reroll: Callable) -> Button:
 	var btn := Button.new()
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.custom_minimum_size = Vector2(185, 50)
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.custom_minimum_size = Vector2(0, 68)
 	btn.disabled = state.reward_rerolls_left <= 0
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_attach_hover_tooltip(btn, "Đổi lại phần thưởng",
 		"Dùng 1 lượt đổi lại để làm mới các lựa chọn phần thưởng (còn %d lượt)." % state.reward_rerolls_left,
 		"Đổi thưởng", "", "top")
-	var row := HBoxContainer.new()
-	row.set_anchors_preset(Control.PRESET_FULL_RECT)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 8)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_FULL_RECT)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 3)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var line1 := HBoxContainer.new()
+	line1.alignment = BoxContainer.ALIGNMENT_CENTER
+	line1.add_theme_constant_override("separation", 6)
+	line1.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _ui_textures.has("btn_redraw"):
-		row.add_child(_icon_rect(_ui_textures["btn_redraw"], Vector2(26, 26)))
-	var lbl := _label("Đổi lại (%d)" % state.reward_rerolls_left, 19,
-		Color(0.96, 0.94, 0.88) if state.reward_rerolls_left > 0 else Color(0.55, 0.55, 0.55))
-	lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(lbl)
-	btn.add_child(row)
+		line1.add_child(_icon_rect(_ui_textures["btn_redraw"], Vector2(22, 22)))
+	var txt_col := Color(0.96, 0.94, 0.88) if state.reward_rerolls_left > 0 else Color(0.55, 0.55, 0.55)
+	var lbl1 := _label("Đổi lại", 17, txt_col)
+	lbl1.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lbl1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line1.add_child(lbl1)
+	col.add_child(line1)
+	var lbl2 := _label("Còn %d lượt" % state.reward_rerolls_left, 16,
+		Color(0.74, 0.92, 0.78) if state.reward_rerolls_left > 0 else Color(0.55, 0.55, 0.55))
+	lbl2.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lbl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(lbl2)
+	btn.add_child(col)
 	btn.pressed.connect(on_reroll)
 	return btn
 
@@ -3804,18 +3993,28 @@ func _build_reward_blessing_detail() -> void:
 	var part1_opts: Array = _pending_reward.get("part1_options", [])
 	if not part1_opts.is_empty():
 		var blessing: Dictionary = part1_opts[0]
-		blocks_row.add_child(_make_blessing_block(
+		var bid := String(blessing["id"])
+		var b_block := _make_blessing_block(
 			"✦ Cổ Ngữ\n%s" % String(blessing["name"]),
 			Color(0.45, 0.88, 0.56),
 			String(blessing["description"]),
 			func() -> void:
-				var affected := state.apply_blessing(String(blessing["id"]))
+				_hover_preview_blessing_id = ""
+				var affected := state.apply_blessing(bid)
 				_reward_part1_done = true
 				_reward_view = "index"
 				_rebuild_reward_panel()
 				_refresh()
 				if not affected.is_empty():
-					_show_blessing_card_popup(affected)))
+					_show_blessing_card_popup(affected))
+		b_block.mouse_entered.connect(func() -> void:
+			_hover_preview_blessing_id = bid
+			_refresh_combo_highlights(_last_eval_preview))
+		b_block.mouse_exited.connect(func() -> void:
+			if _hover_preview_blessing_id == bid:
+				_hover_preview_blessing_id = ""
+				_refresh_combo_highlights(_last_eval_preview))
+		blocks_row.add_child(b_block)
 	else:
 		blocks_row.add_child(_make_blessing_block(
 			"✦ Cổ Ngữ",
@@ -3852,8 +4051,9 @@ func _build_reward_blessing_detail() -> void:
 
 	_reward_box.add_child(blocks_row)
 
-	# Hàng nút đáy: Đổi lại phần thưởng (icon đổi bài) | Bỏ qua phần thưởng (icon vàng +30) | Quay lại.
+	# Hàng nút đáy 2 dòng rộng rãi chia cột: Đổi lại | Bỏ qua phần thưởng | Quay lại.
 	var bottom_row := HBoxContainer.new()
+	bottom_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom_row.add_theme_constant_override("separation", 16)
 	bottom_row.add_child(_make_reward_reroll_button(func() -> void:
@@ -3863,11 +4063,14 @@ func _build_reward_blessing_detail() -> void:
 		var is_elite := String(state.enemy.get("tier", "monster")) == "elite"
 		var fresh := PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act, false, _last_battle_was_boss)
 		_pending_reward["part1_options"] = fresh["part1_options"]
+		_pending_reward["heal_amount"] = fresh["heal_amount"]
+		_pending_reward["max_hp_amount"] = fresh["max_hp_amount"]
 		AudioMan.play_sfx("card_flip")
 		_rebuild_reward_panel()))
 	var skip_btn := _make_gold_skip_button("Bỏ qua phần thưởng", int(_pending_reward["skip_gold"]),
 		"Bỏ qua phần Chúc phúc để nhận thêm thưởng.")
 	skip_btn.pressed.connect(func() -> void:
+		_hover_preview_blessing_id = ""
 		state.gold += int(_pending_reward["skip_gold"])
 		AudioMan.play_sfx("coin")
 		_reward_part1_done = true
@@ -3875,9 +4078,12 @@ func _build_reward_blessing_detail() -> void:
 		_rebuild_reward_panel()
 		_refresh())
 	bottom_row.add_child(skip_btn)
-	var back_btn := _button("← Quay lại", "Quay về danh sách phần thưởng.", 19)
-	back_btn.custom_minimum_size = Vector2(140, 50)
+	var back_btn := _button("← Quay lại\nPhần thưởng", "Quay về danh sách phần thưởng.", 17)
+	back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back_btn.custom_minimum_size = Vector2(0, 68)
 	back_btn.pressed.connect(func() -> void:
+		_hover_preview_blessing_id = ""
+		_refresh_combo_highlights(_last_eval_preview)
 		_reward_view = "index"
 		_rebuild_reward_panel())
 	bottom_row.add_child(back_btn)
@@ -3916,8 +4122,11 @@ func _build_reward_cards_detail() -> void:
 		var desc_lines: Array[String] = []
 		if not buffs.is_empty():
 			desc_lines.append("\n".join(buffs))
-		desc_lines.append("Đã có %d bài Thức này  |  %d bài hệ %s trong bộ bài" % [
-			int(counts["same_rank"]), int(counts["same_suit"]), suit_name])
+		if r_val == 0:
+			desc_lines.append("Đã có trong bộ bài:\n%d Lá bài Thần Thông." % int(counts["same_rank"]))
+		else:
+			desc_lines.append("Đã có trong bộ bài:\n%d Lá bài %s.\n%d Lá bài hệ %s." % [
+				int(counts["same_rank"]), PRDeck.rank_label(r_val), int(counts["same_suit"]), suit_name])
 		desc_lines.append("Bấm để chọn thêm vào bộ bài.")
 		_attach_hover_tooltip(click_btn, "◈ " + PRDeck.card_full_name(card),
 			"\n".join(desc_lines),
@@ -3940,14 +4149,16 @@ func _build_reward_cards_detail() -> void:
 		card_row.add_child(card_col)
 	_reward_box.add_child(card_row)
 
-	# Hàng nút đáy: Xem bộ bài | X/25, Đổi lại phần thưởng, Bỏ qua phần thưởng (icon vàng +30), Quay lại.
+	# Hàng nút đáy 2 dòng rộng rãi chia cột đều: Xem bộ bài | Đổi lại | Bỏ qua phần thưởng | Quay lại.
 	var bottom_row := HBoxContainer.new()
+	bottom_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom_row.add_theme_constant_override("separation", 14)
 
-	var view_deck_btn := _button("Xem bộ bài  |  %d/%d" % [state.deck_cards.size(), PRDeck.MAX_DECK_SIZE],
-		"Xem toàn bộ lá bài hiện có trong bộ bài.", 19)
-	view_deck_btn.custom_minimum_size = Vector2(210, 50)
+	var view_deck_btn := _button("Xem bộ bài\n%d / %d" % [state.deck_cards.size(), PRDeck.MAX_DECK_SIZE],
+		"Xem toàn bộ lá bài hiện có trong bộ bài.", 17)
+	view_deck_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	view_deck_btn.custom_minimum_size = Vector2(0, 68)
 	view_deck_btn.pressed.connect(func() -> void:
 		_toggle_pile_panel("deck"))
 	bottom_row.add_child(view_deck_btn)
@@ -3972,8 +4183,9 @@ func _build_reward_cards_detail() -> void:
 		_refresh())
 	bottom_row.add_child(skip3)
 
-	var back_btn := _button("← Quay lại", "Quay về danh sách phần thưởng.", 19)
-	back_btn.custom_minimum_size = Vector2(130, 50)
+	var back_btn := _button("← Quay lại\nPhần thưởng", "Quay về danh sách phần thưởng.", 17)
+	back_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back_btn.custom_minimum_size = Vector2(0, 68)
 	back_btn.pressed.connect(func() -> void:
 		_reward_view = "index"
 		_rebuild_reward_panel())

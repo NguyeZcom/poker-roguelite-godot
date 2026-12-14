@@ -92,8 +92,15 @@
     - Boss mỗi lượt tự động khóa ngẫu nhiên 1 Hợp Chiêu đang mở (trừ `Đơn Kích`, đổi sang chiêu khác lượt trước) — hiện dấu `🔒` đỏ + nền đỏ sậm trên Bảng Hợp Chiêu, Tooltip và Intent Boss.
     - Kết quả giả lập 40 runs trên engine thật: **11/40 thắng (`27.5%` — đúng dải 10–30%)**, vào Boss còn TB `1.402 HP` với `3.00` Cổ vật & `2.08` Cổ ngữ, hạ Boss trong TB `12.64` lượt còn lại TB `380 HP` (min `27 HP`).
 
+  - **Nâng cấp Ultimate Thần Thông, Luật Thăng Tiến lv 5/8/10, Cổ Vật sáng từ lúc chọn bài & UI Phần thưởng 2 dòng (`assets/art/cards/nen-than-thong-ultimate.png`, `scripts/core/deck.gd`, `scripts/core/game_state.gd`, `scripts/core/rewards.gd`, `scripts/ui/main.gd`):**
+    - Thiết kế riêng nền Ultimate thủy mặc Bát Quái vàng kim **`nen-than-thong-ultimate.png`** (`472×722`) cho lá **Thần Thông**; mặc định từ đầu là **2★** (nâng tối đa 3 lần → 5★); bỏ số `10` góc trái trên và đưa thẳng tổng Công (`10`, `30`...) vào chính tâm Bát Quái giữa lá bài.
+    - Sửa bug Tinh anh cộng thừa +1 điểm Thăng tiến khiến lv 1 có 2 điểm; áp luật giới hạn `can_mastery_card()`: bài thường chỉ áp được khi `star_tier <= mastery_level` (lv 1 áp 0–1★), **Thần Thông chỉ nâng được ở mốc Võ học Cấp `5 / 8 / 10`**.
+    - Giao diện Thăng Tiến Võ Học Bước 2 nâng lên **3 khối block ngang** giống chọn Chúc Phúc; toàn bộ nút đáy Phần thưởng & Thăng tiến viết **2 dòng chia cột rộng rãi**; câu chữ hover bài thưởng chuẩn hóa thành `Đã có trong bộ bài:\nX Lá bài <Nhất..Ngũ> Thức.\nY Lá bài hệ <Vũ khí>.`.
+    - Hồi máu (`150–250`) và Tăng máu tối đa (`100–250` theo độ khó) dùng **xác suất ngẫu nhiên đều** mỗi trận.
+    - **Cổ vật kích hoạt sáng viền vàng rực + nảy nhẹ NGAY TỪ LÚC CHỌN BÀI** (`_update_active_relic_highlights()`, gồm `Bậc Thầy Võ Thuật` và mọi cổ vật khớp combo); **hover vào Cổ vật đang đeo hoặc Cổ ngữ chọn thưởng** lập tức làm sáng & hiển thị số thay đổi trực tiếp trên **Bảng Hợp Chiêu**.
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
-- `tests/run_tests.gd`: **82 passed, 0 failed** (bổ sung test thang HP `501/3001/7501`, dao động `±50/±200` và Boss khóa/đổi combo mỗi lượt).
+- `tests/run_tests.gd`: **87 passed, 0 failed** (bổ sung 5 test mới cho Thần Thông 2★/×3=30, luật giới hạn Thăng tiến lv 1 & lv 5/8/10 và phân phối ngẫu nhiên đều Hồi máu/Max HP).
 - Smoke cảnh chính 30 frame (`--quit-after 30`): **EXIT 0**, 0 lỗi parse/runtime.
 - Kiểm tra thị giác & nhịp chuột trực tiếp trên Windows: chờ người dùng kiểm chứng qua shortcut.

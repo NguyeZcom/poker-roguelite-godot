@@ -424,6 +424,42 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 	_check("Boss rotates locked combo on next turn",
 		lock2 != "" and lock2 != "don_kich" and lock2 != lock1,
 		"lock1=%s lock2=%s" % [lock1, lock2])
+	# Kiểm tra Thần Thông mặc định 2★ Công 10, luật Thăng tiến lv 1 (chỉ 0-1★) & Thần Thông chỉ nâng ở lv 5/8/10.
+	var st_m := PRGameState.new(303)
+	st_m.new_run()
+	var wild_card := PRDeck.make_than_thong()
+	_check("Than Thong defaults to 2-star with power 10",
+		int(wild_card.get("star_tier", 0)) == 2 and PRDeck.card_power(wild_card) == 10)
+	st_m.mastery_level = 1
+	st_m.pending_mastery_points = 3
+	var c0 := PRDeck.make_card(3, 0)
+	var c1 := PRDeck.make_card(3, 1); c1["star_tier"] = 1
+	var c2 := PRDeck.make_card(3, 2); c2["star_tier"] = 2
+	_check("Mastery lv 1 allows 0-1 star cards, blocks 2-star and Than Thong",
+		bool(st_m.can_mastery_card(c0)["ok"]) and bool(st_m.can_mastery_card(c1)["ok"])
+		and not bool(st_m.can_mastery_card(c2)["ok"])
+		and not bool(st_m.can_mastery_card(wild_card)["ok"]))
+	st_m.mastery_level = 5
+	_check("Mastery lv 5 unlocks 1st Than Thong upgrade (2★->3★)",
+		bool(st_m.can_mastery_card(wild_card)["ok"]))
+	var wild_idx := st_m.deck_cards.size() - 1  # Thần Thông ở cuối bộ bài khởi đầu 16 lá
+	var ok_w := st_m.apply_mastery_choice(wild_idx, {"id": "nhat_thuc_van_tinh", "name": "Nhất Thức Vạn Tinh"})
+	_check("Than Thong x3 becomes 30 directly (3★) and next upgrade needs lv 8",
+		ok_w and PRDeck.card_power(st_m.deck_cards[wild_idx]) == 30
+		and int(st_m.deck_cards[wild_idx]["star_tier"]) == 3
+		and not bool(st_m.can_mastery_card(st_m.deck_cards[wild_idx])["ok"]))
+	# Kiểm tra Hồi máu & Max HP phân phối ngẫu nhiên (không cố định 1 số).
+	var heals := {}
+	var mhps := {}
+	var rng_u := RandomNumberGenerator.new()
+	rng_u.seed = 909
+	for _u in range(30):
+		var rwu := PRRewards.generate(rng_u, [], false, 1)
+		heals[int(rwu["heal_amount"])] = true
+		mhps[int(rwu["max_hp_amount"])] = true
+	_check("Heal and Max HP rewards vary randomly (uniform distribution)",
+		heals.size() >= 4 and mhps.size() >= 4,
+		"heals=%d mhps=%d" % [heals.size(), mhps.size()])
 	state.add_card_to_deck(PRDeck.make_than_thong())
 	var third_ok := state.add_card_to_deck(PRDeck.make_than_thong())
 	_check("deck caps Than Thong at max 2",

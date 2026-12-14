@@ -63,6 +63,9 @@ static func points_for_rank(rank: int) -> int:
 
 
 static func star_bonus_power(card: Dictionary) -> int:
+	# Lá Thần Thông không cộng tách +5/sao (mặc định 2★ Công 10; kiểm tra cả id == "than_thong" khi đang hóa thân trong evaluator).
+	if int(card.get("rank", 1)) == 0 or String(card.get("id", "")) == "than_thong":
+		return 0
 	var tier := clampi(int(card.get("star_tier", 0)), 0, 5)
 	return tier * STAR_BONUS_PER_TIER
 
@@ -92,7 +95,7 @@ static func make_card(rank: int, suit: int, element: String = "") -> Dictionary:
 		"points": points_for_rank(rank),
 		"bonus_points": 0,
 		"base_mult_factor": 1,
-		"star_tier": 0,  # Mặc định mọi lá đều 0 sao sơ khai; chỉ lên sao khi nâng cấp / bài thưởng xịn.
+		"star_tier": 2 if rank == 0 else 0,  # Thần Thông mặc định 2★ (nâng tối đa 3 lần -> 5★); bài thường mặc định 0★.
 		"extra_suits": [],
 		"heal_blessing_pct": 0.0,
 		"mastery_tags": [],
