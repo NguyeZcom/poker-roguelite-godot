@@ -30,7 +30,13 @@ var _grid_bg: PRGridBackground
 var _fan_hand_layout := false
 var _card_icon_bars: Array = []
 var _card_roots: Array = []
+var _card_frames: Array = []
 var _card_wild_badges: Array = []
+var _relic_slots: Dictionary = {}
+var _preview_badges_in_order: Array = []
+var _preview_dmg_label: Label
+var _last_preview_sig := ""
+var _last_card_combo_sigs: Array = []
 var _help_button: Button
 var _gear_button: Button
 var _card_tooltip_panel: PanelContainer
@@ -486,7 +492,7 @@ func _build_ui() -> void:
 	_preview_box = HBoxContainer.new()
 	_preview_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_preview_box.add_theme_constant_override("separation", 16)
-	_place(_preview_box, 420, 580, 1040, 56)
+	_place(_preview_box, 420, 548, 1040, 58)
 
 	# Tay bài giữa dưới (thẳng hàng 234x358 hạ thấp 30px; xòe quạt 254x388 đè 20% kiểu cầm bài thật).
 	_hand_box = HBoxContainer.new()
@@ -543,7 +549,7 @@ func _build_ui() -> void:
 		if _combat_busy:
 			return
 		selected = state.find_optimal_selection()
-		_refresh())
+		_apply_selection_animations())
 	right_row1.add_child(auto_pick_button)
 	var clear_button := _button("Bỏ", "Bỏ chọn mọi lá.", 16)
 	clear_button.custom_minimum_size = Vector2(58, 56)
@@ -553,7 +559,7 @@ func _build_ui() -> void:
 		if _combat_busy:
 			return
 		selected.clear()
-		_refresh())
+		_apply_selection_animations())
 	right_row1.add_child(clear_button)
 	right_cluster.add_child(right_row1)
 	_play_button = _button("", "Chưa chọn lá nào: bấm Thủ để biến cả tay bài thành Giáp 1 lượt. Chọn lá để Ra Chiêu!", 20)
@@ -1096,17 +1102,21 @@ func _refresh() -> void:
 	# Cổ vật: slot có đồ rõ, slot trống mờ — hover hiện tooltip thống nhất bên phải.
 	for child in _relic_box.get_children():
 		child.queue_free()
+	_relic_slots.clear()
 	for i in range(maxi(4, state.relic_ids.size())):
 		if i < state.relic_ids.size():
-			var relic := PRRelics.get_relic(state.relic_ids[i])
-			var r_name := String(relic.get("name", state.relic_ids[i]))
+			var rid := String(state.relic_ids[i])
+			var relic := PRRelics.get_relic(rid)
+			var r_name := String(relic.get("name", rid))
 			var r_desc := String(relic.get("description", ""))
 			var r_tier := String(relic.get("tier", ""))
 			var slot := _button(r_name, "", 18)
 			slot.custom_minimum_size = Vector2(120, 72)
+			slot.pivot_offset = Vector2(60, 36)
 			_attach_hover_tooltip(slot, "◈ " + r_name, r_desc,
 				"◇ Cổ vật" + ((" · " + r_tier) if r_tier != "" else ""), "", "right")
 			_relic_box.add_child(slot)
+			_relic_slots[rid] = slot
 		else:
 			var empty := _button("+", "", 24)
 			empty.custom_minimum_size = Vector2(120, 72)
@@ -1123,7 +1133,10 @@ func _refresh() -> void:
 		child.queue_free()
 	_card_icon_bars.clear()
 	_card_roots.clear()
+	_card_frames.clear()
 	_card_wild_badges.clear()
+	_last_preview_sig = ""
+	_last_card_combo_sigs.clear()
 	_hovered_card_index = -1
 	_hide_card_tooltip()
 
@@ -1137,8 +1150,10 @@ func _refresh() -> void:
 	for i in range(hand_count):
 		var built := _build_card_slot(i, state.hand[i], selected.has(i), card_size, center_offset)
 		_card_roots.append(built["card_root"])
+		_card_frames.append(built["frame_rect"])
 		_card_wild_badges.append(built["wild_badge"])
 		_card_icon_bars.append(built["icon_bar"])
+		_last_card_combo_sigs.append("")
 		_hand_box.add_child(built["slot"])
 
 	_update_preview_and_highlights()
@@ -1183,8 +1198,9 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 
 	# Lớp 2: khung sao 5.2 (khung-1..5-sao-*.png).
 	var frame_tex := _frame_texture_for_card(card, i)
+	var frame_rect: TextureRect = null
 	if frame_tex:
-		var frame_rect := TextureRect.new()
+		frame_rect = TextureRect.new()
 		frame_rect.texture = frame_tex
 		frame_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		frame_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -1301,6 +1317,7 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 	return {
 		"slot": slot,
 		"card_root": card_root,
+		"frame_rect": frame_rect,
 		"icon_bar": icon_bar,
 		"wild_badge": wild_badge,
 	}
@@ -1815,14 +1832,63 @@ func _refresh_wild_morph_badges(eval_indices: Array[int], preview: Dictionary) -
 		root.visible = true
 
 
+## Trượt mượt lá bài lên/xuống khi chọn hoặc bỏ chọn (KHÔNG phá hủy dựng lại cả tay bài).
+func _apply_selection_animations() -> void:
+	var hand_count := _card_roots.size()
+	var center_offset := float(hand_count - 1) * 0.5
+	var sel_lift := -32.0 if _fan_hand_layout else -26.0
+	for i in range(hand_count):
+		var cr: Control = _card_roots[i]
+		if not is_instance_valid(cr):
+			continue
+		var is_sel := selected.has(i)
+		var d := float(i) - center_offset
+		var arch_y := (d * d * 10.0) if _fan_hand_layout else 0.0
+		var target_y := arch_y + (sel_lift if is_sel else 0.0)
+		cr.z_index = (2 + i) if _fan_hand_layout else (6 if is_sel else 1)
+		var tw := create_tween().bind_node(cr)
+		tw.set_parallel(true)
+		tw.tween_property(cr, "position:y", target_y, 0.16) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if i < _card_frames.size() and is_instance_valid(_card_frames[i]):
+			var fr: TextureRect = _card_frames[i]
+			tw.tween_property(fr, "modulate",
+				Color(1.18, 1.14, 0.96) if is_sel else Color(1.0, 1.0, 1.0), 0.15)
+	_update_preview_and_highlights()
+
+
 ## Thanh preview giữa màn hình bằng icon từng cụm combo (cùng nhóm đứng cạnh nhau,
-## nhóm khác giãn cách) + tổng sát thương bên phải; rê chuột vào icon xem tên chiêu & công thức dmg.
-func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary) -> void:
+## nhóm khác giãn cách) + tổng sát thương bên phải; có animation pop-in mượt, chống chớp tắt.
+func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary,
+		force_rebuild: bool = false, force_zero_dmg: bool = false) -> void:
+	if eval_indices.is_empty() or preview.is_empty():
+		if _last_preview_sig != "":
+			_last_preview_sig = ""
+			_preview_badges_in_order.clear()
+			_preview_dmg_label = null
+			for child in _preview_box.get_children():
+				child.queue_free()
+		return
+
+	var lines: Array = preview.get("lines", [])
+	var tam_mult := int(preview.get("tam_hop_multiplier", 1))
+	var dmg_val := 0 if force_zero_dmg else int(preview.get("total_before_shield", 0))
+	var shield_gain := int(preview.get("shield_gain", 0))
+	var sig_parts: Array[String] = []
+	for line in lines:
+		sig_parts.append(String(line.get("id", "")))
+	sig_parts.sort()
+	var new_sig := "%s|%s|%d|%d|%d" % [
+		",".join(sig_parts), str(state.auto_damage_preview), dmg_val, tam_mult, shield_gain]
+	if not force_rebuild and new_sig == _last_preview_sig:
+		return
+	_last_preview_sig = new_sig
+
 	for child in _preview_box.get_children():
 		child.queue_free()
-	if eval_indices.is_empty() or preview.is_empty():
-		return
-	var lines: Array = preview.get("lines", [])
+	_preview_badges_in_order.clear()
+	_preview_dmg_label = null
+
 	var by_group := {}
 	for line in lines:
 		var grp := String(line.get("group", ""))
@@ -1830,7 +1896,7 @@ func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary
 			by_group[grp] = []
 		by_group[grp].append(line)
 
-	var tam_mult := int(preview.get("tam_hop_multiplier", 1))
+	var anim_idx := 0
 	for grp in GROUP_ORDER:
 		if not by_group.has(grp):
 			continue
@@ -1847,6 +1913,7 @@ func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary
 		for line in grp_lines:
 			var badge := PanelContainer.new()
 			badge.custom_minimum_size = Vector2(52, 52)
+			badge.pivot_offset = Vector2(26, 26)
 			badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			var bstyle := StyleBoxFlat.new()
@@ -1874,38 +1941,53 @@ func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary
 			badge.mouse_entered.connect(_show_preview_line_tooltip.bind(line, tam_mult, badge))
 			badge.mouse_exited.connect(_hide_combo_tooltip)
 			cluster.add_child(badge)
+			_preview_badges_in_order.append({"badge": badge, "line": line})
+			# Animation pop-in mượt mà khi xuất hiện.
+			badge.scale = Vector2(0.35, 0.35)
+			badge.modulate.a = 0.0
+			var btw := create_tween().bind_node(badge)
+			btw.tween_interval(float(anim_idx) * 0.03)
+			btw.set_parallel(true)
+			btw.tween_property(badge, "scale", Vector2.ONE, 0.20) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			btw.tween_property(badge, "modulate:a", 1.0, 0.14)
+			anim_idx += 1
 		_preview_box.add_child(cluster)
 
-	if state.auto_damage_preview:
-		var dmg_panel := PanelContainer.new()
-		var dstyle := StyleBoxFlat.new()
-		dstyle.bg_color = Color(0.16, 0.14, 0.10, 0.92)
-		dstyle.border_color = Color(0.95, 0.78, 0.36, 0.95)
-		dstyle.set_border_width_all(2)
-		dstyle.set_corner_radius_all(10)
-		dstyle.content_margin_left = 12
-		dstyle.content_margin_right = 12
-		dstyle.content_margin_top = 4
-		dstyle.content_margin_bottom = 4
-		dmg_panel.add_theme_stylebox_override("panel", dstyle)
-		var dmg_text := "⚔ %d" % int(preview.get("total_before_shield", 0))
+	var dmg_panel := PanelContainer.new()
+	var dstyle := StyleBoxFlat.new()
+	dstyle.bg_color = Color(0.16, 0.14, 0.10, 0.92)
+	dstyle.border_color = Color(0.95, 0.78, 0.36, 0.95)
+	dstyle.set_border_width_all(2)
+	dstyle.set_corner_radius_all(10)
+	dstyle.content_margin_left = 12
+	dstyle.content_margin_right = 12
+	dstyle.content_margin_top = 4
+	dstyle.content_margin_bottom = 4
+	dmg_panel.add_theme_stylebox_override("panel", dstyle)
+	var dmg_text := ""
+	if force_zero_dmg:
+		dmg_text = "⚔ 0"
+	elif state.auto_damage_preview:
+		dmg_text = "⚔ %d" % dmg_val
 		if tam_mult > 1:
 			dmg_text += "  (×%d)" % tam_mult
-		var dmg_lbl := _label(dmg_text, 24, Color(1.0, 0.93, 0.62))
-		dmg_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-		dmg_panel.add_child(dmg_lbl)
-		_preview_box.add_child(dmg_panel)
+	else:
+		dmg_text = "⚔ ?"
+	_preview_dmg_label = _label(dmg_text, 24, Color(1.0, 0.93, 0.62))
+	_preview_dmg_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	dmg_panel.add_child(_preview_dmg_label)
+	_preview_box.add_child(dmg_panel)
 
-		var shield_gain := int(preview.get("shield_gain", 0))
-		if shield_gain > 0:
-			var sh_panel := PanelContainer.new()
-			var sstyle := dstyle.duplicate()
-			sstyle.border_color = Color(0.45, 0.76, 0.98, 0.95)
-			sh_panel.add_theme_stylebox_override("panel", sstyle)
-			var sh_lbl := _label("🛡 +%d" % shield_gain, 20, Color(0.76, 0.92, 1.0))
-			sh_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-			sh_panel.add_child(sh_lbl)
-			_preview_box.add_child(sh_panel)
+	if state.auto_damage_preview and shield_gain > 0 and not force_zero_dmg:
+		var sh_panel := PanelContainer.new()
+		var sstyle := dstyle.duplicate()
+		sstyle.border_color = Color(0.45, 0.76, 0.98, 0.95)
+		sh_panel.add_theme_stylebox_override("panel", sstyle)
+		var sh_lbl := _label("🛡 +%d" % shield_gain, 20, Color(0.76, 0.92, 1.0))
+		sh_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		sh_panel.add_child(sh_lbl)
+		_preview_box.add_child(sh_panel)
 
 
 func _show_preview_line_tooltip(line: Dictionary, tam_mult: int, anchor: Control) -> void:
@@ -1927,27 +2009,38 @@ func _show_preview_line_tooltip(line: Dictionary, tam_mult: int, anchor: Control
 		"◇ %s" % group_name, formula, desc, anchor, "top", gtex)
 
 
-## Hiện icon đại diện từng cụm combo trên đầu lá bài (kích 2 chiêu cùng cụm -> hiện 2 icon gần nhau,
-## giữa các cụm khác nhau giãn cách rộng hơn; rê chuột vào icon hiện tooltip các chiêu trong cụm).
+## Hiện icon đại diện từng cụm combo trên đầu lá bài (chống chớp tắt + animation pop-in mượt).
 func _refresh_card_combo_icons(eval_indices: Array[int], preview: Dictionary) -> void:
-	for bar in _card_icon_bars:
+	var combos: Array = preview.get("combos", []) if not preview.is_empty() else []
+	var eval_map := {}
+	for pos_in_eval in range(eval_indices.size()):
+		eval_map[eval_indices[pos_in_eval]] = pos_in_eval
+
+	for hand_idx in range(_card_icon_bars.size()):
+		var bar: HBoxContainer = _card_icon_bars[hand_idx]
+		var by_group := {}
+		var sig_parts: Array[String] = []
+		if eval_map.has(hand_idx):
+			var pos_in_eval: int = eval_map[hand_idx]
+			for combo in combos:
+				if combo["card_indices"].has(pos_in_eval):
+					var grp := String(combo["group"])
+					if not by_group.has(grp):
+						by_group[grp] = []
+					by_group[grp].append(combo)
+					sig_parts.append(String(combo["id"]))
+		sig_parts.sort()
+		var new_sig := ",".join(sig_parts)
+		if hand_idx < _last_card_combo_sigs.size() and _last_card_combo_sigs[hand_idx] == new_sig:
+			continue
+		if hand_idx < _last_card_combo_sigs.size():
+			_last_card_combo_sigs[hand_idx] = new_sig
 		for child in bar.get_children():
 			child.queue_free()
-	if preview.is_empty() or eval_indices.is_empty():
-		return
-	var combos: Array = preview.get("combos", [])
-	for pos_in_eval in range(eval_indices.size()):
-		var hand_idx := eval_indices[pos_in_eval]
-		if hand_idx < 0 or hand_idx >= _card_icon_bars.size():
+		if by_group.is_empty():
 			continue
-		var by_group := {}
-		for combo in combos:
-			if combo["card_indices"].has(pos_in_eval):
-				var grp := String(combo["group"])
-				if not by_group.has(grp):
-					by_group[grp] = []
-				by_group[grp].append(combo)
-		var bar: HBoxContainer = _card_icon_bars[hand_idx]
+
+		var anim_i := 0
 		for grp in GROUP_ORDER:
 			if not by_group.has(grp):
 				continue
@@ -1962,6 +2055,7 @@ func _refresh_card_combo_icons(eval_indices: Array[int], preview: Dictionary) ->
 			for _c in grp_combos:
 				var badge := PanelContainer.new()
 				badge.custom_minimum_size = Vector2(38, 38)
+				badge.pivot_offset = Vector2(19, 19)
 				badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 				badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 				var bstyle := StyleBoxFlat.new()
@@ -1989,6 +2083,15 @@ func _refresh_card_combo_icons(eval_indices: Array[int], preview: Dictionary) ->
 				badge.mouse_entered.connect(_show_group_combo_tooltip.bind(grp, grp_combos, badge))
 				badge.mouse_exited.connect(_hide_combo_tooltip)
 				cluster.add_child(badge)
+				badge.scale = Vector2(0.35, 0.35)
+				badge.modulate.a = 0.0
+				var btw := create_tween().bind_node(badge)
+				btw.tween_interval(float(anim_i) * 0.025)
+				btw.set_parallel(true)
+				btw.tween_property(badge, "scale", Vector2.ONE, 0.18) \
+					.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				btw.tween_property(badge, "modulate:a", 1.0, 0.12)
+				anim_i += 1
 			bar.add_child(cluster)
 
 
@@ -2304,7 +2407,7 @@ func _on_card_pressed(index: int) -> void:
 		selected.sort()
 	else:
 		_status_label.text = "Tối đa đánh %d lá trong lượt này." % state.play_limit
-	_refresh()
+	_apply_selection_animations()
 
 
 func _on_redraw_pressed() -> void:
@@ -2361,8 +2464,12 @@ func _on_redraw_pressed() -> void:
 			_hand_box.remove_child(old_slot)
 			old_slot.queue_free()
 		_card_roots[idx] = new_root
+		if idx < _card_frames.size():
+			_card_frames[idx] = built["frame_rect"]
 		_card_wild_badges[idx] = built["wild_badge"]
 		_card_icon_bars[idx] = built["icon_bar"]
+		if idx < _last_card_combo_sigs.size():
+			_last_card_combo_sigs[idx] = ""
 
 		has_in = true
 		in_tw.tween_property(new_root, "scale:x", 1.0, 0.24) \
@@ -2397,6 +2504,148 @@ func _sync_combat_bars() -> void:
 	_enemy_shield_label.visible = e_shield > 0
 
 
+## Chuỗi animation nhảy đếm sát thương từ trái sang phải khi TẮT "Tự tính sát thương":
+## đi lần lượt qua từng icon combo (0 -> combo 1 -> +combo 2 -> ...), nháy sáng Cổ Vật có ảnh hưởng.
+func _play_sequential_damage_tally(result: Dictionary, played_indices: Array[int]) -> void:
+	_refresh_center_preview_icons(played_indices, result, true, true)
+	await get_tree().process_frame
+	if _preview_badges_in_order.is_empty() or not is_instance_valid(_preview_dmg_label):
+		return
+
+	var played_cards: Array = result.get("cards", [])
+	var step_count := _preview_badges_in_order.size()
+	var step_dur := 0.85 if step_count <= 2 else (0.60 if step_count <= 4 else 0.45)
+	var running := 0.0
+
+	for entry in _preview_badges_in_order:
+		var badge: Control = entry["badge"]
+		var line: Dictionary = entry["line"]
+		var add_dmg := float(line.get("damage", 0.0))
+		var target := running + add_dmg
+		var combo_name := String(line.get("name", ""))
+
+		# Highlight icon combo đang tính + hiện tên & số cộng.
+		if is_instance_valid(badge):
+			var pop := create_tween().bind_node(badge)
+			pop.set_parallel(true)
+			pop.tween_property(badge, "scale", Vector2(1.28, 1.28), 0.14) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			pop.tween_property(badge, "modulate", Color(1.55, 1.48, 1.08, 1.0), 0.14)
+			var bpos := badge.get_global_rect().get_center()
+			Fx.damage_number(Vector2(bpos.x, bpos.y - 34.0), int(round(add_dmg)),
+				Color(1.0, 0.92, 0.45), 32)
+		AudioMan.play_ui("ui_hover")
+		_status_label.text = "%s: +%d sát thương" % [combo_name, int(round(add_dmg))]
+
+		# Nháy sáng các Cổ Vật có ảnh hưởng tới combo / nhóm / lá này.
+		_pulse_matching_relics(line, played_cards)
+
+		# Nhảy đếm con số tổng từ `running` lên `target`.
+		var from_v := running
+		var to_v := target
+		var cnt_tw := create_tween()
+		cnt_tw.tween_method(func(val: float) -> void:
+			if is_instance_valid(_preview_dmg_label):
+				_preview_dmg_label.text = "⚔ %d" % int(round(val)),
+			from_v, to_v, step_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		await cnt_tw.finished
+		running = target
+
+		if is_instance_valid(badge):
+			var settle := create_tween().bind_node(badge)
+			settle.set_parallel(true)
+			settle.tween_property(badge, "scale", Vector2.ONE, 0.12)
+			settle.tween_property(badge, "modulate", Color.WHITE, 0.12)
+		await get_tree().create_timer(0.08).timeout
+
+	# Nếu kích Tam Hợp (×2/×3/×4/×5) -> nháy sáng cổ vật Tam Hợp & nhảy vọt số tổng!
+	var tam_mult := int(result.get("tam_hop_multiplier", 1))
+	if tam_mult > 1:
+		for rid in _relic_slots.keys():
+			if String(rid).begins_with("tam_hop_"):
+				_pulse_relic_node(_relic_slots[rid])
+		AudioMan.play_sfx("tam_hop")
+		var after_tam := float(result.get("after_tam_hop", running * float(tam_mult)))
+		_status_label.text = "✦ Tam Hợp ×%d!" % tam_mult
+		var tam_tw := create_tween()
+		tam_tw.tween_method(func(val: float) -> void:
+			if is_instance_valid(_preview_dmg_label):
+				_preview_dmg_label.text = "⚔ %d  (×%d)" % [int(round(val)), tam_mult],
+			running, after_tam, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await tam_tw.finished
+		running = after_tam
+
+	# Nếu Chí mạng -> chớp đỏ cam & nhảy vọt lên tổng cuối cùng!
+	var final_total := float(result.get("total_before_shield", int(round(running))))
+	if bool(result.get("is_crit", false)) and absf(final_total - running) >= 1.0:
+		AudioMan.play_sfx("crit")
+		_status_label.text = "⚡ Chí mạng!"
+		if is_instance_valid(_preview_dmg_label):
+			_preview_dmg_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.35))
+		var crit_tw := create_tween()
+		crit_tw.tween_method(func(val: float) -> void:
+			if is_instance_valid(_preview_dmg_label):
+				_preview_dmg_label.text = "⚡ %d" % int(round(val)),
+			running, final_total, 0.38).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await crit_tw.finished
+
+	await get_tree().create_timer(0.22).timeout
+
+
+func _pulse_matching_relics(line: Dictionary, played_cards: Array) -> void:
+	var cid := String(line.get("id", ""))
+	var grp := String(line.get("group", ""))
+	var idxs: Array = line.get("card_indices", [])
+	for rid in _relic_slots.keys():
+		var relic := PRRelics.get_relic(String(rid))
+		if relic.is_empty():
+			continue
+		var kind := String(relic.get("kind", ""))
+		var matched := false
+		if kind == "combo_bonus" and String(relic.get("combo_id", "")) == cid:
+			matched = true
+		elif kind == "group_bonus" and String(relic.get("group", "")) == grp:
+			matched = true
+		elif kind == "card_odd":
+			for ci in idxs:
+				var ii := int(ci)
+				if ii >= 0 and ii < played_cards.size():
+					var rk := int(played_cards[ii].get("rank", 0))
+					if rk == 3 or rk == 5:
+						matched = true
+						break
+		elif kind == "card_even":
+			for ci in idxs:
+				var ii := int(ci)
+				if ii >= 0 and ii < played_cards.size():
+					var rk := int(played_cards[ii].get("rank", 0))
+					if rk == 2 or rk == 4:
+						matched = true
+						break
+		elif kind == "suit_bonus":
+			var target_suit := int(relic.get("suit", -1))
+			for ci in idxs:
+				var ii := int(ci)
+				if ii >= 0 and ii < played_cards.size() and PRDeck.card_suits(played_cards[ii]).has(target_suit):
+					matched = true
+					break
+		if matched:
+			_pulse_relic_node(_relic_slots[rid])
+
+
+func _pulse_relic_node(node: Control) -> void:
+	if not is_instance_valid(node):
+		return
+	var tw := create_tween().bind_node(node)
+	tw.set_parallel(true)
+	tw.tween_property(node, "scale", Vector2(1.18, 1.18), 0.14) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(node, "modulate", Color(1.60, 1.48, 0.85, 1.0), 0.14)
+	tw.chain().set_parallel(true)
+	tw.tween_property(node, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(node, "modulate", Color.WHITE, 0.24).set_trans(Tween.TRANS_QUAD)
+
+
 func _on_play_pressed() -> void:
 	if _combat_busy or state.hp <= 0 or state.enemy_hp <= 0:
 		return
@@ -2411,8 +2660,14 @@ func _on_play_pressed() -> void:
 			elements.append(element)
 
 	# --- PHA 1: NGƯỜI CHƠI RA CHIÊU HOẶC THỦ ---
+	var played_indices: Array[int] = selected.duplicate()
 	var result := state.resolve_player_action(selected)
 	selected.clear()
+
+	# Khi TẮT "Tự tính sát thương": chạy chuỗi nhảy đếm sát thương từ trái qua phải qua từng icon combo
+	# (0 -> combo 1 -> +combo 2 -> ...), kèm nháy sáng Cổ Vật có ảnh hưởng trong quá trình tính điểm.
+	if not is_defend and not state.auto_damage_preview:
+		await _play_sequential_damage_tally(result, played_indices)
 	_refresh_center_preview_icons([], {})
 	var cat_base := _cat_label.position
 	var enemy_base := _enemy_label.position
