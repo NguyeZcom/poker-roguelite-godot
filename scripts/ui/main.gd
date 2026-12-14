@@ -1406,6 +1406,26 @@ func _refresh_consumables() -> void:
 		_hide_item_use_button()
 
 
+func _wrap_text_lines(text: String, font: Font, font_size: int, max_w: float) -> String:
+	var out_lines: Array[String] = []
+	for raw_line in text.split("\n"):
+		if font.get_string_size(raw_line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_w:
+			out_lines.append(raw_line)
+			continue
+		var words := raw_line.split(" ")
+		var cur := ""
+		for w in words:
+			var cand := w if cur == "" else (cur + " " + w)
+			if cur != "" and font.get_string_size(cand, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > max_w:
+				out_lines.append(cur)
+				cur = w
+			else:
+				cur = cand
+		if cur != "":
+			out_lines.append(cur)
+	return "\n".join(out_lines)
+
+
 func _show_unified_tooltip(title: String, subtitle: String, stats: String, body: String,
 		anchor: Control, prefer_side: String = "auto", icon_tex: Texture2D = null) -> void:
 	if not is_instance_valid(_combo_tooltip_panel) or not is_instance_valid(anchor):
@@ -1425,21 +1445,15 @@ func _show_unified_tooltip(title: String, subtitle: String, stats: String, body:
 	_combo_tooltip_sep1.visible = has_header and (body != "" or stats != "")
 	_combo_tooltip_sep2.visible = body != "" and stats != ""
 
-	# Tự co giãn chiều rộng ôm sát nội dung; chỉ bật xuống dòng khi có dòng vượt quá 360px.
+	# Tự ngắt dòng thủ công ở 360px và LUÔN giữ AUTOWRAP_OFF để Godot không bao giờ tính sai
+	# chiều cao thành 1 ký tự/dòng khi reset_size() (diệt tận gốc lỗi tooltip dài xuống đáy).
 	var max_body_w := 360.0
 	var font := _combo_tooltip_desc.get_theme_default_font()
-	var longest_line := 0.0
-	if font and body != "":
-		for line in body.split("\n"):
-			var lw := font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-			if lw > longest_line:
-				longest_line = lw
-	if longest_line > max_body_w:
-		_combo_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_combo_tooltip_desc.custom_minimum_size = Vector2(max_body_w, 0)
-	else:
-		_combo_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_OFF
-		_combo_tooltip_desc.custom_minimum_size = Vector2.ZERO
+	var wrapped_body := _wrap_text_lines(body, font, 17, max_body_w) if (font and body != "") else body
+	_combo_tooltip_desc.text = wrapped_body
+	_combo_tooltip_desc.visible = wrapped_body != ""
+	_combo_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_combo_tooltip_desc.custom_minimum_size = Vector2.ZERO
 
 	_combo_tooltip_panel.size = Vector2.ZERO
 	_combo_tooltip_panel.reset_size()
