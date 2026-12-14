@@ -76,7 +76,7 @@
 
 - **Làm lại hoàn toàn màn hình Phần thưởng 3 chỉ mục lớn + Đổi lại phần thưởng (mặc định 3 lượt) & Tăng độ khó Boss ×4 HP (`scripts/data/enemies.gd`, `scripts/core/game_state.gd`, `scripts/ui/main.gd`):**
   - Màn hình **Chiến Lợi Phẩm** chia thành **3 chỉ mục lớn** (`_reward_view = "index"`): (1) Nhận Vàng ngay (dùng icon đồng xu `res_gold.png` thay chữ "Vàng" ở mọi nơi), (2) Chọn Chúc Phúc (mở **3 khối block xếp ngang** Cổ Ngữ / Hồi Máu / Tăng Máu Tối Đa + hàng nút Đổi lại & Bỏ qua phần thưởng icon đồng xu `+30`), (3) Chọn 1 Lá (mở **3 lá cỡ to `176×268`**, hover hiện thêm **`Đã có X bài Thức này | Y bài hệ này trong bộ bài`**, kèm nút **`Xem bộ bài | X/25`**, nút **Đổi lại** icon đổi bài mặc định `3` lượt, và **Bỏ qua phần thưởng** icon đồng xu `+30`).
-  - **Tăng mạnh độ khó & Scale ngược từ Boss cuối ×4 HP:** Boss 1 `Vua Gà Gáy Sớm` tăng từ `1.900` → **`7.600 HP`** (`×4`, dmg `360–460`), Tinh anh `Nấm Chúa` → **`3.400 HP`** (`250–330` dmg), Quái thường `Slime / Hiệp Sĩ / Phù Thủy` → **`1.200 / 1.450 / 1.650 HP`** (`135–225` dmg) và scale tăng dần theo cột bản đồ (`+9%` HP / `+5%` dmg mỗi ải) & Màn chơi.
+  - **Tăng mạnh độ khó & Hiệu chỉnh dmg qua giả lập 40 runs (đạt chuẩn `20.0%` tỉ lệ thắng Màn 1):** Giữ nguyên Boss 1 `Vua Gà Gáy Sớm` = **`7.600 HP`** (`×4`, dmg `192–250`), Tinh anh `Nấm Chúa` = **`3.400 HP`** (dmg `142–188`), Quái thường `Slime / Hiệp Sĩ / Phù Thủy` = **`1.200 / 1.450 / 1.650 HP`** (dmg `78–126`), kèm scale tăng dần theo cột bản đồ (`+9%` HP / `+5%` dmg mỗi ải) & Màn chơi. Kết quả giả lập 40 runs trên engine thật: **8/40 thắng (20.0%)**, vào Boss còn TB `1.282 HP`, hạ Boss trong TB `11.63` lượt còn lại TB `324 HP`.
 
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
