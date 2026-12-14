@@ -31,13 +31,22 @@ static func evaluate_detailed(cards: Array, options: Dictionary = {}) -> Diction
 			"wild_identities": {},
 		}
 
+	# Đếm hệ vũ khí đang có trên các lá thường để làm tie-break tự nhiên khi nhiều thân phận bằng điểm.
+	var suit_counts := {}
+	for i in range(cards.size()):
+		if int(cards[i].get("rank", 0)) != 0:
+			for s_id in PRDeck.card_suits(cards[i]):
+				suit_counts[s_id] = int(suit_counts.get(s_id, 0)) + 1
+
 	var best_combos: Array = []
 	var best_score := -1.0
+	var best_tie := -1
 	var best_identities := {}
 	var assignments := _wild_assignments(wild_positions.size())
 	for assignment in assignments:
 		var assigned := cards.duplicate(true)
 		var identities := {}
+		var tie_score := 0
 		for k in range(wild_positions.size()):
 			var pos := wild_positions[k]
 			var r := int(assignment[k][0])
@@ -45,10 +54,12 @@ static func evaluate_detailed(cards: Array, options: Dictionary = {}) -> Diction
 			assigned[pos]["rank"] = r
 			assigned[pos]["suit"] = s
 			identities[pos] = {"rank": r, "suit": s}
+			tie_score += int(suit_counts.get(s, 0))
 		var result := _evaluate_assigned(assigned, options)
 		var score := _base_score(result)
-		if score > best_score:
+		if score > best_score + 0.0001 or (absf(score - best_score) <= 0.0001 and tie_score > best_tie):
 			best_score = score
+			best_tie = tie_score
 			best_combos = result
 			best_identities = identities
 	return {

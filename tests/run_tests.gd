@@ -103,6 +103,13 @@ func _test_hop_chieu_5_cards() -> void:
 	_check("Ngu Khi Trieu Nguyen (5 same weapon) activates on non-straight 5-flush",
 		f5_ids.has("ngu_khi_trieu_nguyen") and f5_ids.has("tu_tuong_binh_nguyen") and not f5_ids.has("hon_nguyen_diet_the"),
 		"ids=%s" % str(f5_ids))
+	# Tie-break Thần Thông: [Thần Thông, 5✊, 5✊] ưu tiên biến thành 5 Quyền (cùng hệ với 2 lá đang chọn) thay vì 5 Kiếm.
+	var tie_cards := [PRDeck.make_than_thong(), PRDeck.make_card(5, 1), PRDeck.make_card(5, 1)]
+	var tie_det := PRHandEvaluator.evaluate_detailed(tie_cards)
+	var tie_id: Dictionary = tie_det["wild_identities"].get(0, {})
+	_check("Than Thong tie-breaks to majority selected weapon (5 Quyen, not 5 Kiem)",
+		int(tie_id.get("rank", 0)) == 5 and int(tie_id.get("suit", -1)) == 1,
+		str(tie_id))
 	_check("Than Thong resolves to single identity (5, Kiem)",
 		sf_detail["wild_identities"].has(4)
 		and int(sf_detail["wild_identities"][4]["rank"]) == 5

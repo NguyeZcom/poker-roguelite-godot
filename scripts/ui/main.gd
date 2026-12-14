@@ -593,7 +593,8 @@ func _build_ui() -> void:
 	_enemy_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_enemy_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_enemy_shield_label = _place(_label("", 22), 1448, 382, 104, 28)
-	_intent_label = _place(_label("", 22), 1080, 416, 400, 34)
+	_intent_label = _place(_label("", 20), 1080, 412, 460, 56)
+	_intent_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 
 	_build_combo_table()
 	_preview_box = HBoxContainer.new()
@@ -2399,21 +2400,34 @@ func _hide_card_tooltip() -> void:
 func _show_card_detail_popup(card: Dictionary) -> void:
 	for child in _card_detail_box.get_children():
 		child.queue_free()
-	_card_detail_box.add_child(_label(PRDeck.card_full_name(card), 26, Color(1.0, 0.91, 0.56)))
+	_card_detail_box.custom_minimum_size = Vector2(460, 0)
+	_card_detail_panel.custom_minimum_size = Vector2(500, 0)
+	var title_lbl := _label(PRDeck.card_full_name(card), 26, Color(1.0, 0.91, 0.56))
+	title_lbl.custom_minimum_size = Vector2(460, 0)
+	_card_detail_box.add_child(title_lbl)
 	var weapon_name := "Vạn năng (Thần Thông)" if int(card.get("rank", 0)) == 0 \
 		else String(PRDeck.SUIT_NAMES[int(card.get("suit", 0))])
-	_card_detail_box.add_child(_label(
+	var default_tier := 2 if int(card.get("rank", 0)) == 0 else 0
+	var info_lbl := _label(
 		"Vũ khí: %s  ·  Cấp sao: %d★\nCông cơ bản: %d  ·  Tổng Công hiện tại: %d" % [
-			weapon_name, int(card.get("star_tier", 1)),
+			weapon_name, int(card.get("star_tier", default_tier)),
 			int(card.get("points", 0)), PRDeck.card_power(card)],
-		19, Color(0.95, 0.94, 0.90)))
+		19, Color(0.95, 0.94, 0.90))
+	info_lbl.custom_minimum_size = Vector2(460, 0)
+	_card_detail_box.add_child(info_lbl)
 	var buffs := _card_buff_lines(card)
-	_card_detail_box.add_child(_label("Cổ ngữ & Tinh Thông đã khắc:", 19, Color(0.76, 0.95, 0.78)))
-	if buffs.is_empty():
-		_card_detail_box.add_child(_label("Chưa có buff hay cổ ngữ nào khắc lên lá này.", 17, Color(0.80, 0.80, 0.76)))
-	else:
-		_card_detail_box.add_child(_label("\n".join(buffs), 17, Color(0.95, 0.94, 0.90)))
-	_card_detail_box.add_child(_label("Bấm ra ngoài khung để đóng.", 15, Color(0.70, 0.70, 0.66)))
+	var hdr_b := _label("Cổ ngữ & Tinh Thông đã khắc:", 19, Color(0.76, 0.95, 0.78))
+	hdr_b.custom_minimum_size = Vector2(460, 0)
+	_card_detail_box.add_child(hdr_b)
+	var body_b := _label(
+		"Chưa có buff hay cổ ngữ nào khắc lên lá này." if buffs.is_empty() else "\n".join(buffs),
+		17, Color(0.80, 0.80, 0.76) if buffs.is_empty() else Color(0.95, 0.94, 0.90))
+	body_b.custom_minimum_size = Vector2(460, 0)
+	_card_detail_box.add_child(body_b)
+	var foot_lbl := _label("Bấm ra ngoài khung để đóng.", 15, Color(0.70, 0.70, 0.66))
+	foot_lbl.custom_minimum_size = Vector2(460, 0)
+	_card_detail_box.add_child(foot_lbl)
+	_card_detail_panel.size = Vector2(500, 0)
 	_card_detail_panel.reset_size()
 	_card_detail_panel.visible = true
 
