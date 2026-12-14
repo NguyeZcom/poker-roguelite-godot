@@ -345,6 +345,48 @@ func preview(selected_indices: Array) -> Dictionary:
 	return result
 
 
+## Tìm tập con lá bài tối ưu trên tay cho nút "Tự Chọn":
+## Ưu tiên 1: tổng sát thương cao nhất (total_before_shield).
+## Ưu tiên 2: Giáp giữ lại cao nhất (shield_gain — bỏ lại lá thừa không góp dmg thành Giáp).
+## Ưu tiên 3: ít lá đánh hơn (giữ nhiều bài lại cho lượt sau).
+func find_optimal_selection() -> Array[int]:
+	var n := hand.size()
+	if n == 0 or play_limit <= 0:
+		return []
+	var max_pick := mini(play_limit, n)
+	var best_subset: Array[int] = []
+	var best_dmg := -1
+	var best_shield := -1
+	var best_count := n + 1
+
+	var total_masks := 1 << n
+	for mask in range(1, total_masks):
+		var subset: Array[int] = []
+		for bit in range(n):
+			if (mask & (1 << bit)) != 0:
+				subset.append(bit)
+		if subset.size() > max_pick:
+			continue
+		var p := preview(subset)
+		var dmg := int(p.get("total_before_shield", 0))
+		var sh := int(p.get("shield_gain", 0))
+		var cnt := subset.size()
+		var better := false
+		if dmg > best_dmg:
+			better = true
+		elif dmg == best_dmg:
+			if sh > best_shield:
+				better = true
+			elif sh == best_shield and cnt < best_count:
+				better = true
+		if better:
+			best_dmg = dmg
+			best_shield = sh
+			best_count = cnt
+			best_subset = subset
+	return best_subset
+
+
 ## Ra Chiêu: đánh các lá đã chọn, lá không đánh thành Giáp 1 lượt,
 ## kích hoạt hồi máu/giáp theo lá (Chúc phúc hồi máu 10–20%, Bảo hộ, Hấp Tinh),
 ## rồi quái hành động theo intent (nếu chưa chết).

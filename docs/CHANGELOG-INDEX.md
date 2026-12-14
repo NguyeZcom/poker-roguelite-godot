@@ -76,3 +76,4 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [71. Giữ bài không đánh qua lượt, hiệu ứng đổi bài chọn lọc, padding đáy Hợp Chiêu +20px & Popup Chồng rút / Chồng bỏ (2026-12-13)](changelog/0071-giu-bai-khong-danh-hieu-ung-doi-bai-padding-hop-chieu-popup-chong-bai.md)
 - [72. Thống nhất 1 kiểu Tooltip chuẩn Hợp Chiêu cho toàn bộ game & Tự co giãn chiều rộng ôm sát chữ (2026-12-13)](changelog/0072-thong-nhat-tooltip-toan-game-tu-co-gian-om-sat-chu.md)
 - [73. Sửa lỗi logic chồng Hợp Chiêu cho Linh Khí Quy Nguyên & Liên Kích Khai Diệp (2026-12-13)](changelog/0073-sua-loi-logic-chong-hop-chieu-ngu-khi-lien-kich.md)
+- [77. Tích hợp UI Assets 5.2, sửa 3 lỗi vỡ layout, pip lá bài tây 1–5, icon Thăng tiến xanh lá, hover nhóm Hợp Chiêu & nút Tự Chọn (2026-12-14)](changelog/0077-tich-hop-ui-5-2-pip-bai-tay-thang-tien-xanh-tu-chon.md)

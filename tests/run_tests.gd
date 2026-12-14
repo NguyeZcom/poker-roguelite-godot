@@ -330,6 +330,25 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 	# Ra Chiêu cả 5 lá gây sát thương.
 	var res := state.play_cards([0, 1, 2, 3, 4])
 	_check("play cards deals positive damage", int(res["total_before_shield"]) > 0)
+	# Nút "Tự Chọn": tay gồm đôi 5⚔ 5✊ + 3 lá lẻ không tạo combo thêm (1⚔, 2✊, 4✦)
+	# -> chỉ chọn đúng đôi [0, 1] để tối đa sát thương đồng thời giữ lại 3 lá kia làm Giáp.
+	state.hand = [
+		PRDeck.make_card(5, 0),
+		PRDeck.make_card(5, 1),
+		PRDeck.make_card(1, 0),
+		PRDeck.make_card(2, 1),
+		PRDeck.make_card(4, 2),
+	]
+	var opt := state.find_optimal_selection()
+	var opt_preview := state.preview(opt)
+	var all_preview := state.preview([0, 1, 2, 3, 4])
+	_check("find_optimal_selection maximizes dmg then keeps extra cards for shield",
+		opt == [0, 1]
+		and int(opt_preview["total_before_shield"]) == int(all_preview["total_before_shield"])
+		and int(opt_preview["shield_gain"]) > int(all_preview["shield_gain"]),
+		"opt=%s opt_dmg=%d all_dmg=%d opt_sh=%d" % [
+			str(opt), int(opt_preview["total_before_shield"]),
+			int(all_preview["total_before_shield"]), int(opt_preview["shield_gain"])])
 
 
 func _test_juice_fx_audio() -> void:
