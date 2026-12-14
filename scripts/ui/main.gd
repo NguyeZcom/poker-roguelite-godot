@@ -174,6 +174,8 @@ func _load_ui_textures() -> void:
 		"btn_redraw": "res://assets/art/ui/buttons/btn_redraw.png",
 		"btn_star": "res://assets/art/ui/buttons/btn_star.png",
 		"btn_thang_tien_green": "res://assets/art/ui/buttons/btn_thang_tien_green.png",
+		"hero_chibi": "res://assets/art/characters/hero_chibi_swordsman.png",
+		"hud_hero_bar": "res://assets/art/ui/hud/hero_hud_avatar_bar_empty.png",
 	}
 	for key in ui_paths.keys():
 		if ResourceLoader.exists(String(ui_paths[key])):
@@ -258,35 +260,72 @@ func _build_ui() -> void:
 	_grid_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_grid_bg)
 
-	# Dòng 1 góc trái trên: Thanh EXP Tinh Thông dạng Bar (số nằm trong ống) + nút Thăng tiến khi đủ điểm.
-	var exp_row := HBoxContainer.new()
-	exp_row.add_theme_constant_override("separation", 8)
-	var exp_holder := Control.new()
-	exp_holder.custom_minimum_size = Vector2(240, 24)
+	# Góc trái trên: Cụm Avatar + Ống HP (trên) + Ống EXP (dưới) theo bộ Chibi HUD.
+	var hp_bg := StyleBoxFlat.new()
+	hp_bg.bg_color = Color(0.15, 0.15, 0.15, 0.85)
+	hp_bg.border_color = Color(0.08, 0.08, 0.08, 0.95)
+	hp_bg.set_border_width_all(1)
+	hp_bg.set_corner_radius_all(5)
+	var player_hp_fill := StyleBoxFlat.new()
+	player_hp_fill.bg_color = Color(0.18, 0.72, 0.28, 0.98)
+	player_hp_fill.set_corner_radius_all(4)
+	var enemy_hp_fill := StyleBoxFlat.new()
+	enemy_hp_fill.bg_color = Color(0.82, 0.20, 0.20, 0.98)
+	enemy_hp_fill.set_corner_radius_all(4)
+
+	var exp_bg := StyleBoxFlat.new()
+	exp_bg.bg_color = Color(0.12, 0.15, 0.18, 0.88)
+	exp_bg.set_corner_radius_all(4)
+	var exp_fill := StyleBoxFlat.new()
+	exp_fill.bg_color = Color(0.24, 0.64, 0.94, 0.98)
+	exp_fill.set_corner_radius_all(4)
+
+	var hud_root := Control.new()
+	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(hud_root, 14, 6, 380, 150)
+	if _ui_textures.has("hud_hero_bar"):
+		var hud_bg := _icon_rect(_ui_textures["hud_hero_bar"], Vector2(380, 150))
+		hud_bg.position = Vector2.ZERO
+		hud_root.add_child(hud_bg)
+
+	# Thanh HP người chơi nằm TRÊN ống EXP trong khung HUD góc trái trên.
+	_player_hp = ProgressBar.new()
+	_player_hp.position = Vector2(181, 44)
+	_player_hp.size = Vector2(162, 17)
+	_player_hp.show_percentage = false
+	_player_hp.add_theme_stylebox_override("background", hp_bg)
+	_player_hp.add_theme_stylebox_override("fill", player_hp_fill)
+	hud_root.add_child(_player_hp)
+	_player_hp_text = _label("", 12, Color(1, 1, 1))
+	_player_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_player_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_player_hp_text.position = Vector2(181, 43)
+	_player_hp_text.size = Vector2(162, 18)
+	_player_hp_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_root.add_child(_player_hp_text)
+
+	# Thanh EXP Tinh Thông nằm ngay DƯỚI ống HP trong khung HUD.
 	_mastery_exp_bar = ProgressBar.new()
-	_mastery_exp_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mastery_exp_bar.position = Vector2(181, 64)
+	_mastery_exp_bar.size = Vector2(154, 16)
 	_mastery_exp_bar.show_percentage = false
 	_attach_hover_tooltip(_mastery_exp_bar, "✦ Tinh Thông Võ Học",
 		"Đầy ống EXP chọn 1 lá bài thăng tiến (tối đa cấp 10).", "Kinh nghiệm nâng cấp", "", "right")
-	var exp_bg := StyleBoxFlat.new()
-	exp_bg.bg_color = Color(0.14, 0.17, 0.16, 0.88)
-	exp_bg.border_color = Color(0.38, 0.48, 0.44, 0.95)
-	exp_bg.set_border_width_all(1)
-	exp_bg.set_corner_radius_all(5)
-	var exp_fill := StyleBoxFlat.new()
-	exp_fill.bg_color = Color(0.30, 0.58, 0.86, 0.96)
-	exp_fill.set_corner_radius_all(4)
 	_mastery_exp_bar.add_theme_stylebox_override("background", exp_bg)
 	_mastery_exp_bar.add_theme_stylebox_override("fill", exp_fill)
-	exp_holder.add_child(_mastery_exp_bar)
-	_mastery_exp_text = _label("Cấp 0 · 0/100", 14, Color(0.98, 0.98, 0.96))
+	hud_root.add_child(_mastery_exp_bar)
+	_mastery_exp_text = _label("Cấp 0 · 0/100", 11, Color(0.98, 0.98, 0.96))
 	_mastery_exp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_mastery_exp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_mastery_exp_text.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mastery_exp_text.position = Vector2(181, 63)
+	_mastery_exp_text.size = Vector2(154, 17)
 	_mastery_exp_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	exp_holder.add_child(_mastery_exp_text)
-	exp_row.add_child(exp_holder)
-	# Hàng icon xanh lá biểu thị số cấp Tinh Thông đã đạt (thăng 1 -> 1 icon, thăng 2 -> 2 icon liền kề).
+	hud_root.add_child(_mastery_exp_text)
+
+	# Giáp + icon Thăng tiến + nút Thăng tiến đặt gọn bên phải cụm HUD góc trái trên.
+	_player_shield_label = _place(_label("", 20), 400, 44, 120, 26)
+	var exp_row := HBoxContainer.new()
+	exp_row.add_theme_constant_override("separation", 6)
 	_mastery_level_icons = HBoxContainer.new()
 	_mastery_level_icons.add_theme_constant_override("separation", 2)
 	_mastery_level_icons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -310,7 +349,7 @@ func _build_ui() -> void:
 	mbtn_hbox.add_child(_mastery_btn_label)
 	_mastery_button.add_child(mbtn_hbox)
 	exp_row.add_child(_mastery_button)
-	_place(exp_row, 24, 14, 560, 28)
+	_place(exp_row, 400, 72, 240, 30)
 
 	# Dòng 2 góc trái trên: Vàng | Thần vật | Linh hồn (icon + số, tách bạch rõ ràng với ô vật phẩm).
 	_resource_box = HBoxContainer.new()
@@ -356,12 +395,12 @@ func _build_ui() -> void:
 	lh_box.add_child(_linh_hon_label)
 	_attach_hover_tooltip(lh_box, "Linh hồn", "Tài nguyên vĩnh viễn nâng cấp ngoài game kiểu roguelite.", "Tài nguyên ngoài trận", "", "bottom")
 	_resource_box.add_child(lh_box)
-	_place(_resource_box, 24, 46, 460, 32)
+	_place(_resource_box, 174, 108, 420, 32)
 
-	# Dòng 3 góc trái trên: ô vật phẩm sử dụng (hạ xuống y=88 tách thoáng 10px dưới hàng tài nguyên).
+	# Dòng 3 góc trái trên: ô vật phẩm sử dụng đặt gọn bên dưới cụm Avatar + HUD.
 	_consumable_box = HBoxContainer.new()
 	_consumable_box.add_theme_constant_override("separation", 10)
-	_place(_consumable_box, 24, 88, 300, 66)
+	_place(_consumable_box, 24, 162, 300, 66)
 
 	# Hàng trên giữa & phải: icon Bản đồ + tên Ải, lượt, bánh răng, dấu ? Võ Học Toàn Thư.
 	var stage_box := HBoxContainer.new()
@@ -411,11 +450,11 @@ func _build_ui() -> void:
 	_gear_button.pressed.connect(_on_gear_pressed)
 	_place(_gear_button, 1810, 18, 50, 46)
 
-	# Cổ vật dọc trái, không khung bọc, slot trống mờ nhạt.
-	_place(_label("CỔ VẬT", 20), 24, 200, 140, 30)
+	# Cổ vật dọc trái, không khung bọc, slot trống mờ nhạt (hạ xuống dưới ô vật phẩm).
+	_place(_label("CỔ VẬT", 20), 24, 244, 140, 30)
 	_relic_box = VBoxContainer.new()
 	_relic_box.add_theme_constant_override("separation", 10)
-	_place(_relic_box, 24, 236, 120, 420)
+	_place(_relic_box, 24, 280, 120, 360)
 
 	# Đá Cổ Ngữ lớn: mép trái A60 (x=60), mép trên 6 660 (y=660), ngay trên cụm Đổi bài.
 	var stone_container := Control.new()
@@ -444,32 +483,16 @@ func _build_ui() -> void:
 	_stone_count_label.size = Vector2(168, 22)
 	stone_container.add_child(_stone_count_label)
 
-	# Mèo trái, quái phải. Thanh HP cao 25px (-30%), người chơi ngắn hơn quái 33% (240 vs 360), xanh lá vs đỏ.
-	var hp_bg := StyleBoxFlat.new()
-	hp_bg.bg_color = Color(0.15, 0.15, 0.15, 0.85)
-	hp_bg.border_color = Color(0.08, 0.08, 0.08, 0.95)
-	hp_bg.set_border_width_all(1)
-	hp_bg.set_corner_radius_all(5)
-	var player_hp_fill := StyleBoxFlat.new()
-	player_hp_fill.bg_color = Color(0.18, 0.72, 0.28, 0.98)
-	player_hp_fill.set_corner_radius_all(4)
-	var enemy_hp_fill := StyleBoxFlat.new()
-	enemy_hp_fill.bg_color = Color(0.82, 0.20, 0.20, 0.98)
-	enemy_hp_fill.set_corner_radius_all(4)
-
-	# Nhân vật người chơi dời sang phải bắt đầu từ mép trái D360.
-	_cat_label = _place(_label("🐱 Mèo kiếm sĩ\n(placeholder art)", 34), 360, 425, 320, 110)
-	_place(_label(state.player_name, 26), 360, 344, 300, 34)
-	_player_hp = ProgressBar.new()
-	_player_hp.custom_minimum_size = Vector2(240, 25)
-	_player_hp.show_percentage = false
-	_player_hp.add_theme_stylebox_override("background", hp_bg)
-	_player_hp.add_theme_stylebox_override("fill", player_hp_fill)
-	_place(_player_hp, 360, 384, 240, 25)
-	_player_hp_text = _place(_label("", 16, Color(1, 1, 1)), 360, 385, 240, 23)
-	_player_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_player_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_player_shield_label = _place(_label("", 22), 610, 382, 140, 28)
+	# Nhân vật người chơi: dùng Kiếm sĩ Chibi (thanh HP đã dời lên góc trái trên, nằm trên ống EXP).
+	_cat_label = _place(_label("", 34), 340, 324, 250, 242)
+	_cat_label.clip_contents = false
+	if _ui_textures.has("hero_chibi"):
+		var hero_tr := _icon_rect(_ui_textures["hero_chibi"], Vector2(250, 242))
+		hero_tr.position = Vector2.ZERO
+		_cat_label.add_child(hero_tr)
+	else:
+		_cat_label.text = "🐱 Mèo kiếm sĩ\n(placeholder art)"
+	_place(_label(state.player_name, 24), 380, 294, 220, 30)
 
 	# Quái: cạnh trái J1080 đến cạnh phải M1440 (w=360 khớp thanh HP); vùng hình quái căn giữa cho phép tràn viền 2 bên khi quái to.
 	_enemy_label = _place(_label("👾 Quái\n(placeholder art)", 34), 1040, 448, 440, 120)
@@ -523,7 +546,7 @@ func _build_ui() -> void:
 	redraw_vbox.add_theme_constant_override("separation", 6)
 	redraw_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _ui_textures.has("btn_redraw"):
-		redraw_vbox.add_child(_icon_rect(_ui_textures["btn_redraw"], Vector2(44, 44)))
+		redraw_vbox.add_child(_icon_rect(_ui_textures["btn_redraw"], Vector2(68, 68)))
 	_redraw_label = _label("Đổi bài\n2/8", 17, Color(0.96, 0.96, 0.94))
 	_redraw_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_redraw_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -571,7 +594,7 @@ func _build_ui() -> void:
 	play_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	play_vbox.add_theme_constant_override("separation", 6)
 	play_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_play_icon_rect = _icon_rect(_ui_textures.get("btn_attack", null), Vector2(46, 46))
+	_play_icon_rect = _icon_rect(_ui_textures.get("btn_attack", null), Vector2(72, 72))
 	_play_icon_rect.visible = false
 	play_vbox.add_child(_play_icon_rect)
 	_play_text_label = _label("🛡 Thủ", 20, Color(0.98, 0.96, 0.92))
@@ -1848,12 +1871,12 @@ func _apply_selection_animations() -> void:
 		cr.z_index = (2 + i) if _fan_hand_layout else (6 if is_sel else 1)
 		var tw := create_tween().bind_node(cr)
 		tw.set_parallel(true)
-		tw.tween_property(cr, "position:y", target_y, 0.16) \
+		tw.tween_property(cr, "position:y", target_y, 0.24) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if i < _card_frames.size() and is_instance_valid(_card_frames[i]):
 			var fr: TextureRect = _card_frames[i]
 			tw.tween_property(fr, "modulate",
-				Color(1.18, 1.14, 0.96) if is_sel else Color(1.0, 1.0, 1.0), 0.15)
+				Color(1.18, 1.14, 0.96) if is_sel else Color(1.0, 1.0, 1.0), 0.22)
 	_update_preview_and_highlights()
 
 
@@ -1942,15 +1965,15 @@ func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary
 			badge.mouse_exited.connect(_hide_combo_tooltip)
 			cluster.add_child(badge)
 			_preview_badges_in_order.append({"badge": badge, "line": line})
-			# Animation pop-in mượt mà khi xuất hiện.
-			badge.scale = Vector2(0.35, 0.35)
+			# Animation pop-in mượt mà (chậm rõ để dễ quan sát) khi xuất hiện.
+			badge.scale = Vector2(0.30, 0.30)
 			badge.modulate.a = 0.0
 			var btw := create_tween().bind_node(badge)
-			btw.tween_interval(float(anim_idx) * 0.03)
+			btw.tween_interval(float(anim_idx) * 0.05)
 			btw.set_parallel(true)
-			btw.tween_property(badge, "scale", Vector2.ONE, 0.20) \
+			btw.tween_property(badge, "scale", Vector2.ONE, 0.28) \
 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			btw.tween_property(badge, "modulate:a", 1.0, 0.14)
+			btw.tween_property(badge, "modulate:a", 1.0, 0.22)
 			anim_idx += 1
 		_preview_box.add_child(cluster)
 
@@ -2083,14 +2106,14 @@ func _refresh_card_combo_icons(eval_indices: Array[int], preview: Dictionary) ->
 				badge.mouse_entered.connect(_show_group_combo_tooltip.bind(grp, grp_combos, badge))
 				badge.mouse_exited.connect(_hide_combo_tooltip)
 				cluster.add_child(badge)
-				badge.scale = Vector2(0.35, 0.35)
+				badge.scale = Vector2(0.30, 0.30)
 				badge.modulate.a = 0.0
 				var btw := create_tween().bind_node(badge)
-				btw.tween_interval(float(anim_i) * 0.025)
+				btw.tween_interval(float(anim_i) * 0.04)
 				btw.set_parallel(true)
-				btw.tween_property(badge, "scale", Vector2.ONE, 0.18) \
+				btw.tween_property(badge, "scale", Vector2.ONE, 0.26) \
 					.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-				btw.tween_property(badge, "modulate:a", 1.0, 0.12)
+				btw.tween_property(badge, "modulate:a", 1.0, 0.20)
 				anim_i += 1
 			bar.add_child(cluster)
 
@@ -2504,92 +2527,126 @@ func _sync_combat_bars() -> void:
 	_enemy_shield_label.visible = e_shield > 0
 
 
-## Chuỗi animation nhảy đếm sát thương từ trái sang phải khi TẮT "Tự tính sát thương":
-## đi lần lượt qua từng icon combo (0 -> combo 1 -> +combo 2 -> ...), nháy sáng Cổ Vật có ảnh hưởng.
-func _play_sequential_damage_tally(result: Dictionary, played_indices: Array[int]) -> void:
+## Chuỗi giao tranh từng chiêu khi TẮT "Tự tính sát thương":
+## Mỗi chiêu: đếm số giãn cách ĐỀU 0 -> dmg_chiêu trong đúng 1.0s (10 nấc đều), nháy sáng Cổ Vật ảnh hưởng,
+## sau đó Hero lao lên CHÉM QUÁI 1 phát đúng dmg_chiêu đó (tụt máu quái từng nhát), rồi mới sang chiêu tiếp theo!
+func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[int],
+		elements: Array, enemy_hp_start: int, enemy_shield_start: int) -> void:
 	_refresh_center_preview_icons(played_indices, result, true, true)
 	await get_tree().process_frame
-	if _preview_badges_in_order.is_empty() or not is_instance_valid(_preview_dmg_label):
+	if _preview_badges_in_order.is_empty():
 		return
 
 	var played_cards: Array = result.get("cards", [])
-	var step_count := _preview_badges_in_order.size()
-	var step_dur := 0.85 if step_count <= 2 else (0.60 if step_count <= 4 else 0.45)
-	var running := 0.0
+	var cat_base := _cat_label.position
+	var enemy_base := _enemy_label.position
+	var enemy_hit_pos := Vector2(enemy_base.x + 220.0, enemy_base.y + 45.0)
+	var is_crit := bool(result.get("is_crit", false))
+	var tam_mult := int(result.get("tam_hop_multiplier", 1))
+	var pierce := PRStatusEffects.pierces_shield(state.player_stacks)
 
-	for entry in _preview_badges_in_order:
+	var total_target := int(result.get("total_before_shield", 0))
+	var subtotal := maxf(1.0, float(result.get("subtotal", 1.0)))
+	var scale_ratio := float(total_target) / subtotal
+	var count := _preview_badges_in_order.size()
+	var dealt_so_far := 0
+	var vis_hp := enemy_hp_start
+	var vis_shield := enemy_shield_start
+	var e_max := int(state.enemy.get("max_hp", 1))
+
+	for idx in range(count):
+		var entry: Dictionary = _preview_badges_in_order[idx]
 		var badge: Control = entry["badge"]
 		var line: Dictionary = entry["line"]
-		var add_dmg := float(line.get("damage", 0.0))
-		var target := running + add_dmg
 		var combo_name := String(line.get("name", ""))
+		var hit_dmg := 0
+		if idx == count - 1:
+			hit_dmg = maxi(0, total_target - dealt_so_far)
+		else:
+			hit_dmg = maxi(0, int(round(float(line.get("damage", 0.0)) * scale_ratio)))
+		dealt_so_far += hit_dmg
 
-		# Highlight icon combo đang tính + hiện tên & số cộng.
+		# Bắt đầu chiêu mới: phóng to icon chiêu + nháy sáng Cổ Vật ảnh hưởng + reset ô số về 0.
 		if is_instance_valid(badge):
 			var pop := create_tween().bind_node(badge)
 			pop.set_parallel(true)
-			pop.tween_property(badge, "scale", Vector2(1.28, 1.28), 0.14) \
+			pop.tween_property(badge, "scale", Vector2(1.32, 1.32), 0.16) \
 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			pop.tween_property(badge, "modulate", Color(1.55, 1.48, 1.08, 1.0), 0.14)
-			var bpos := badge.get_global_rect().get_center()
-			Fx.damage_number(Vector2(bpos.x, bpos.y - 34.0), int(round(add_dmg)),
-				Color(1.0, 0.92, 0.45), 32)
-		AudioMan.play_ui("ui_hover")
-		_status_label.text = "%s: +%d sát thương" % [combo_name, int(round(add_dmg))]
-
-		# Nháy sáng các Cổ Vật có ảnh hưởng tới combo / nhóm / lá này.
+			pop.tween_property(badge, "modulate", Color(1.60, 1.50, 1.05, 1.0), 0.16)
+		if is_instance_valid(_preview_dmg_label):
+			_preview_dmg_label.text = "⚔ 0"
+			_preview_dmg_label.add_theme_color_override("font_color",
+				Color(1.0, 0.58, 0.36) if is_crit else Color(1.0, 0.93, 0.62))
+		_status_label.text = "%s (%d/%d)..." % [combo_name, idx + 1, count]
 		_pulse_matching_relics(line, played_cards)
+		if tam_mult > 1:
+			for rid in _relic_slots.keys():
+				if String(rid).begins_with("tam_hop_"):
+					_pulse_relic_node(_relic_slots[rid])
 
-		# Nhảy đếm con số tổng từ `running` lên `target`.
-		var from_v := running
-		var to_v := target
-		var cnt_tw := create_tween()
-		cnt_tw.tween_method(func(val: float) -> void:
+		# Đếm số GIÃN CÁCH ĐỀU từ 0 -> hit_dmg trong ĐÚNG 1.0s (10 nấc đều, mỗi nấc 0.10s).
+		var ticks := 10
+		var tick_sec := 1.0 / float(ticks)
+		for step in range(1, ticks + 1):
+			await get_tree().create_timer(tick_sec).timeout
+			var display_val := hit_dmg if step == ticks else int(round(float(hit_dmg) * float(step) / float(ticks)))
 			if is_instance_valid(_preview_dmg_label):
-				_preview_dmg_label.text = "⚔ %d" % int(round(val)),
-			from_v, to_v, step_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		await cnt_tw.finished
-		running = target
+				_preview_dmg_label.text = "⚔ %d" % display_val
+			if step == 1 or step == 5 or step == ticks:
+				AudioMan.play_ui("ui_hover")
 
+		_status_label.text = "%s: ⚔ %d sát thương!" % [combo_name, hit_dmg]
+		await get_tree().create_timer(0.16).timeout
+
+		# Hero lao sang CHÉM QUÁI 1 phát đúng `hit_dmg`!
+		var lunge := create_tween()
+		lunge.tween_property(_cat_label, "position:x", cat_base.x + 280.0, 0.15) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await lunge.finished
+
+		Fx.combat_hit(enemy_hit_pos, [line], hit_dmg, 1, is_crit, tam_mult, elements if idx == count - 1 else [])
+		Fx.hit_flash(_enemy_label, Color(1.0, 0.55, 0.40) if is_crit else Color.WHITE)
+		AudioMan.play_sfx("slash")
+		AudioMan.play_sfx("crit" if is_crit else "hit")
+		if idx == count - 1:
+			for element in elements:
+				AudioMan.play_sfx(String(element))
+			if tam_mult > 1:
+				AudioMan.play_sfx("tam_hop")
+
+		# Trừ máu/giáp hiển thị của quái đúng bằng phát chém `hit_dmg` này!
+		var rem_hit := hit_dmg
+		if not pierce and vis_shield > 0:
+			var abs_hit := mini(vis_shield, rem_hit)
+			vis_shield -= abs_hit
+			rem_hit -= abs_hit
+		vis_hp = maxi(0, vis_hp - rem_hit)
+		_enemy_hp.max_value = e_max
+		_enemy_hp.value = vis_hp
+		_enemy_hp_text.text = "%d / %d" % [vis_hp, e_max]
+		_enemy_shield_label.text = "🛡 %d" % vis_shield if vis_shield > 0 else ""
+		_enemy_shield_label.visible = vis_shield > 0
+
+		var recoil := create_tween()
+		recoil.set_parallel(true)
+		recoil.tween_property(_enemy_label, "position:x", enemy_base.x + 34.0, 0.09) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		recoil.tween_property(_cat_label, "position:x", cat_base.x, 0.28) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await recoil.finished
+		var enemy_recover := create_tween()
+		enemy_recover.tween_property(_enemy_label, "position:x", enemy_base.x, 0.16) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await enemy_recover.finished
+
+		# Hạ sáng icon chiêu đã đánh xong, nghỉ nhẹ 0.22s rồi mới qua chiêu tiếp theo.
 		if is_instance_valid(badge):
 			var settle := create_tween().bind_node(badge)
 			settle.set_parallel(true)
-			settle.tween_property(badge, "scale", Vector2.ONE, 0.12)
-			settle.tween_property(badge, "modulate", Color.WHITE, 0.12)
-		await get_tree().create_timer(0.08).timeout
-
-	# Nếu kích Tam Hợp (×2/×3/×4/×5) -> nháy sáng cổ vật Tam Hợp & nhảy vọt số tổng!
-	var tam_mult := int(result.get("tam_hop_multiplier", 1))
-	if tam_mult > 1:
-		for rid in _relic_slots.keys():
-			if String(rid).begins_with("tam_hop_"):
-				_pulse_relic_node(_relic_slots[rid])
-		AudioMan.play_sfx("tam_hop")
-		var after_tam := float(result.get("after_tam_hop", running * float(tam_mult)))
-		_status_label.text = "✦ Tam Hợp ×%d!" % tam_mult
-		var tam_tw := create_tween()
-		tam_tw.tween_method(func(val: float) -> void:
-			if is_instance_valid(_preview_dmg_label):
-				_preview_dmg_label.text = "⚔ %d  (×%d)" % [int(round(val)), tam_mult],
-			running, after_tam, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		await tam_tw.finished
-		running = after_tam
-
-	# Nếu Chí mạng -> chớp đỏ cam & nhảy vọt lên tổng cuối cùng!
-	var final_total := float(result.get("total_before_shield", int(round(running))))
-	if bool(result.get("is_crit", false)) and absf(final_total - running) >= 1.0:
-		AudioMan.play_sfx("crit")
-		_status_label.text = "⚡ Chí mạng!"
-		if is_instance_valid(_preview_dmg_label):
-			_preview_dmg_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.35))
-		var crit_tw := create_tween()
-		crit_tw.tween_method(func(val: float) -> void:
-			if is_instance_valid(_preview_dmg_label):
-				_preview_dmg_label.text = "⚡ %d" % int(round(val)),
-			running, final_total, 0.38).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		await crit_tw.finished
-
-	await get_tree().create_timer(0.22).timeout
+			settle.tween_property(badge, "scale", Vector2.ONE, 0.14)
+			settle.tween_property(badge, "modulate", Color(0.72, 0.72, 0.72, 0.85), 0.14)
+		if idx < count - 1:
+			await get_tree().create_timer(0.22).timeout
 
 
 func _pulse_matching_relics(line: Dictionary, played_cards: Array) -> void:
@@ -2661,20 +2718,21 @@ func _on_play_pressed() -> void:
 
 	# --- PHA 1: NGƯỜI CHƠI RA CHIÊU HOẶC THỦ ---
 	var played_indices: Array[int] = selected.duplicate()
+	var enemy_hp_before := state.enemy_hp
+	var enemy_shield_before := PRStatusEffects.shield_total(state.enemy_shield_layers)
 	var result := state.resolve_player_action(selected)
 	selected.clear()
-
-	# Khi TẮT "Tự tính sát thương": chạy chuỗi nhảy đếm sát thương từ trái qua phải qua từng icon combo
-	# (0 -> combo 1 -> +combo 2 -> ...), kèm nháy sáng Cổ Vật có ảnh hưởng trong quá trình tính điểm.
-	if not is_defend and not state.auto_damage_preview:
-		await _play_sequential_damage_tally(result, played_indices)
-	_refresh_center_preview_icons([], {})
 	var cat_base := _cat_label.position
 	var enemy_base := _enemy_label.position
 	var player_hit_pos := Vector2(cat_base.x + 120.0, cat_base.y + 45.0)
 	var enemy_hit_pos := Vector2(enemy_base.x + 220.0, enemy_base.y + 45.0)
 
-	if not is_defend:
+	if not is_defend and not state.auto_damage_preview:
+		# Chế độ bỏ tự tính sát thương: đếm đều 1.0s + chém từng phát theo từng chiêu!
+		await _play_per_combo_attack_sequence(result, played_indices, elements, enemy_hp_before, enemy_shield_before)
+		_refresh_center_preview_icons([], {})
+	elif not is_defend:
+		_refresh_center_preview_icons([], {})
 		var lunge := create_tween()
 		lunge.tween_property(_cat_label, "position:x", cat_base.x + 280.0, 0.14) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

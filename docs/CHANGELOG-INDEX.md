@@ -78,3 +78,5 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [73. Sửa lỗi logic chồng Hợp Chiêu cho Linh Khí Quy Nguyên & Liên Kích Khai Diệp (2026-12-13)](changelog/0073-sua-loi-logic-chong-hop-chieu-ngu-khi-lien-kich.md)
 - [77. Tích hợp UI Assets 5.2, sửa 3 lỗi vỡ layout, pip lá bài tây 1–5, icon Thăng tiến xanh lá, hover nhóm Hợp Chiêu & nút Tự Chọn (2026-12-14)](changelog/0077-tich-hop-ui-5-2-pip-bai-tay-thang-tien-xanh-tu-chon.md)
 - [78. Nâng ống chi tiết dmg (y=548), animation chọn bài & pop-in icon combo mượt, chuỗi nhảy đếm sát thương trái→phải kèm nháy sáng Cổ Vật (2026-12-14)](changelog/0078-animation-chon-bai-icon-pop-in-va-nhay-dem-sat-thuong-co-vat.md)
+- [79. [5.2 Art] Bộ asset Chibi Wuxia (Kiếm sĩ, HUD HP trên EXP, nút UI to) & Vẽ mới 4 icon combo không khung viền (2026-12-14)](changelog/0079-art-5-2-chibi-hero-hud-hp-tren-exp-va-4-icon-combo-khong-khung.md)
+- [80. Nhảy số giãn cách đều 1.0s/chiêu + Chém quái từng phát theo từng chiêu (2026-12-14)](changelog/0080-nhay-so-gian-cach-deu-1s-va-chem-quai-tung-phat-theo-tung-chieu.md)
