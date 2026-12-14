@@ -1,63 +1,64 @@
 class_name PREnemies
 extends RefCounted
-## Quái / Boss Màn 1 — thang độ khó cao (cập nhật 2026-12-14: giữ Boss cuối ×4 HP = 7.600, cân chỉnh dmg mục tiêu 10–30% winrate).
-## Thang số Màn 1 (người chơi 2001 HP):
-## - Quái thường: 1.200–1.650 HP, sát thương 78–126 / lượt (EXP 20).
-## - Tinh anh:    3.400 HP, sát thương 142–188 / lượt (EXP 60).
-## - Boss 1:      7.600 HP (×4 so với 1.900 cũ), sát thương 192–250 / lượt (EXP 80).
+## Quái / Boss Màn 1 — thang HP chốt theo tiến trình ải (2026-12-14):
+## - Quái thường theo cột bản đồ: 501 -> 751 -> 1201 -> 2001 -> 2501 HP (base Slime 501, Knight 751, Witch 1201).
+## - Tinh anh: 3.001 HP (EXP 60).
+## - Boss 1:   7.501 HP (EXP 80) — MỖI TURN ngẫu nhiên khóa 1 Hợp Chiêu!
+
+const ACT1_MONSTER_HP_BY_COLUMN: Array[int] = [501, 751, 1201, 2001, 2501, 2501, 2501, 2501]
 
 const ENEMIES := {
 	"slime": {
-		"name": "Slime Háu Ăn", "max_hp": 1200, "tier": "monster", "exp": 20,
+		"name": "Slime Háu Ăn", "max_hp": 501, "tier": "monster", "exp": 20,
 		"intent": [
-			{"kind": "attack", "amount": 78},
-			{"kind": "attack", "amount": 92},
-			{"kind": "heal", "amount": 135},
-			{"kind": "attack", "amount": 108},
-			{"kind": "attack", "amount": 86},
+			{"kind": "attack", "amount": 64},
+			{"kind": "attack", "amount": 76},
+			{"kind": "heal", "amount": 90},
+			{"kind": "attack", "amount": 88},
+			{"kind": "attack", "amount": 72},
 		],
 		"speech": "Cho ta xin miếng bánh!",
 	},
 	"knight": {
-		"name": "Hiệp Sĩ Quên Khiên", "max_hp": 1450, "tier": "monster", "exp": 20,
+		"name": "Hiệp Sĩ Quên Khiên", "max_hp": 751, "tier": "monster", "exp": 20,
 		"intent": [
-			{"kind": "shield", "amount": 155},
-			{"kind": "attack", "amount": 94},
-			{"kind": "attack", "amount": 110},
-			{"kind": "shield", "amount": 135},
-			{"kind": "attack", "amount": 120},
+			{"kind": "shield", "amount": 130},
+			{"kind": "attack", "amount": 82},
+			{"kind": "attack", "amount": 96},
+			{"kind": "shield", "amount": 110},
+			{"kind": "attack", "amount": 108},
 		],
 		"speech": "Khiên của ta đâu rồi?!",
 	},
 	"witch": {
-		"name": "Phù Thủy Bánh Kẹo", "max_hp": 1650, "tier": "monster", "exp": 20,
+		"name": "Phù Thủy Bánh Kẹo", "max_hp": 1201, "tier": "monster", "exp": 20,
 		"intent": [
-			{"kind": "attack", "amount": 90},
+			{"kind": "attack", "amount": 88},
 			{"kind": "element", "element": "hoa", "amount": 2},
-			{"kind": "attack", "amount": 105},
-			{"kind": "heal", "amount": 165},
-			{"kind": "attack", "amount": 126},
+			{"kind": "attack", "amount": 104},
+			{"kind": "heal", "amount": 150},
+			{"kind": "attack", "amount": 122},
 		],
 		"speech": "Ăn kẹo rồi ngủ luôn nhé!",
 	},
 	"mushroom_lord": {
-		"name": "Nấm Chúa Ngáo Ngơ", "max_hp": 3400, "tier": "elite", "exp": 60,
+		"name": "Nấm Chúa Ngáo Ngơ", "max_hp": 3001, "tier": "elite", "exp": 60,
 		"intent": [
-			{"kind": "attack", "amount": 142},
+			{"kind": "attack", "amount": 145},
 			{"kind": "shield", "amount": 195},
-			{"kind": "attack", "amount": 166},
+			{"kind": "attack", "amount": 168},
 			{"kind": "element", "element": "bang", "amount": 2},
-			{"kind": "attack", "amount": 188},
+			{"kind": "attack", "amount": 192},
 		],
 		"speech": "Ta là chúa... ủa, ta là ai?",
 	},
 	"rooster_king": {
-		"name": "Vua Gà Gáy Sớm", "max_hp": 7600, "tier": "boss", "exp": 80,
+		"name": "Vua Gà Gáy Sớm", "max_hp": 7501, "tier": "boss", "exp": 80,
 		"intent": [
-			{"kind": "attack", "amount": 192},
-			{"kind": "attack", "amount": 220},
+			{"kind": "attack", "amount": 195},
+			{"kind": "attack", "amount": 225},
 			{"kind": "shield", "amount": 270},
-			{"kind": "attack", "amount": 250},
+			{"kind": "attack", "amount": 255},
 			{"kind": "element", "element": "loi", "amount": 2},
 		],
 		"speech": "Ò ó o! Dậy đánh bài nào!",

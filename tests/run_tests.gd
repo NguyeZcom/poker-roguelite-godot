@@ -261,9 +261,9 @@ func _test_act1_enemies_and_rewards() -> void:
 	var slime := PREnemies.get_enemy("slime")
 	var elite := PREnemies.get_enemy("mushroom_lord")
 	var boss := PREnemies.get_enemy("rooster_king")
-	_check("Act 1 monster HP 1200-1650", int(slime["max_hp"]) >= 1200 and int(slime["max_hp"]) <= 1650)
-	_check("Act 1 elite HP 3000-3800", int(elite["max_hp"]) >= 3000 and int(elite["max_hp"]) <= 3800)
-	_check("Act 1 boss HP 7600 (4x scaled)", int(boss["max_hp"]) == 7600)
+	_check("Act 1 slime base HP 501", int(slime["max_hp"]) == 501)
+	_check("Act 1 elite base HP 3001", int(elite["max_hp"]) == 3001)
+	_check("Act 1 boss base HP 7501", int(boss["max_hp"]) == 7501)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	var reward := PRRewards.generate(rng, [], false, 1)
@@ -406,6 +406,24 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 		four_ids.has("tu_hoa_hop_tu") and four_ids.has("tam_hoa_tu_dinh")
 		and four_ids.has("song_kich_hop") and four_ids.has("song_kich"),
 		"ids=%s" % str(four_ids))
+	# Kiểm tra dao động HP quái (±50 đầu màn, ±200 Boss) & Boss mỗi turn khóa ngẫu nhiên 1 Hợp Chiêu.
+	var st_boss := PRGameState.new(2026)
+	st_boss.new_run()
+	st_boss.map_column = 0
+	st_boss.start_battle("slime")
+	_check("Act 1 col 0 slime HP jitters around 501 (±50)",
+		st_boss.enemy_hp >= 451 and st_boss.enemy_hp <= 551, str(st_boss.enemy_hp))
+	st_boss.start_battle("rooster_king")
+	var lock1 := st_boss.boss_locked_combo_id
+	_check("Boss starts battle with 7501±200 HP and locks 1 random combo",
+		st_boss.enemy_hp >= 7301 and st_boss.enemy_hp <= 7701
+		and lock1 != "" and lock1 != "don_kich",
+		"hp=%d lock=%s" % [st_boss.enemy_hp, lock1])
+	st_boss.play_cards([])  # Qua turn 2 -> Boss đổi sang khóa 1 combo khác.
+	var lock2 := st_boss.boss_locked_combo_id
+	_check("Boss rotates locked combo on next turn",
+		lock2 != "" and lock2 != "don_kich" and lock2 != lock1,
+		"lock1=%s lock2=%s" % [lock1, lock2])
 	state.add_card_to_deck(PRDeck.make_than_thong())
 	var third_ok := state.add_card_to_deck(PRDeck.make_than_thong())
 	_check("deck caps Than Thong at max 2",

@@ -1233,8 +1233,12 @@ func _refresh() -> void:
 		_enemy_shield_label.text = "🛡 %d" % e_shield
 	var intent: Array = state.enemy.get("intent", [])
 	if not intent.is_empty():
-		_intent_label.text = PREnemies.intent_label(
+		var intent_txt := PREnemies.intent_label(
 			intent[state.enemy_intent_index % intent.size()])
+		if state.boss_locked_combo_id != "":
+			var locked_name := String(PRComboData.get_combo(state.boss_locked_combo_id).get("name", state.boss_locked_combo_id))
+			intent_txt += "\n🔒 Khóa lượt này: %s" % locked_name
+		_intent_label.text = intent_txt
 	_draw_button.text = "▭+%d" % state.draw_pile.size()
 	_discard_button.text = "▭✕%d" % state.discard_pile.size()
 	_redraw_label.text = "Đổi bài\n%d/%d" % [state.redraws_left, state.redraw_cap]
@@ -1803,12 +1807,16 @@ func _show_combo_tooltip(combo_id: String, data: Dictionary, row: Control) -> vo
 		mult_str = "%.1f (%.1f%.1f)" % [eff_mult, base_mult, mult_delta]
 	var gtex: Texture2D = _ui_textures.get("group_" + grp, null)
 	var gcol: Color = GROUP_ICONS.get(grp, {"color": Color(1.0, 0.91, 0.56)})["color"]
+	var desc_txt := String(data.get("description", ""))
+	var is_boss_locked := state.boss_locked_combo_id == combo_id
+	if is_boss_locked:
+		desc_txt = "🔒 ĐANG BỊ BOSS KHÓA LƯỢT NÀY (không thể kích hoạt)\n" + desc_txt
 	_show_unified_tooltip(
-		String(data["name"]) if gtex else ("◈ %s" % String(data["name"])),
+		("🔒 " + String(data["name"])) if is_boss_locked else (String(data["name"]) if gtex else ("◈ %s" % String(data["name"]))),
 		"◇ %s" % group_name,
 		"⚔ %d = %s × %s" % [eff_total, pts_str, mult_str],
-		String(data.get("description", "")),
-		row, "left", gtex, gcol)
+		desc_txt,
+		row, "left", gtex, Color(1.0, 0.36, 0.36) if is_boss_locked else gcol)
 	# Căn sát bên trái Bảng Hợp Chiêu (không đè lên bảng).
 	var tip_size := _combo_tooltip_panel.size
 	_combo_tooltip_panel.position.x = maxf(16.0, _combo_panel.global_position.x - tip_size.x - 14.0)
@@ -2400,14 +2408,31 @@ func _refresh_combo_highlights(preview: Dictionary) -> void:
 		var mult_delta := float(eff["mult_delta"])
 		pow_lbl.text = str(int(eff["effective_points"]))
 		mult_lbl.text = "×%.1f" % float(eff["effective_mult"])
-		var is_lit := active_ids.has(combo_id)
+		var is_boss_locked := state.boss_locked_combo_id == String(combo_id)
+		var is_lit := active_ids.has(combo_id) and not is_boss_locked
 		var pow_col := Color(0.36, 0.96, 0.48) if pts_delta > 0 \
 			else (Color(0.98, 0.36, 0.36) if pts_delta < 0 \
 			else (Color(1.0, 0.98, 0.82) if is_lit else Color(0.92, 0.94, 0.88)))
 		var mult_col := Color(0.36, 0.96, 0.48) if mult_delta > 0.001 \
 			else (Color(0.98, 0.36, 0.36) if mult_delta < -0.001 \
 			else (Color(0.75, 1.0, 0.65) if is_lit else Color(0.76, 0.94, 0.78)))
-		if is_lit:
+		if is_boss_locked:
+			var locked_st := StyleBoxFlat.new()
+			locked_st.bg_color = Color(0.36, 0.10, 0.10, 0.88)
+			locked_st.border_color = Color(1.0, 0.32, 0.32, 0.95)
+			locked_st.border_width_left = 4
+			locked_st.set_corner_radius_all(4)
+			locked_st.content_margin_left = 6
+			locked_st.content_margin_right = 4
+			locked_st.content_margin_top = 1
+			locked_st.content_margin_bottom = 1
+			panel.add_theme_stylebox_override("panel", locked_st)
+			dot.text = "🔒"
+			dot.add_theme_color_override("font_color", Color(1.0, 0.36, 0.36))
+			name_lbl.add_theme_color_override("font_color", Color(0.96, 0.56, 0.56))
+			pow_lbl.add_theme_color_override("font_color", Color(0.76, 0.48, 0.48))
+			mult_lbl.add_theme_color_override("font_color", Color(0.76, 0.48, 0.48))
+		elif is_lit:
 			var lit := StyleBoxFlat.new()
 			lit.bg_color = Color(0.24, 0.44, 0.22, 0.88)
 			lit.border_color = Color(1.0, 0.88, 0.32, 1.0)

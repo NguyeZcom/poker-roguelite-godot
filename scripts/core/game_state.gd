@@ -78,6 +78,7 @@ var enemy_hp := 0
 var enemy_shield_layers: Array = []
 var enemy_stacks: Dictionary = PRStatusEffects.empty_stacks()
 var enemy_intent_index := 0
+var boss_locked_combo_id := ""        # Boss mỗi turn ngẫu nhiên khóa 1 Hợp Chiêu
 
 
 func _init(seed_value: int = 0) -> void:
@@ -129,6 +130,7 @@ func new_run() -> void:
 	shield_duration_bonus = 0
 	shield_at_turn_start = 0
 	guaranteed_crit_next = false
+	boss_locked_combo_id = ""
 
 
 ## Chuyển màn sau khi hạ Boss 1 hoặc Boss 2 (giữ kiến trúc sẵn cho 3 màn).
@@ -190,12 +192,19 @@ func count_cards_by_rank_and_suit(card: Dictionary) -> Dictionary:
 
 func start_battle(enemy_id: String) -> void:
 	enemy = PREnemies.get_enemy(enemy_id)
-	# Scale độ khó theo tiến độ ải (cột bản đồ) và Màn chơi (act 2/3 mạnh hơn nữa).
+	# Thang HP theo cột bản đồ: Quái thường 501 -> 751 -> 1201 -> 2001 -> 2501; Tinh anh 3001; Boss 7501.
+	# Dao động HP ngẫu nhiên theo độ khó: ±50 (đầu màn), ±100 (giữa/cuối màn), ±200 (Tinh anh / Boss).
 	var tier := String(enemy.get("tier", "monster"))
 	var act_mult := 1.0 + float(maxi(0, act - 1)) * 0.65
-	var col_hp_mult := (1.0 + float(maxi(0, map_column)) * 0.09) if tier == "monster" else 1.0
-	var col_dmg_mult := (1.0 + float(maxi(0, map_column)) * 0.05) if tier == "monster" else 1.0
-	enemy["max_hp"] = int(round(float(enemy["max_hp"]) * act_mult * col_hp_mult))
+	var base_hp := int(enemy["max_hp"])
+	var jitter := 200
+	if tier == "monster":
+		var col_idx := clampi(map_column, 0, PREnemies.ACT1_MONSTER_HP_BY_COLUMN.size() - 1)
+		base_hp = PREnemies.ACT1_MONSTER_HP_BY_COLUMN[col_idx]
+		jitter = 50 if col_idx <= 1 else 100
+	var scaled_hp := int(round(float(base_hp) * act_mult))
+	enemy["max_hp"] = maxi(100, scaled_hp + rng.randi_range(-jitter, jitter))
+	var col_dmg_mult := (1.0 + float(maxi(0, map_column)) * 0.06) if tier == "monster" else 1.0
 	var scaled_intent: Array = []
 	for step in enemy.get("intent", []):
 		var sc: Dictionary = (step as Dictionary).duplicate(true)
@@ -216,6 +225,9 @@ func start_battle(enemy_id: String) -> void:
 	guaranteed_crit_next = false
 	shield_layers = []
 	player_stacks = PRStatusEffects.empty_stacks()
+	boss_locked_combo_id = ""
+	if tier == "boss":
+		_roll_boss_locked_combo()
 	_draw_to_hand_limit()
 
 
@@ -662,7 +674,32 @@ func _start_next_turn() -> void:
 		enemy_stacks, int(enemy.get("max_hp", enemy_hp))))
 	player_stacks = PRStatusEffects.decay_stacks(player_stacks)
 	enemy_stacks = PRStatusEffects.decay_stacks(enemy_stacks)
+	if String(enemy.get("tier", "")) == "boss":
+		_roll_boss_locked_combo()
+	else:
+		boss_locked_combo_id = ""
 	_draw_to_hand_limit()
+
+
+## Boss mỗi lượt ngẫu nhiên khóa 1 Hợp Chiêu đang mở (trừ Đơn Kích), ưu tiên đổi sang chiêu khác lượt trước.
+func _roll_boss_locked_combo() -> void:
+	var pool: Array[String] = []
+	for cid in PRComboData.DISPLAY_ORDER:
+		if cid == "don_kich":
+			continue
+		var data: Dictionary = PRComboData.get_combo(cid)
+		if bool(data.get("requires_six", false)) and play_limit < 6:
+			continue
+		pool.append(cid)
+	if pool.is_empty():
+		boss_locked_combo_id = ""
+		return
+	var filtered: Array[String] = []
+	for cid in pool:
+		if cid != boss_locked_combo_id:
+			filtered.append(cid)
+	var pick_from: Array[String] = filtered if not filtered.is_empty() else pool
+	boss_locked_combo_id = pick_from[rng.randi_range(0, pick_from.size() - 1)]
 
 
 func _locked_combo_ids() -> Array:
@@ -670,6 +707,8 @@ func _locked_combo_ids() -> Array:
 	for curse_id in curse_ids:
 		if curse_id.begins_with("lock_combo:"):
 			locked.append(curse_id.trim_prefix("lock_combo:"))
+	if boss_locked_combo_id != "" and not locked.has(boss_locked_combo_id):
+		locked.append(boss_locked_combo_id)
 	return locked
 
 

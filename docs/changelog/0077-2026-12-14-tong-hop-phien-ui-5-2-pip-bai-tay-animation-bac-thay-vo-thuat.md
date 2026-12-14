@@ -87,8 +87,13 @@
   - Mặc định **TẮT** `"Tự tính sát thương"` (`auto_damage_preview = false`); lưu & đọc tự động toàn bộ cấu hình (tự tính sát thương, xem chồng rút, kiểu xòe bài, lưới caro, chế độ đổi bài, giảm rung/chớp, âm lượng Music/SFX) vào **`user://settings.cfg`**.
   - **Sửa triệt để bug ngắt chuỗi combo giữa chừng (3 combo mới đánh 2 phát thì drop):** Chặn `_update_preview_and_highlights()` khi `_combat_busy == true` (trước đó rê chuột qua lá bài lúc đang đánh làm xóa sạch `_preview_badges_in_order` giữa vòng `for` gây drop đòn) + sao chép cục bộ danh sách `sequence` và ghi dòng `seq_hits=X/Y dealt=A/B` vào **`user://combat_debug.log`**.
 
+  - **Chốt thang HP Màn 1 (`501 → 751 → 1.201 → 2.001 → 3.001 Tinh anh → 2.501 → 7.501 Boss`, dao động `±50 / ±100 / ±200`) & Cơ chế Boss khóa ngẫu nhiên 1 Hợp Chiêu mỗi lượt (`scripts/data/enemies.gd`, `scripts/core/game_state.gd`, `scripts/ui/main.gd`):**
+    - Quái khởi đầu Ải 1 giữ nhẹ `501 ± 50 HP`, tăng tiến dần theo cột bản đồ lên `751 ± 50` → `1.201 ± 100` → `2.001 ± 100` → `2.501 ± 100`, Tinh anh `3.001 ± 200 HP`, Boss 1 `7.501 ± 200 HP`.
+    - Boss mỗi lượt tự động khóa ngẫu nhiên 1 Hợp Chiêu đang mở (trừ `Đơn Kích`, đổi sang chiêu khác lượt trước) — hiện dấu `🔒` đỏ + nền đỏ sậm trên Bảng Hợp Chiêu, Tooltip và Intent Boss.
+    - Kết quả giả lập 40 runs trên engine thật: **11/40 thắng (`27.5%` — đúng dải 10–30%)**, vào Boss còn TB `1.402 HP` với `3.00` Cổ vật & `2.08` Cổ ngữ, hạ Boss trong TB `12.64` lượt còn lại TB `380 HP` (min `27 HP`).
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
-- `tests/run_tests.gd`: **79 passed, 0 failed** (bao gồm 4 test mới cho `auto_damage_preview` mặc định `false`, Max HP `100–250`, `Cổ Vật Tụ Lực` `+10` Công mọi Hợp Chiêu và `Tứ Hoa Hợp Tụ` cộng dồn `Song Kích` + `Song Kích Hợp`).
+- `tests/run_tests.gd`: **82 passed, 0 failed** (bổ sung test thang HP `501/3001/7501`, dao động `±50/±200` và Boss khóa/đổi combo mỗi lượt).
 - Smoke cảnh chính 30 frame (`--quit-after 30`): **EXIT 0**, 0 lỗi parse/runtime.
 - Kiểm tra thị giác & nhịp chuột trực tiếp trên Windows: chờ người dùng kiểm chứng qua shortcut.
