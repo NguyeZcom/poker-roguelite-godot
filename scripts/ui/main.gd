@@ -86,6 +86,7 @@ var _combo_panel: PanelContainer
 var _combo_rows: Dictionary = {}
 var _combo_toggle_button: Button
 var _combo_tooltip_panel: PanelContainer
+var _combo_tooltip_box: VBoxContainer
 var _combo_tooltip_icon: TextureRect
 var _combo_tooltip_title: Label
 var _combo_tooltip_group: Label
@@ -93,6 +94,7 @@ var _combo_tooltip_sep1: ColorRect
 var _combo_tooltip_desc: Label
 var _combo_tooltip_sep2: ColorRect
 var _combo_tooltip_stats: Label
+var _tooltip_seq := 0
 var _card_textures: Dictionary = {}
 var _ui_textures: Dictionary = {}
 var _status_label: Label
@@ -824,7 +826,8 @@ func _build_item_overlays() -> void:
 	_combo_tooltip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combo_tooltip_panel.z_index = 90
 	_combo_tooltip_panel.visible = false
-	var ctip_box := VBoxContainer.new()
+	_combo_tooltip_box = VBoxContainer.new()
+	var ctip_box := _combo_tooltip_box
 	ctip_box.add_theme_constant_override("separation", 5)
 	ctip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ctip_hdr := HBoxContainer.new()
@@ -1455,23 +1458,86 @@ func _show_unified_tooltip(title: String, subtitle: String, stats: String, body:
 	_combo_tooltip_desc.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_combo_tooltip_desc.custom_minimum_size = Vector2.ZERO
 
+	_tooltip_seq += 1
+	var my_seq := _tooltip_seq
+
+	# Reset sạch size từng Label con + VBox + Panel để KHÔNG BAO GIỜ bị dính kích thước của lần hover trước.
+	_combo_tooltip_title.size = Vector2.ZERO
+	_combo_tooltip_group.size = Vector2.ZERO
+	_combo_tooltip_desc.size = Vector2.ZERO
+	_combo_tooltip_stats.size = Vector2.ZERO
+	_combo_tooltip_title.reset_size()
+	_combo_tooltip_group.reset_size()
+	_combo_tooltip_desc.reset_size()
+	_combo_tooltip_stats.reset_size()
+	if _combo_tooltip_box:
+		_combo_tooltip_box.custom_minimum_size = Vector2.ZERO
+		_combo_tooltip_box.size = Vector2.ZERO
+		_combo_tooltip_box.reset_size()
 	_combo_tooltip_panel.custom_minimum_size = Vector2.ZERO
 	_combo_tooltip_panel.size = Vector2.ZERO
 	_combo_tooltip_panel.reset_size()
-	var tip_size := _combo_tooltip_panel.get_combined_minimum_size()
+
+	var tip_size := _compute_exact_tooltip_size()
 	_combo_tooltip_panel.size = tip_size
 	_place_unified_tooltip(anchor, prefer_side, tip_size)
 	_combo_tooltip_panel.visible = true
-	call_deferred("_refit_unified_tooltip_deferred", anchor, prefer_side)
+	call_deferred("_refit_unified_tooltip_deferred", my_seq, anchor, prefer_side)
 
 
-func _refit_unified_tooltip_deferred(anchor: Control, prefer_side: String) -> void:
-	if not is_instance_valid(_combo_tooltip_panel) or not _combo_tooltip_panel.visible \
-			or not is_instance_valid(anchor):
+func _compute_exact_tooltip_size() -> Vector2:
+	var pad_x := 28.0
+	var pad_y := 20.0
+	var sep := 5.0
+	var w := 0.0
+	var h := 0.0
+	var vis_blocks := 0
+
+	# Khối 1: Header (icon + title/group)
+	var hdr_w := 0.0
+	var hdr_h := 0.0
+	var tw := _combo_tooltip_title.get_minimum_size() if _combo_tooltip_title.visible else Vector2.ZERO
+	var gw := _combo_tooltip_group.get_minimum_size() if _combo_tooltip_group.visible else Vector2.ZERO
+	var txt_w := maxf(tw.x, gw.x)
+	var txt_h := tw.y + gw.y + (2.0 if (_combo_tooltip_title.visible and _combo_tooltip_group.visible) else 0.0)
+	if _combo_tooltip_icon and _combo_tooltip_icon.visible:
+		hdr_w = 34.0 + 8.0 + txt_w
+		hdr_h = maxf(34.0, txt_h)
+	else:
+		hdr_w = txt_w
+		hdr_h = txt_h
+	if hdr_h > 0.0:
+		w = maxf(w, hdr_w)
+		h += hdr_h
+		vis_blocks += 1
+
+	if _combo_tooltip_sep1.visible:
+		h += 1.0
+		vis_blocks += 1
+	if _combo_tooltip_desc.visible:
+		var ds := _combo_tooltip_desc.get_minimum_size()
+		w = maxf(w, ds.x)
+		h += ds.y
+		vis_blocks += 1
+	if _combo_tooltip_sep2.visible:
+		h += 1.0
+		vis_blocks += 1
+	if _combo_tooltip_stats.visible:
+		var ss := _combo_tooltip_stats.get_minimum_size()
+		w = maxf(w, ss.x)
+		h += ss.y
+		vis_blocks += 1
+
+	if vis_blocks > 1:
+		h += sep * float(vis_blocks - 1)
+	return Vector2(ceilf(w + pad_x) + 4.0, ceilf(h + pad_y) + 2.0)
+
+
+func _refit_unified_tooltip_deferred(seq: int, anchor: Control, prefer_side: String) -> void:
+	if seq != _tooltip_seq or not is_instance_valid(_combo_tooltip_panel) \
+			or not _combo_tooltip_panel.visible or not is_instance_valid(anchor):
 		return
-	_combo_tooltip_panel.size = Vector2.ZERO
-	_combo_tooltip_panel.reset_size()
-	var tip_size := _combo_tooltip_panel.get_combined_minimum_size()
+	var tip_size := _compute_exact_tooltip_size()
 	_combo_tooltip_panel.size = tip_size
 	_place_unified_tooltip(anchor, prefer_side, tip_size)
 
@@ -1550,6 +1616,7 @@ func _show_combo_tooltip(data: Dictionary, row: Control) -> void:
 
 
 func _hide_combo_tooltip() -> void:
+	_tooltip_seq += 1
 	if _combo_tooltip_panel:
 		_combo_tooltip_panel.visible = false
 
