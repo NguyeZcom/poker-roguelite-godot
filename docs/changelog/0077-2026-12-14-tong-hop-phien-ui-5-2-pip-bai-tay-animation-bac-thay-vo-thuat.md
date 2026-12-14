@@ -85,7 +85,7 @@
   - Tăng tốc đếm số sát thương gấp đôi thêm lần nữa (`0.5s` → **`0.25s`** / chiêu).
   - Chuyển `+10 điểm` mọi combo từ Cổ Ngữ sang Cổ Vật **`Cổ Vật Tụ Lực`** (`co_vat_cong_hop_chieu`: `"+10 điểm Công cho tất cả các Hợp Chiêu."`); Bảng Hợp Chiêu cập nhật động điểm Công & Hệ số theo Cổ vật/Cổ ngữ/Lời nguyền (tăng đổi **xanh lá**, giảm đổi **đỏ**, hover hiển thị chi tiết `20 (10+10)`).
   - Mặc định **TẮT** `"Tự tính sát thương"` (`auto_damage_preview = false`); lưu & đọc tự động toàn bộ cấu hình (tự tính sát thương, xem chồng rút, kiểu xòe bài, lưới caro, chế độ đổi bài, giảm rung/chớp, âm lượng Music/SFX) vào **`user://settings.cfg`**.
-  - Thêm ghi log giao tranh tự động vào **`user://combat_debug.log`** sau mỗi lần ra chiêu (ghi bài đánh, thân phận Thần Thông, danh sách Hợp Chiêu, sát thương & chí mạng từng đòn, cổ vật đang đeo) + xác minh unit test `Tứ Hoa Hợp Tụ` kích đủ `Song Kích` & `Song Kích Hợp`.
+  - **Sửa triệt để bug ngắt chuỗi combo giữa chừng (3 combo mới đánh 2 phát thì drop):** Chặn `_update_preview_and_highlights()` khi `_combat_busy == true` (trước đó rê chuột qua lá bài lúc đang đánh làm xóa sạch `_preview_badges_in_order` giữa vòng `for` gây drop đòn) + sao chép cục bộ danh sách `sequence` và ghi dòng `seq_hits=X/Y dealt=A/B` vào **`user://combat_debug.log`**.
 
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.

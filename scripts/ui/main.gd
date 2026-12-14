@@ -1834,6 +1834,9 @@ func _animate_card_banner(banner: Control, show: bool,
 
 ## Cập nhật preview, Bảng Hợp Chiêu & icon cụm combo trên đầu lá (hỗ trợ cả chọn bài lẫn hover xem trước).
 func _update_preview_and_highlights() -> void:
+	# Cấm tuyệt đối ghi đè / xóa `_preview_badges_in_order` khi đang chạy chuỗi animation Ra Chiêu!
+	if _combat_busy:
+		return
 	var eval_indices: Array[int] = selected.duplicate()
 	if _hovered_card_index >= 0 and _hovered_card_index < state.hand.size() \
 			and not eval_indices.has(_hovered_card_index) \
@@ -2851,16 +2854,20 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 	var pierce := PRStatusEffects.pierces_shield(state.player_stacks)
 
 	var total_target := int(result.get("total_before_shield", 0))
-	var count := _preview_badges_in_order.size()
+	# Chụp bản sao cục bộ danh sách chuỗi đòn để miễn nhiễm tuyệt đối với mọi thay đổi UI ngoài ý muốn.
+	var sequence: Array = _preview_badges_in_order.duplicate()
+	var count := sequence.size()
 	var dealt_so_far := 0
 	var vis_hp := enemy_hp_start
 	var vis_shield := enemy_shield_start
 	var e_max := int(state.enemy.get("max_hp", 1))
+	var hits_executed := 0
 
 	for idx in range(count):
-		var entry: Dictionary = _preview_badges_in_order[idx]
+		var entry: Dictionary = sequence[idx]
 		var badge: Control = entry["badge"]
 		var line: Dictionary = entry["line"]
+		hits_executed += 1
 		var combo_name := String(line.get("name", ""))
 		# Chí mạng & sát thương tính RIÊNG LẺ cho từng đòn đánh!
 		var line_crit := bool(line.get("is_crit", false))
@@ -2954,6 +2961,15 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 			settle.tween_property(badge, "modulate", Color(0.72, 0.72, 0.72, 0.85), 0.14)
 		if idx < count - 1:
 			await get_tree().create_timer(0.22).timeout
+	_append_combat_sequence_log(hits_executed, count, dealt_so_far, total_target)
+
+
+func _append_combat_sequence_log(executed: int, expected: int, dealt: int, total: int) -> void:
+	var f := FileAccess.open(COMBAT_LOG_PATH, FileAccess.READ_WRITE)
+	if f:
+		f.seek_end()
+		f.store_string("    -> seq_hits=%d/%d dealt=%d/%d\n" % [executed, expected, dealt, total])
+		f.close()
 
 
 func _pulse_matching_relics(line: Dictionary, played_cards: Array) -> void:
