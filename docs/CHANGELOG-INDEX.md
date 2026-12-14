@@ -77,3 +77,4 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [72. Thống nhất 1 kiểu Tooltip chuẩn Hợp Chiêu cho toàn bộ game & Tự co giãn chiều rộng ôm sát chữ (2026-12-13)](changelog/0072-thong-nhat-tooltip-toan-game-tu-co-gian-om-sat-chu.md)
 - [73. Sửa lỗi logic chồng Hợp Chiêu cho Linh Khí Quy Nguyên & Liên Kích Khai Diệp (2026-12-13)](changelog/0073-sua-loi-logic-chong-hop-chieu-ngu-khi-lien-kich.md)
 - [77. Tổng hợp phiên 2026-12-14: UI/Chibi 5.2, Pip bài tây 1–5, Tự Chọn, Tooltip chuẩn, Animation từng chiêu (×2), Chồng bài thu nhỏ, 1★ (+5/sao) & Cổ vật khởi đầu Bậc Thầy Võ Thuật (2026-12-14)](changelog/0077-2026-12-14-tong-hop-phien-ui-5-2-pip-bai-tay-animation-bac-thay-vo-thuat.md)
+- [78. [5.2 Art] Vẽ mới nền lá bài Ultimate cho Thần Thông (`nen-than-thong-ultimate.png`, 472×722, khớp 100% alpha mask) (2026-12-14)](changelog/0078-art-5-2-nen-la-bai-ultimate-than-thong.md)
