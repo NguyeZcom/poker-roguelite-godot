@@ -3,16 +3,14 @@ extends Control
 ## Hệ thống Kiếm / Quyền / Ám Khí — Màn 1 (2001 HP, 16 lá khởi đầu, 14 Hợp Chiêu,
 ## Tinh Thông Võ Học, bản đồ 9 nút, 4 ô vật phẩm góc trái trên có tooltip viền).
 
-## TẠM THỜI để Ngài xem giao diện đủ 1-5 sao (mục 5 ngày 2026-12-13).
-## Luật thật: mặc định mọi lá đều 1 sao, chỉ lên sao khi nâng cấp lá đó (`card["star_tier"]`).
-## Đổi thành `false` sau khi Ngài duyệt xong giao diện 5 khung sao.
-const PREVIEW_RANDOM_STAR_TIERS := true
+## Luật thật: mặc định mọi lá đều 1 sao khung trắng; chỉ bài thưởng xịn / nâng cấp mới lên 2..5 sao.
+const PREVIEW_RANDOM_STAR_TIERS := false
 
 const GROUP_ICONS := {
-	"kich_tho": {"symbol": "◈", "color": Color(0.76, 0.52, 0.28)},
-	"lien_kich": {"symbol": "❖", "color": Color(0.32, 0.88, 0.48)},
-	"bach_hoa": {"symbol": "✿", "color": Color(0.36, 0.82, 0.98)},
-	"linh_khi": {"symbol": "✦", "color": Color(0.92, 0.48, 0.84)},
+	"kich_tho": {"symbol": "◈", "color": Color(0.76, 0.52, 0.28)},   # Nâu đất (Thổ)
+	"lien_kich": {"symbol": "❖", "color": Color(0.36, 0.82, 0.98)},  # Xanh dương/cyan
+	"bach_hoa": {"symbol": "✿", "color": Color(0.32, 0.88, 0.48)},   # Xanh lá (Bách Hoa)
+	"linh_khi": {"symbol": "✦", "color": Color(0.74, 0.46, 0.96)},   # Tím (Linh Khí)
 }
 const GROUP_ORDER: Array[String] = ["kich_tho", "lien_kich", "bach_hoa", "linh_khi"]
 const GROUP_DESCRIPTIONS := {
@@ -863,7 +861,7 @@ func _build_item_overlays() -> void:
 	ctip_hdr.add_theme_constant_override("separation", 8)
 	ctip_hdr.alignment = BoxContainer.ALIGNMENT_BEGIN
 	ctip_hdr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_combo_tooltip_icon = _icon_rect(null, Vector2(34, 34))
+	_combo_tooltip_icon = _icon_rect(null, Vector2(46, 46))
 	_combo_tooltip_icon.visible = false
 	ctip_hdr.add_child(_combo_tooltip_icon)
 	var ctip_hdr_text := VBoxContainer.new()
@@ -1266,6 +1264,20 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 	# - Lá Thần Thông (rank 0): 1 icon cực to ở chính giữa lá bài.
 	_add_card_center_pips(card_root, rank_val, suit_val, suit_ink, card_size)
 
+	# Nếu là lá thường và có sao > 1★: hiển thị +Công từ sao (+5/sao) ở góc trên bên phải ngang hàng con số góc trái trên.
+	var star_bonus := PRDeck.star_bonus_power(card)
+	if rank_val != 0 and star_bonus > 0:
+		var sb_font := 30 if _fan_hand_layout else 26
+		var sb_lbl := _label("+%d" % star_bonus, sb_font, Color(0.18, 0.56, 0.24))
+		sb_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		sb_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		sb_lbl.add_theme_constant_override("outline_size", 4)
+		sb_lbl.add_theme_color_override("font_outline_color", Color(1.0, 0.98, 0.90, 0.92))
+		sb_lbl.position = Vector2(card_size.x - corner_x - 68.0, corner_y + 6.0)
+		sb_lbl.size = Vector2(66, 42)
+		sb_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_root.add_child(sb_lbl)
+
 	# Nếu là lá Thần Thông: góc trên bên phải (ngang hàng số 10) hiện thân phận biến hình kèm sương khói mờ ảo.
 	var wild_badge: Dictionary = {}
 	if int(card.get("rank", 0)) == 0:
@@ -1541,8 +1553,8 @@ func _compute_exact_tooltip_size() -> Vector2:
 	var txt_w := maxf(tw.x, gw.x)
 	var txt_h := tw.y + gw.y + (2.0 if (_combo_tooltip_title.visible and _combo_tooltip_group.visible) else 0.0)
 	if _combo_tooltip_icon and _combo_tooltip_icon.visible:
-		hdr_w = 34.0 + 8.0 + txt_w
-		hdr_h = maxf(34.0, txt_h)
+		hdr_w = 46.0 + 8.0 + txt_w
+		hdr_h = maxf(46.0, txt_h)
 	else:
 		hdr_w = txt_w
 		hdr_h = txt_h
@@ -1934,33 +1946,23 @@ func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary
 		cluster.alignment = BoxContainer.ALIGNMENT_CENTER
 		cluster.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		for line in grp_lines:
-			var badge := PanelContainer.new()
-			badge.custom_minimum_size = Vector2(52, 52)
-			badge.pivot_offset = Vector2(26, 26)
-			badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			var bstyle := StyleBoxFlat.new()
-			bstyle.bg_color = Color(0.14, 0.16, 0.14, 0.94)
-			bstyle.border_color = ginfo["color"]
-			bstyle.set_border_width_all(2)
-			bstyle.set_corner_radius_all(8)
-			bstyle.content_margin_left = 0
-			bstyle.content_margin_right = 0
-			bstyle.content_margin_top = 0
-			bstyle.content_margin_bottom = 0
-			badge.add_theme_stylebox_override("panel", bstyle)
-			badge.mouse_filter = Control.MOUSE_FILTER_STOP
 			var gtex_key := "group_" + grp
+			var badge: Control
 			if _ui_textures.has(gtex_key):
-				var gtr := _icon_rect(_ui_textures[gtex_key], Vector2(44, 44))
-				badge.add_child(gtr)
+				# Không khung viền hình chữ nhật — hiển thị trực tiếp icon combo sạch sẽ!
+				var gtr := _icon_rect(_ui_textures[gtex_key], Vector2(52, 52))
+				gtr.pivot_offset = Vector2(26, 26)
+				gtr.mouse_filter = Control.MOUSE_FILTER_STOP
+				badge = gtr
 			else:
-				var sym_lbl := _label(String(ginfo["symbol"]), 24, ginfo["color"])
+				var sym_lbl := _label(String(ginfo["symbol"]), 32, ginfo["color"])
+				sym_lbl.custom_minimum_size = Vector2(46, 46)
+				sym_lbl.pivot_offset = Vector2(23, 23)
 				sym_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 				sym_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				sym_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-				sym_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				badge.add_child(sym_lbl)
+				sym_lbl.mouse_filter = Control.MOUSE_FILTER_STOP
+				badge = sym_lbl
 			badge.mouse_entered.connect(_show_preview_line_tooltip.bind(line, tam_mult, badge))
 			badge.mouse_exited.connect(_hide_combo_tooltip)
 			cluster.add_child(badge)
@@ -2076,33 +2078,23 @@ func _refresh_card_combo_icons(eval_indices: Array[int], preview: Dictionary) ->
 			cluster.add_theme_constant_override("separation", 4)
 			cluster.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			for _c in grp_combos:
-				var badge := PanelContainer.new()
-				badge.custom_minimum_size = Vector2(38, 38)
-				badge.pivot_offset = Vector2(19, 19)
-				badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-				badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-				var bstyle := StyleBoxFlat.new()
-				bstyle.bg_color = Color(0.14, 0.16, 0.14, 0.94)
-				bstyle.border_color = ginfo["color"]
-				bstyle.set_border_width_all(2)
-				bstyle.set_corner_radius_all(7)
-				bstyle.content_margin_left = 0
-				bstyle.content_margin_right = 0
-				bstyle.content_margin_top = 0
-				bstyle.content_margin_bottom = 0
-				badge.add_theme_stylebox_override("panel", bstyle)
-				badge.mouse_filter = Control.MOUSE_FILTER_STOP
 				var gtex_key2 := "group_" + grp
+				var badge: Control
 				if _ui_textures.has(gtex_key2):
-					var gtr2 := _icon_rect(_ui_textures[gtex_key2], Vector2(32, 32))
-					badge.add_child(gtr2)
+					# Bỏ khung viền hình chữ nhật — hiển thị trực tiếp icon combo sắc nét trên đầu lá bài.
+					var gtr2 := _icon_rect(_ui_textures[gtex_key2], Vector2(38, 38))
+					gtr2.pivot_offset = Vector2(19, 19)
+					gtr2.mouse_filter = Control.MOUSE_FILTER_STOP
+					badge = gtr2
 				else:
-					var sym_lbl := _label(String(ginfo["symbol"]), 16, ginfo["color"])
+					var sym_lbl := _label(String(ginfo["symbol"]), 24, ginfo["color"])
+					sym_lbl.custom_minimum_size = Vector2(34, 34)
+					sym_lbl.pivot_offset = Vector2(17, 17)
 					sym_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 					sym_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 					sym_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-					sym_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-					badge.add_child(sym_lbl)
+					sym_lbl.mouse_filter = Control.MOUSE_FILTER_STOP
+					badge = sym_lbl
 				badge.mouse_entered.connect(_show_group_combo_tooltip.bind(grp, grp_combos, badge))
 				badge.mouse_exited.connect(_hide_combo_tooltip)
 				cluster.add_child(badge)
@@ -2584,9 +2576,9 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 				if String(rid).begins_with("tam_hop_"):
 					_pulse_relic_node(_relic_slots[rid])
 
-		# Đếm số GIÃN CÁCH ĐỀU từ 0 -> hit_dmg trong ĐÚNG 1.0s (10 nấc đều, mỗi nấc 0.10s).
+		# Đếm số GIÃN CÁCH ĐỀU từ 0 -> hit_dmg với tốc độ ×2 (0.5s, 10 nấc đều, mỗi nấc 0.05s).
 		var ticks := 10
-		var tick_sec := 1.0 / float(ticks)
+		var tick_sec := 0.5 / float(ticks)
 		for step in range(1, ticks + 1):
 			await get_tree().create_timer(tick_sec).timeout
 			var display_val := hit_dmg if step == ticks else int(round(float(hit_dmg) * float(step) / float(ticks)))
@@ -2912,41 +2904,125 @@ func _refresh_pile_panel(kind: String) -> void:
 		var hdr := _label("%s (%d lá)" % [String(g["label"]), items.size()], 19, Color(0.95, 0.92, 0.80))
 		_pile_box.add_child(hdr)
 		var grid := HFlowContainer.new()
-		grid.add_theme_constant_override("h_separation", 10)
-		grid.add_theme_constant_override("v_separation", 10)
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 12)
 		for card in items:
-			var chip := PanelContainer.new()
-			chip.custom_minimum_size = Vector2(146, 76)
-			var cstyle := StyleBoxFlat.new()
-			cstyle.bg_color = PRDeck.card_bg_tint(card)
-			cstyle.border_color = PRDeck.card_color(card)
-			cstyle.set_border_width_all(2)
-			cstyle.set_corner_radius_all(8)
-			cstyle.content_margin_left = 10
-			cstyle.content_margin_right = 10
-			cstyle.content_margin_top = 6
-			cstyle.content_margin_bottom = 6
-			chip.add_theme_stylebox_override("panel", cstyle)
-			var cvbox := VBoxContainer.new()
-			cvbox.add_theme_constant_override("separation", 2)
-			var sym: String = "❖" if int(card.get("rank", 0)) == 0 else String(PRDeck.SUIT_SYMBOLS[int(card.get("suit", 0))])
-			var top_lbl := _label("%d %s   %d★" % [PRDeck.card_power(card), sym, int(card.get("star_tier", 1))],
-				20, PRDeck.card_color(card))
-			top_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-			var bot_lbl := _label(PRDeck.card_full_name(card), 14, Color(0.24, 0.20, 0.16))
-			bot_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-			cvbox.add_child(top_lbl)
-			cvbox.add_child(bot_lbl)
-			chip.add_child(cvbox)
-			var buffs := _card_buff_lines(card)
-			var chip_desc := "\n".join(buffs) if not buffs.is_empty() else "Chưa khắc cổ ngữ / Tinh Thông."
-			_attach_hover_tooltip(chip, "◈ " + PRDeck.card_full_name(card), chip_desc,
-				"◇ " + ("Vạn năng" if int(card.get("rank", 0)) == 0 else String(PRDeck.SUIT_NAMES[int(card.get("suit", 0))])),
-				"Công %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 1))], "top")
-			grid.add_child(chip)
+			var mini_card := _build_mini_card(card)
+			grid.add_child(mini_card)
 		_pile_box.add_child(grid)
 
 	_pile_box.add_child(_label("Bấm ra ngoài khung để đóng.", 15, Color(0.70, 0.70, 0.66)))
+
+
+## Dựng lá bài thu nhỏ (110x168) dùng cho popup Chồng rút / Chồng bỏ: giữ nguyên nền, khung sao, góc số & pip bài tây.
+func _build_mini_card(card: Dictionary) -> Control:
+	var msize := Vector2(110, 168)
+	var root := Control.new()
+	root.custom_minimum_size = msize
+	root.size = msize
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	var suit_ink := PRDeck.card_color(card)
+	var rank_val := int(card.get("rank", 0))
+	var suit_val := int(card.get("suit", 0))
+
+	if _card_textures.has("bg"):
+		var bg := TextureRect.new()
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		bg.texture = _card_textures["bg"]
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.modulate = PRDeck.card_bg_tint(card)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(bg)
+	else:
+		var fb := ColorRect.new()
+		fb.color = PRDeck.card_bg_tint(card)
+		fb.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(fb)
+
+	var frame_tex := _frame_texture_for_card(card, 0)
+	if frame_tex:
+		var fr := TextureRect.new()
+		fr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		fr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		fr.texture = frame_tex
+		fr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(fr)
+
+	var num_lbl := _label(str(PRDeck.card_power(card)), 22, suit_ink)
+	num_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num_lbl.position = Vector2(12, 18)
+	num_lbl.size = Vector2(30, 26)
+	num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(num_lbl)
+
+	var suit_key := "suit_%d" % suit_val
+	if rank_val != 0 and _ui_textures.has(suit_key):
+		var sr := _icon_rect(_ui_textures[suit_key], Vector2(18, 18))
+		sr.position = Vector2(18, 42)
+		root.add_child(sr)
+	else:
+		var sym := "❖" if rank_val == 0 else String(PRDeck.SUIT_SYMBOLS[clampi(suit_val, 0, PRDeck.WEAPON_COUNT - 1)])
+		var il := _label(sym, 18, suit_ink)
+		il.autowrap_mode = TextServer.AUTOWRAP_OFF
+		il.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		il.position = Vector2(12, 42)
+		il.size = Vector2(30, 22)
+		il.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(il)
+
+	var sbonus := PRDeck.star_bonus_power(card)
+	if rank_val != 0 and sbonus > 0:
+		var sbl := _label("+%d" % sbonus, 14, Color(0.18, 0.56, 0.24))
+		sbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		sbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		sbl.add_theme_constant_override("outline_size", 3)
+		sbl.add_theme_color_override("font_outline_color", Color(1.0, 0.98, 0.90, 0.92))
+		sbl.position = Vector2(msize.x - 48.0, 20)
+		sbl.size = Vector2(36, 20)
+		sbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(sbl)
+
+	# Pip bài tây thu nhỏ ở lòng giữa lá bài (tỉ lệ ~0.47 so với lá chính).
+	var area_x := msize.x * 0.19
+	var area_y := msize.y * 0.34
+	var area_w := msize.x * 0.62
+	var area_h := msize.y * 0.48
+	if rank_val == 0:
+		var bsz := 54.0
+		if _ui_textures.has("btn_star"):
+			var st := _icon_rect(_ui_textures["btn_star"], Vector2(bsz, bsz))
+			st.position = Vector2(msize.x * 0.5 - bsz * 0.5, msize.y * 0.54 - bsz * 0.5)
+			root.add_child(st)
+	else:
+		var layouts := {
+			1: [Vector2(0.50, 0.50)],
+			2: [Vector2(0.50, 0.22), Vector2(0.50, 0.78)],
+			3: [Vector2(0.50, 0.14), Vector2(0.50, 0.50), Vector2(0.50, 0.86)],
+			4: [Vector2(0.24, 0.22), Vector2(0.76, 0.22), Vector2(0.24, 0.78), Vector2(0.76, 0.78)],
+			5: [Vector2(0.22, 0.16), Vector2(0.78, 0.16), Vector2(0.50, 0.50), Vector2(0.22, 0.84), Vector2(0.78, 0.84)],
+		}
+		var pts: Array = layouts.get(clampi(rank_val, 1, 5), [Vector2(0.50, 0.50)])
+		var psz := 38.0 if rank_val == 1 else (26.0 if rank_val == 2 else (23.0 if rank_val <= 4 else 21.0))
+		for p_raw in pts:
+			var p: Vector2 = p_raw
+			var px: float = area_x + area_w * p.x - psz * 0.5
+			var py: float = area_y + area_h * p.y - psz * 0.5
+			if _ui_textures.has(suit_key):
+				var pip := _icon_rect(_ui_textures[suit_key], Vector2(psz, psz))
+				pip.position = Vector2(px, py)
+				root.add_child(pip)
+
+	var buffs := _card_buff_lines(card)
+	var chip_desc := "\n".join(buffs) if not buffs.is_empty() else "Chưa khắc cổ ngữ / Tinh Thông."
+	_attach_hover_tooltip(root, "◈ " + PRDeck.card_full_name(card), chip_desc,
+		"◇ " + ("Vạn năng" if rank_val == 0 else String(PRDeck.SUIT_NAMES[clampi(suit_val, 0, PRDeck.WEAPON_COUNT - 1)])),
+		"⚔ %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 1))], "top")
+	return root
 
 
 func _on_consumable_pressed(item_id: String, slot_index: int = -1) -> void:

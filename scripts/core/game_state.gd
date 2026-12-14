@@ -144,7 +144,20 @@ func advance_act() -> void:
 	map_column = 0
 
 
+func count_than_thong() -> int:
+	var c := 0
+	for card in deck_cards:
+		if int(card.get("rank", -1)) == 0:
+			c += 1
+	for card in storage_cards:
+		if int(card.get("rank", -1)) == 0:
+			c += 1
+	return c
+
+
 func add_card_to_deck(card: Dictionary) -> bool:
+	if int(card.get("rank", -1)) == 0 and count_than_thong() >= PRDeck.MAX_THAN_THONG:
+		return false
 	if deck_cards.size() < PRDeck.MAX_DECK_SIZE:
 		deck_cards.append(card)
 		return true

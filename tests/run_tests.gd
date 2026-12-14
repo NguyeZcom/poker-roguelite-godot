@@ -285,11 +285,28 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 		lv == 2 and state.mastery_level == 2 and state.mastery_exp == 0
 		and state.pending_mastery_points == 2,
 		"lv=%d cur=%d exp=%d pts=%d" % [lv, state.mastery_level, state.mastery_exp, state.pending_mastery_points])
-	# Khắc Tinh Thông +20 Công lên lá đầu tiên.
+	# Khắc Tinh Thông +20 Công lên lá đầu tiên (đồng thời lên 2★ -> thêm +5 Công từ sao = +25).
 	var before_power := PRDeck.card_power(state.deck_cards[0])
 	var ok_apply := state.apply_mastery_choice(0, {"id": "power_20", "name": "Tăng Công +20"})
-	_check("apply mastery +20 power increases card power",
-		ok_apply and PRDeck.card_power(state.deck_cards[0]) == before_power + 20)
+	_check("apply mastery +20 power (+5 from 2-star) increases card power by 25",
+		ok_apply and PRDeck.card_power(state.deck_cards[0]) == before_power + 25
+		and PRDeck.star_bonus_power(state.deck_cards[0]) == 5,
+		"before=%d after=%d" % [before_power, PRDeck.card_power(state.deck_cards[0])])
+	# Phần thưởng thường KHÔNG rơi Thần Thông; trần bộ bài tối đa 2 lá Thần Thông.
+	var rng_r := RandomNumberGenerator.new()
+	rng_r.seed = 42
+	var dropped_wild := false
+	for _k in range(50):
+		var rw := PRRewards.generate(rng_r, [], false, 1, false)
+		for c in rw["card_options"]:
+			if int(c.get("rank", -1)) == 0:
+				dropped_wild = true
+	_check("normal rewards never drop Than Thong", not dropped_wild)
+	state.add_card_to_deck(PRDeck.make_than_thong())
+	var third_ok := state.add_card_to_deck(PRDeck.make_than_thong())
+	_check("deck caps Than Thong at max 2",
+		state.count_than_thong() == 2 and not third_ok,
+		"count=%d third=%s" % [state.count_than_thong(), str(third_ok)])
 	# Đổi bài tích lũy +2/lượt, trần 8; item không stack, mặc định 2 ô (tối đa 4 ô).
 	state.start_battle("slime")
 	_check("battle starts with 5 cards, 2 redraws, cap 8, 2 item slots",

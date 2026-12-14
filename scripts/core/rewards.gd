@@ -13,9 +13,11 @@ const THAN_THONG_RATES := {1: 0.005, 2: 0.02, 3: 0.05}
 
 
 static func generate(rng: RandomNumberGenerator, owned_blessing_ids: Array,
-		elite: bool = false, act: int = 1) -> Dictionary:
+		elite: bool = false, act: int = 1, allow_than_thong_reward: bool = false) -> Dictionary:
 	var blessing_pool: Array = []
 	for blessing in PRBlessings.all_blessings():
+		if bool(blessing.get("elite_boss2_only", false)) and not allow_than_thong_reward:
+			continue
 		if not owned_blessing_ids.has(blessing["id"]):
 			blessing_pool.append(blessing)
 	var blessing_options: Array = []
@@ -26,21 +28,23 @@ static func generate(rng: RandomNumberGenerator, owned_blessing_ids: Array,
 		"heal_amount": HEAL_AMOUNT,
 		"max_hp_amount": MAX_HP_AMOUNT,
 		"gold": BASE_GOLD + (35 if elite else 0) + rng.randi_range(0, 20),
-		"card_options": generate_card_options(rng, 3, act),
+		"card_options": generate_card_options(rng, 3, act, elite, allow_than_thong_reward),
 		"skip_gold": SKIP_GOLD,
 	}
 
 
-## 3 lá bài mới (3 vũ khí Kiếm/Quyền/Ám Khí × Nhất–Ngũ thức; tỉ lệ Thần thông theo Màn).
+## 3 lá bài mới (chỉ lá 3 vũ khí Kiếm/Quyền/Ám Khí × Nhất–Ngũ thức;
+## lá Thần Thông thứ 2 CHỈ xuất hiện ở Tinh anh ngay trước Boss 2, không rơi ngẫu nhiên ở thưởng thường).
 static func generate_card_options(rng: RandomNumberGenerator, count: int,
-		act: int = 1) -> Array:
+		act: int = 1, elite: bool = false, allow_than_thong_reward: bool = false) -> Array:
 	var options: Array = []
 	var seen := {}
-	var wild_rate := float(THAN_THONG_RATES.get(act, 0.005))
+	var wild_added := false
 	while options.size() < count:
 		var card: Dictionary
-		if rng.randf() < wild_rate:
+		if allow_than_thong_reward and not wild_added:
 			card = PRDeck.make_than_thong()
+			wild_added = true
 		else:
 			var element := ""
 			if rng.randf() < 0.25:
@@ -49,7 +53,16 @@ static func generate_card_options(rng: RandomNumberGenerator, count: int,
 				rng.randi_range(1, 5),
 				rng.randi_range(0, PRDeck.WEAPON_COUNT - 1),
 				element)
-		var key := String(card["id"]) + "|" + String(card["element"])
+			# Bài thưởng có thể xịn hơn (2★/3★) ở trận khó / Tinh anh / Boss.
+			var r := rng.randf()
+			if elite:
+				if r < 0.12:
+					card["star_tier"] = 3
+				elif r < 0.42:
+					card["star_tier"] = 2
+			elif act >= 2 and r < 0.22:
+				card["star_tier"] = 2
+		var key := String(card["id"]) + "|" + String(card["element"]) + "|" + str(int(card.get("star_tier", 1)))
 		if seen.has(key):
 			continue
 		seen[key] = true

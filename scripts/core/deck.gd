@@ -23,6 +23,8 @@ const SUIT_NONE := -1
 
 const WEAPON_COUNT := 3
 const MAX_DECK_SIZE := 25
+const MAX_THAN_THONG := 2
+const STAR_BONUS_PER_TIER := 5  # Tạm thời mỗi sao vượt 1★ cộng +5 Công kích (2★=+5, 3★=+10, 4★=+15, 5★=+20)
 
 const SUIT_SYMBOLS := ["⚔", "✊", "✦"]
 const SUIT_NAMES := ["Kiếm", "Quyền", "Ám Khí"]
@@ -60,11 +62,16 @@ static func points_for_rank(rank: int) -> int:
 	return clampi(rank, 1, 5)
 
 
+static func star_bonus_power(card: Dictionary) -> int:
+	var tier := clampi(int(card.get("star_tier", 1)), 1, 5)
+	return (tier - 1) * STAR_BONUS_PER_TIER
+
+
 static func card_power(card: Dictionary) -> int:
 	var base := int(card.get("points", points_for_rank(int(card.get("rank", 1)))))
 	var factor := maxi(1, int(card.get("base_mult_factor", 1)))
 	var bonus := int(card.get("bonus_points", 0))
-	return base * factor + bonus
+	return base * factor + bonus + star_bonus_power(card)
 
 
 static func make_card(rank: int, suit: int, element: String = "") -> Dictionary:
