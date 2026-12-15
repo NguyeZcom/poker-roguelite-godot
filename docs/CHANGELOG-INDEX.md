@@ -78,3 +78,5 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [73. Sửa lỗi logic chồng Hợp Chiêu cho Linh Khí Quy Nguyên & Liên Kích Khai Diệp (2026-12-13)](changelog/0073-sua-loi-logic-chong-hop-chieu-ngu-khi-lien-kich.md)
 - [77. Tổng hợp phiên 2026-12-14: UI/Chibi 5.2, Pip bài tây 1–5, Tự Chọn, Tooltip chuẩn, Animation từng chiêu (×2), Chồng bài thu nhỏ, 1★ (+5/sao) & Cổ vật khởi đầu Bậc Thầy Võ Thuật (2026-12-14)](changelog/0077-2026-12-14-tong-hop-phien-ui-5-2-pip-bai-tay-animation-bac-thay-vo-thuat.md)
 - [78. [5.2 Art] Vẽ mới nền lá bài Ultimate cho Thần Thông (`nen-than-thong-ultimate.png`, 472×722, khớp 100% alpha mask) (2026-12-14)](changelog/0078-art-5-2-nen-la-bai-ultimate-than-thong.md)
+- [79. [5.2 Art/VFX] Tích hợp cảnh nền Rừng Trúc, Model Mèo Kiếm Sĩ Chibi Nón Lá & Toàn bộ 15 chiêu VFX theo Hợp Chiêu (2026-12-15)](changelog/0079-art-5-2-rung-truc-meo-kiem-si-chibi-va-15-chieu-vfx.md)
+- [80. [5.2 Art/VFX] Port 1:1 chuẩn HTML toàn bộ 15 chiêu VFX, Compositor màn hình, Hero/Boss animation & Rừng Trúc lò xo (2026-12-15)](changelog/0080-art-5-2-port-1-1-toan-bo-15-chieu-vfx-va-hero-boss-chuan-html.md)

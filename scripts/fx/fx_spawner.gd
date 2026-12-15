@@ -13,7 +13,20 @@ var shake := PRScreenShake.new()
 var hit_stop: PRHitStop
 var _layer: CanvasLayer
 var _root: Node2D
+var _compositor_rect: ColorRect
+var _compositor_mat: ShaderMaterial
+var _shatter_layer: PRPolygonShatterLayer
+var _wuxia_vfx: PRWuxiaVfxLayer
 var _flash_rect: ColorRect
+var _chromatic_pulse := 0.0
+var _impact_timer := 0.0
+var _letterbox_target := 0.0
+var _letterbox_current := 0.0
+var _comp_mode := 0
+var _comp_spin := 0.0
+var _comp_spin_spd := 0.0
+var _comp_strength := 0.0
+var _comp_fade_rate := 0.0
 var _particles: Array[CPUParticles2D] = []
 var _particle_cursor := 0
 var _numbers: Array[PRDamageNumber] = []
@@ -31,6 +44,25 @@ func _ready() -> void:
 	add_child(_layer)
 	_root = Node2D.new()
 	_layer.add_child(_root)
+	# Tầng 1: Screen-Space Compositor thật (SplitScreen, BlackHoleWarp, SpiralRip, Chromatic, ImpactFrame, Letterbox)
+	_compositor_rect = ColorRect.new()
+	_compositor_rect.color = Color(0, 0, 0, 0)
+	_compositor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_compositor_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var comp_shader := load("res://shaders/wuxia_compositor.gdshader") as Shader
+	if comp_shader:
+		_compositor_mat = ShaderMaterial.new()
+		_compositor_mat.shader = comp_shader
+		_compositor_mat.set_shader_parameter("mode", 0)
+		_compositor_mat.set_shader_parameter("strength", 0.0)
+		_compositor_rect.material = _compositor_mat
+	_layer.add_child(_compositor_rect)
+	# Tầng 2: Mảnh kính vỡ & mảnh bay mang ảnh màn hình thật (PolygonShatter / FlyingChunks)
+	_shatter_layer = PRPolygonShatterLayer.new()
+	_layer.add_child(_shatter_layer)
+	# Tầng 3: Lớp vẽ VFX 15 chiêu Additive Glow nằm trên mặt biến dạng
+	_wuxia_vfx = PRWuxiaVfxLayer.new()
+	_layer.add_child(_wuxia_vfx)
 	_flash_rect = ColorRect.new()
 	_flash_rect.color = Color(1, 1, 1, 0)
 	_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -50,6 +82,26 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _compositor_mat != null:
+		if _chromatic_pulse > 0.0:
+			_chromatic_pulse = maxf(0.0, _chromatic_pulse - delta * 3.5)
+			_compositor_mat.set_shader_parameter("chromatic_pulse", _chromatic_pulse * settings.effective_shake())
+		if _impact_timer > 0.0:
+			_impact_timer = maxf(0.0, _impact_timer - delta)
+			_compositor_mat.set_shader_parameter("impact_invert", 1.0 if (_impact_timer > 0.0 and not settings.reduce_flash) else 0.0)
+		if absf(_letterbox_current - _letterbox_target) > 0.0005:
+			_letterbox_current = lerpf(_letterbox_current, _letterbox_target, clampf(delta * 8.0, 0.0, 1.0))
+			_compositor_mat.set_shader_parameter("letterbox_uv", _letterbox_current)
+		if _comp_mode > 0:
+			if _comp_spin_spd != 0.0:
+				_comp_spin += delta * _comp_spin_spd
+				_compositor_mat.set_shader_parameter("spin", _comp_spin)
+			if _comp_fade_rate > 0.0:
+				_comp_strength = maxf(0.0, _comp_strength - delta * _comp_fade_rate)
+				_compositor_mat.set_shader_parameter("strength", _comp_strength * settings.effective_shake())
+				if _comp_strength <= 0.005:
+					clear_compositor()
+
 	if _shake_targets.is_empty() or shake.trauma <= 0.0:
 		return
 	var offset := shake.update(delta) * settings.effective_shake()
@@ -144,6 +196,157 @@ func hit_flash(control: Control, color: Color = Color.WHITE) -> void:
 		if is_instance_valid(control):
 			control.material = previous)
 	PRCardJuice.squash(control)
+
+
+func _to_screen_uv(pos: Vector2) -> Vector2:
+	var vp_sz := get_viewport().get_visible_rect().size
+	if vp_sz.x <= 1.0 or vp_sz.y <= 1.0:
+		return Vector2(0.5, 0.5)
+	if _compositor_mat != null:
+		_compositor_mat.set_shader_parameter("aspect", vp_sz.x / vp_sz.y)
+	return Vector2(clampf(pos.x / vp_sz.x, 0.05, 0.95), clampf(pos.y / vp_sz.y, 0.05, 0.95))
+
+
+func set_compositor_split(target: Vector2, cut_angle: float, strength_val: float,
+		core: Color, edge: Color, accent: Color, fade_rate: float = 1.6) -> void:
+	if _compositor_mat == null:
+		return
+	_comp_mode = 1
+	_comp_strength = strength_val
+	_comp_fade_rate = fade_rate
+	_comp_spin_spd = 0.0
+	_compositor_mat.set_shader_parameter("mode", 1)
+	_compositor_mat.set_shader_parameter("target_uv", _to_screen_uv(target))
+	_compositor_mat.set_shader_parameter("cut_angle", cut_angle)
+	_compositor_mat.set_shader_parameter("strength", strength_val * settings.effective_shake())
+	_compositor_mat.set_shader_parameter("core_color", core)
+	_compositor_mat.set_shader_parameter("edge_color", edge)
+	_compositor_mat.set_shader_parameter("accent_color", accent)
+
+
+func set_compositor_blackhole(target: Vector2, strength_val: float, spin_spd: float,
+		core: Color, edge: Color, fade_rate: float = 0.0) -> void:
+	if _compositor_mat == null:
+		return
+	_comp_mode = 2
+	_comp_strength = strength_val
+	_comp_spin = 0.0
+	_comp_spin_spd = spin_spd
+	_comp_fade_rate = fade_rate
+	_compositor_mat.set_shader_parameter("mode", 2)
+	_compositor_mat.set_shader_parameter("target_uv", _to_screen_uv(target))
+	_compositor_mat.set_shader_parameter("strength", strength_val * settings.effective_shake())
+	_compositor_mat.set_shader_parameter("core_color", core)
+	_compositor_mat.set_shader_parameter("edge_color", edge)
+
+
+func set_compositor_spiral_rip(target: Vector2, strength_val: float, spin_spd: float,
+		core: Color, edge: Color, fade_rate: float = 1.1) -> void:
+	if _compositor_mat == null:
+		return
+	_comp_mode = 3
+	_comp_strength = strength_val
+	_comp_spin = 0.0
+	_comp_spin_spd = spin_spd
+	_comp_fade_rate = fade_rate
+	_compositor_mat.set_shader_parameter("mode", 3)
+	_compositor_mat.set_shader_parameter("target_uv", _to_screen_uv(target))
+	_compositor_mat.set_shader_parameter("strength", strength_val * settings.effective_shake())
+	_compositor_mat.set_shader_parameter("core_color", core)
+	_compositor_mat.set_shader_parameter("edge_color", edge)
+
+
+func clear_compositor() -> void:
+	_comp_mode = 0
+	_comp_strength = 0.0
+	_comp_spin_spd = 0.0
+	_comp_fade_rate = 0.0
+	if _compositor_mat != null:
+		_compositor_mat.set_shader_parameter("mode", 0)
+		_compositor_mat.set_shader_parameter("strength", 0.0)
+
+
+func trigger_impact_frame(duration_sec: float = 0.085) -> void:
+	if settings.reduce_flash:
+		return
+	_impact_timer = maxf(_impact_timer, duration_sec)
+	if _compositor_mat != null:
+		_compositor_mat.set_shader_parameter("impact_invert", 1.0)
+
+
+func trigger_chromatic_pulse(strength_val: float = 1.0) -> void:
+	_chromatic_pulse = maxf(_chromatic_pulse, strength_val)
+	if _compositor_mat != null:
+		_compositor_mat.set_shader_parameter("chromatic_pulse", _chromatic_pulse * settings.effective_shake())
+
+
+func set_letterbox(px_height: float) -> void:
+	var vp_h := maxf(1.0, get_viewport().get_visible_rect().size.y)
+	_letterbox_target = clampf(px_height / vp_h, 0.0, 0.12)
+
+
+func trigger_polygon_shatter(center: Vector2, count: int, max_r: float, boost: float,
+		core: Color, edge: Color, duration: float = 0.95) -> void:
+	if is_instance_valid(_shatter_layer):
+		_shatter_layer.trigger_shatter(center, count, max_r, boost, core, edge, duration)
+
+
+func boost_polygon_shatter(new_boost: float, extend_dur: float = 0.95) -> void:
+	if is_instance_valid(_shatter_layer):
+		_shatter_layer.boost_shatter(new_boost, extend_dur)
+
+
+func trigger_flying_chunks(center: Vector2, count: int, edge: Color,
+		push_right: bool = true, duration: float = 1.45) -> void:
+	if is_instance_valid(_shatter_layer):
+		_shatter_layer.trigger_flying_chunks(center, count, edge, push_right, duration)
+
+
+func register_wuxia_actors(hero: Node, boss: Node, backdrop: Node) -> void:
+	if is_instance_valid(_wuxia_vfx):
+		_wuxia_vfx.bind_actors(self, hero, boss, backdrop)
+
+
+func set_vfx_speed(mult: float) -> void:
+	if is_instance_valid(_wuxia_vfx):
+		_wuxia_vfx.speed_multiplier = clampf(mult, 0.5, 3.0)
+
+
+## Kích hoạt đúng 1 trong 15 chiêu VFX võ hiệp 1:1 (không chặn luồng).
+func play_wuxia_skill(combo_id: String, dominant_suit: int, origin: Vector2,
+		boss_center: Vector2, backdrop: Node = null, is_crit: bool = false) -> Dictionary:
+	var info := PRWuxiaVfxLayer.pick_skill_for_combo(combo_id, dominant_suit)
+	if is_instance_valid(_wuxia_vfx):
+		if backdrop != null and _wuxia_vfx._backdrop == null:
+			_wuxia_vfx._backdrop = backdrop
+			_wuxia_vfx._fx = self
+		var pal := _wuxia_vfx.start_skill(info, origin, boss_center, is_crit)
+		info["edge_color"] = pal.get("edge", Color(0.22, 0.74, 0.97))
+		info["accent_color"] = pal.get("accent", Color(0.51, 0.55, 0.97))
+	return info
+
+
+## Chạy trọn vẹn toàn bộ các pha của chiêu 1:1 và đồng bộ callback on_impact(hit_pos) đúng khoảnh khắc đòn cuối chạm quái.
+func play_wuxia_skill_and_wait(combo_id: String, dominant_suit: int, origin: Vector2,
+		boss_center: Vector2, backdrop: Node = null, is_crit: bool = false,
+		on_impact: Callable = Callable()) -> Dictionary:
+	var fired := {"done": false}
+	var hit_cb := func(is_finisher: bool, _power: float, hit_pos: Vector2) -> void:
+		if is_finisher and not bool(fired["done"]):
+			fired["done"] = true
+			if on_impact.is_valid():
+				on_impact.call(hit_pos)
+	if is_instance_valid(_wuxia_vfx) and on_impact.is_valid():
+		_wuxia_vfx.boss_hit.connect(hit_cb)
+	var info := play_wuxia_skill(combo_id, dominant_suit, origin, boss_center, backdrop, is_crit)
+	if is_instance_valid(_wuxia_vfx) and _wuxia_vfx.is_playing():
+		await _wuxia_vfx.skill_finished
+	if is_instance_valid(_wuxia_vfx) and _wuxia_vfx.boss_hit.is_connected(hit_cb):
+		_wuxia_vfx.boss_hit.disconnect(hit_cb)
+	if not bool(fired["done"]) and on_impact.is_valid():
+		fired["done"] = true
+		on_impact.call(boss_center + Vector2(randf_range(-160.0, 160.0), randf_range(-120.0, 110.0)))
+	return info
 
 
 ## One call for a landed play: slash + burst + numbers + shake + hit-stop.

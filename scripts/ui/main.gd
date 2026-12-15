@@ -24,7 +24,10 @@ var state: PRGameState
 var selected: Array[int] = []
 var _combat_busy := false
 var _hovered_card_index := -1
+var _bamboo_bg: PRBambooBackdrop
 var _grid_bg: PRGridBackground
+var _hero_view: PRChibiCatHero
+var _boss_view: PRChibiBossView
 var _fan_hand_layout := false
 var _card_icon_bars: Array = []
 var _card_roots: Array = []
@@ -151,6 +154,7 @@ func _ready() -> void:
 	state.start_battle("slime")
 	_refresh()
 	Fx.register_shake_targets([_cat_label, _enemy_label])
+	Fx.register_wuxia_actors(_hero_view, _boss_view, _bamboo_bg)
 	AudioMan.set_bus_slider("Music", _music_volume)
 	AudioMan.set_bus_slider("SFX", _sfx_volume)
 	AudioMan.set_music_intensity(0.30)
@@ -341,6 +345,11 @@ func _place(control: Control, x: float, y: float, w: float, h: float) -> Control
 
 
 func _build_ui() -> void:
+	_bamboo_bg = PRBambooBackdrop.new()
+	_bamboo_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bamboo_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bamboo_bg)
+
 	_grid_bg = PRGridBackground.new()
 	_grid_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_grid_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -569,33 +578,35 @@ func _build_ui() -> void:
 	_stone_count_label.size = Vector2(168, 22)
 	stone_container.add_child(_stone_count_label)
 
-	# Nhân vật người chơi: dùng Kiếm sĩ Chibi (thanh HP đã dời lên góc trái trên, nằm trên ống EXP).
+	# Nhân vật người chơi: Model Mèo Kiếm Sĩ Rừng Trúc Chibi (đội Nón Lá, tự đổi vũ khí Kiếm/Quyền/Ám Khí theo chiêu).
 	_cat_label = _place(_label("", 34), 340, 324, 250, 242)
 	_cat_label.clip_contents = false
-	if _ui_textures.has("hero_chibi"):
-		var hero_tr := _icon_rect(_ui_textures["hero_chibi"], Vector2(250, 242))
-		hero_tr.position = Vector2.ZERO
-		_cat_label.add_child(hero_tr)
-	else:
-		_cat_label.text = "🐱 Mèo kiếm sĩ\n(placeholder art)"
-	_place(_label(state.player_name, 24), 380, 294, 220, 30)
+	_hero_view = PRChibiCatHero.new()
+	_hero_view.position = Vector2.ZERO
+	_hero_view.size = Vector2(250, 242)
+	_cat_label.add_child(_hero_view)
+	_place(_label(state.player_name, 24, Color(0.92, 0.98, 0.94)), 380, 294, 220, 30)
 
-	# Quái: cạnh trái J1080 đến cạnh phải M1440 (w=360 khớp thanh HP); vùng hình quái căn giữa cho phép tràn viền 2 bên khi quái to.
-	_enemy_label = _place(_label("👾 Quái\n(placeholder art)", 34), 1040, 448, 440, 120)
+	# Quái / Boss Chibi đứng trên mặt đất bên phải đối diện Mèo Kiếm Sĩ (port 1:1 từ HTML Workbench).
+	_enemy_label = _place(_label("", 34), 1100, 336, 320, 250)
 	_enemy_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_enemy_label.clip_contents = false
-	_enemy_name = _place(_label("", 26), 1080, 344, 360, 34)
+	_boss_view = PRChibiBossView.new()
+	_boss_view.position = Vector2.ZERO
+	_boss_view.size = Vector2(320, 250)
+	_enemy_label.add_child(_boss_view)
+	_enemy_name = _place(_label("", 26, Color(0.98, 0.94, 0.86)), 1080, 254, 360, 34)
 	_enemy_hp = ProgressBar.new()
 	_enemy_hp.custom_minimum_size = Vector2(360, 25)
 	_enemy_hp.show_percentage = false
 	_enemy_hp.add_theme_stylebox_override("background", hp_bg.duplicate())
 	_enemy_hp.add_theme_stylebox_override("fill", enemy_hp_fill)
-	_place(_enemy_hp, 1080, 384, 360, 25)
-	_enemy_hp_text = _place(_label("", 16, Color(1, 1, 1)), 1080, 385, 360, 23)
+	_place(_enemy_hp, 1080, 294, 360, 25)
+	_enemy_hp_text = _place(_label("", 16, Color(1, 1, 1)), 1080, 295, 360, 23)
 	_enemy_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_enemy_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_enemy_shield_label = _place(_label("", 22), 1448, 382, 104, 28)
-	_intent_label = _place(_label("", 20), 1080, 412, 460, 56)
+	_enemy_shield_label = _place(_label("", 22, Color(0.75, 0.92, 1.0)), 1448, 292, 104, 28)
+	_intent_label = _place(_label("", 20, Color(1.0, 0.86, 0.62)), 1080, 322, 460, 52)
 	_intent_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 
 	_build_combo_table()
@@ -1286,10 +1297,11 @@ func _refresh() -> void:
 		if i < state.relic_ids.size():
 			var rid := String(state.relic_ids[i])
 			var relic := PRRelics.get_relic(rid)
-			var r_name := String(relic.get("name", rid))
-			var r_desc := String(relic.get("description", ""))
+			var lv := state.get_relic_level(rid)
+			var r_name := PRRelics.relic_display_name(rid, lv)
+			var r_desc := PRRelics.relic_description(rid, lv)
 			var r_tier := String(relic.get("tier", ""))
-			var slot := _button(r_name, "", 18)
+			var slot := _button(r_name, "", 16)
 			slot.custom_minimum_size = Vector2(120, 72)
 			slot.pivot_offset = Vector2(60, 36)
 			_attach_hover_tooltip(slot, "◈ " + r_name, r_desc,
@@ -2394,11 +2406,6 @@ func _card_buff_lines(card: Dictionary) -> Array[String]:
 	var heal_pct := float(card.get("heal_blessing_pct", 0.0))
 	if heal_pct > 0.0:
 		lines.append("• Cổ ngữ Hồi Nguyên: hồi %d%% sát thương lá" % int(round(heal_pct * 100.0)))
-	var elem := String(card.get("element", ""))
-	if elem != "":
-		lines.append("• Nguyên tố %s: %s" % [
-			String(PRStatusEffects.ELEMENT_NAMES[elem]),
-			String(PRStatusEffects.ELEMENT_DESCRIPTIONS[elem])])
 	for tag in card.get("mastery_tags", []):
 		if String(tag) == "bao_ho":
 			lines.append("• Phù Phép Bảo Hộ: ≥2 Hợp Chiêu tạo Giáp 10% sát thương lá")
@@ -2489,14 +2496,15 @@ func _preview_hover_combo_delta(combo_id: String, grp: String) -> Dictionary:
 	if _hover_preview_relic_id != "":
 		var rl := PRRelics.get_relic(_hover_preview_relic_id)
 		var rkind := String(rl.get("kind", ""))
+		var rval: Variant = PRRelics.relic_value(_hover_preview_relic_id, state.get_relic_level(_hover_preview_relic_id))
 		if rkind == "combo_points_all":
-			shown_pts += int(rl.get("amount", 0))
+			shown_pts += int(rval)
 			highlight = true
 		elif rkind == "combo_mult" and String(rl.get("combo_id", "")) == combo_id:
-			shown_mult += float(rl.get("amount", 0.0))
+			shown_mult += float(rval)
 			highlight = true
 		elif rkind == "group_mult" and String(rl.get("group", "")) == grp:
-			shown_mult += float(rl.get("amount", 0.0))
+			shown_mult += float(rval)
 			highlight = true
 	return {
 		"add_pts": add_pts,
@@ -2514,19 +2522,14 @@ func _update_active_blessing_highlight(preview: Dictionary) -> void:
 	var lines: Array = preview.get("lines", [])
 	var cards: Array = preview.get("cards", [])
 	if not lines.is_empty():
-		if state.blessing_ids.has("sanh_mult"):
-			for ln in lines:
-				if String(ln.get("group", "")) == PRComboData.GROUP_LIEN_KICH:
-					active = true
-					break
-		if not active and state.blessing_ids.has("la_don_cao"):
+		if state.blessing_ids.has("la_don_cao"):
 			for ln in lines:
 				if String(ln.get("id", "")) == "don_kich":
 					active = true
 					break
 		if not active:
 			for c in cards:
-				if float(c.get("heal_blessing_pct", 0.0)) > 0.0:
+				if float(c.get("heal_blessing_pct", 0.0)) > 0.0 or int(c.get("bonus_points", 0)) > 0:
 					active = true
 					break
 	if not active and int(preview.get("shield_gain", 0)) > 0:
@@ -2584,7 +2587,7 @@ func _update_active_relic_highlights(preview: Dictionary) -> void:
 						if String(ln.get("group", "")) == target_grp:
 							active = true
 							break
-				"card_category_points":
+				"card_category_points", "card_category_mult":
 					var target_cat := String(relic.get("category", ""))
 					for ln in lines:
 						for ci in ln.get("card_indices", []):
@@ -2777,21 +2780,39 @@ func _refresh_stone_list() -> void:
 	_stone_list.text = "\n".join(lines)
 
 
+func _can_travel_on_map() -> bool:
+	if _combat_busy:
+		return false
+	if state.enemy_hp > 0:
+		return false
+	if _reward_panel != null and _reward_panel.visible:
+		return false
+	if _node_panel != null and _node_panel.visible:
+		return false
+	return true
+
+
 func _refresh_map() -> void:
 	for child in _map_box.get_children():
 		child.queue_free()
+	var can_travel := _can_travel_on_map()
 	var columns: Array = state.map_data.get("columns", [])
 	for column in range(columns.size()):
 		var column_box := VBoxContainer.new()
 		column_box.add_theme_constant_override("separation", 8)
 		column_box.add_child(_label("Ải %d" % (column + 1), 20, Color(1.0, 0.92, 0.65)))
 		for node in columns[column]:
+			var is_current_col := column == state.map_column
+			var tip_txt := ("Đi tới nút này trên bản đồ Màn %d." % state.act) if (is_current_col and can_travel) \
+				else ("⚔ Phải hạ gục quái / hoàn tất nút hiện tại mới được đi tiếp!" if is_current_col else "Chưa tới cột này.")
 			var node_button := _button(String(PRMapGenerator.NODE_NAMES.get(node["type"], node["type"])),
-				"Đi tới nút này trên bản đồ Màn %d." % state.act, 18)
+				tip_txt, 18)
 			node_button.custom_minimum_size = Vector2(150, 64)
-			node_button.disabled = column != state.map_column
+			node_button.disabled = (not is_current_col) or (not can_travel)
 			if column < state.map_column:
 				node_button.modulate = Color(1, 1, 1, 0.4)
+			elif is_current_col and not can_travel:
+				node_button.modulate = Color(0.75, 0.75, 0.75, 0.85)
 			node_button.pressed.connect(_on_map_node_pressed.bind(node))
 			column_box.add_child(node_button)
 		_map_box.add_child(column_box)
@@ -2820,6 +2841,10 @@ func _close_mastery_panel_and_continue() -> void:
 
 func _finish_post_reward_to_map() -> void:
 	_can_use_mastery_now = false
+	if _reward_panel != null:
+		_reward_panel.visible = false
+	if _node_panel != null:
+		_node_panel.visible = false
 	if _last_battle_was_boss:
 		_last_battle_was_boss = false
 		state.advance_act()
@@ -3245,34 +3270,37 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 		_status_label.text = ("⚡ CHÍ MẠNG! %s: ⚔ %d sát thương!" if line_crit else "%s: ⚔ %d sát thương!") % [combo_name, hit_dmg]
 		await get_tree().create_timer(0.10).timeout
 
-		# Hero lao sang CHÉM QUÁI 1 phát đúng `hit_dmg`!
-		var lunge := create_tween()
-		lunge.tween_property(_cat_label, "position:x", cat_base.x + 280.0, 0.15) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		await lunge.finished
-
-		Fx.combat_hit(enemy_hit_pos, [line], hit_dmg, 1, line_crit, tam_mult, elements if idx == count - 1 else [])
-		Fx.hit_flash(_enemy_label, Color(1.0, 0.55, 0.40) if line_crit else Color.WHITE)
-		AudioMan.play_sfx("slash")
-		AudioMan.play_sfx("crit" if line_crit else "hit")
-		if idx == count - 1:
-			for element in elements:
-				AudioMan.play_sfx(String(element))
-			if tam_mult > 1:
-				AudioMan.play_sfx("tam_hop")
-
-		# Trừ máu/giáp hiển thị của quái đúng bằng phát chém `hit_dmg` này!
-		var rem_hit := hit_dmg
-		if not pierce and vis_shield > 0:
-			var abs_hit := mini(vis_shield, rem_hit)
-			vis_shield -= abs_hit
-			rem_hit -= abs_hit
-		vis_hp = maxi(0, vis_hp - rem_hit)
-		_enemy_hp.max_value = e_max
-		_enemy_hp.value = vis_hp
-		_enemy_hp_text.text = "%d / %d" % [vis_hp, e_max]
-		_enemy_shield_label.text = "🛡 %d" % vis_shield if vis_shield > 0 else ""
-		_enemy_shield_label.visible = vis_shield > 0
+		# Chạy trọn vẹn chiêu VFX 1:1 chuẩn HTML — âm thanh & số sát thương đồng bộ đúng khoảnh khắc & vị trí va chạm quái!
+		var dom_suit := _dominant_suit_for_line(line, played_cards)
+		var hero_origin := _cat_label.position + Vector2(150.0, 120.0)
+		var boss_center := _enemy_label.position + Vector2(160.0, 125.0)
+		var vis_state := {"hp": vis_hp, "shield": vis_shield}
+		var on_hit_sync := func(impact_pos: Vector2) -> void:
+			Fx.combat_hit(impact_pos, [line], hit_dmg, 1, line_crit, tam_mult, elements if idx == count - 1 else [])
+			Fx.hit_flash(_enemy_label, Color(1.0, 0.55, 0.40) if line_crit else Color.WHITE)
+			if idx == count - 1:
+				for element in elements:
+					AudioMan.play_sfx(String(element))
+				if tam_mult > 1:
+					AudioMan.play_sfx("tam_hop")
+			# Trừ máu/giáp hiển thị của quái đúng khoảnh khắc va chạm!
+			var rem_hit := hit_dmg
+			var cur_shield := int(vis_state["shield"])
+			if not pierce and cur_shield > 0:
+				var abs_hit := mini(cur_shield, rem_hit)
+				cur_shield -= abs_hit
+				rem_hit -= abs_hit
+			var cur_hp := maxi(0, int(vis_state["hp"]) - rem_hit)
+			vis_state["hp"] = cur_hp
+			vis_state["shield"] = cur_shield
+			_enemy_hp.max_value = e_max
+			_enemy_hp.value = cur_hp
+			_enemy_hp_text.text = "%d / %d" % [cur_hp, e_max]
+			_enemy_shield_label.text = "🛡 %d" % cur_shield if cur_shield > 0 else ""
+			_enemy_shield_label.visible = cur_shield > 0
+		await Fx.play_wuxia_skill_and_wait(String(line.get("id", "don_kich")), dom_suit, hero_origin, boss_center, _bamboo_bg, line_crit, on_hit_sync)
+		vis_hp = int(vis_state["hp"])
+		vis_shield = int(vis_state["shield"])
 
 		var recoil := create_tween()
 		recoil.set_parallel(true)
@@ -3303,6 +3331,33 @@ func _append_combat_sequence_log(executed: int, expected: int, dealt: int, total
 		f.seek_end()
 		f.store_string("    -> seq_hits=%d/%d dealt=%d/%d\n" % [executed, expected, dealt, total])
 		f.close()
+
+
+func _dominant_suit_for_line(line: Dictionary, played_cards: Array) -> int:
+	var counts := [0, 0, 0]
+	var idxs: Array = line.get("card_indices", [])
+	var source_cards: Array = []
+	if not idxs.is_empty():
+		for ci in idxs:
+			var idx_i := int(ci)
+			if idx_i >= 0 and idx_i < played_cards.size():
+				source_cards.append(played_cards[idx_i])
+	if source_cards.is_empty():
+		source_cards = played_cards
+	for c in source_cards:
+		if int(c.get("rank", 0)) == 0:
+			continue
+		var s := int(c.get("suit", 0))
+		if s >= 0 and s < 3:
+			counts[s] += 1
+	var max_cnt := maxi(counts[0], maxi(counts[1], counts[2]))
+	if max_cnt <= 0:
+		return randi() % 3
+	var tied: Array[int] = []
+	for s_i in range(3):
+		if counts[s_i] == max_cnt:
+			tied.append(s_i)
+	return tied[randi() % tied.size()]
 
 
 func _pulse_matching_relics(line: Dictionary, played_cards: Array) -> void:
@@ -3378,11 +3433,7 @@ func _on_play_pressed() -> void:
 	_hide_card_tooltip()
 	_hide_combo_tooltip()
 	var is_defend := selected.is_empty()
-	var elements: Array = []
-	for index in selected:
-		var element := String(state.hand[index].get("element", ""))
-		if element != "" and not elements.has(element):
-			elements.append(element)
+	var elements: Array = []  # Tạm loại hiệu ứng nguyên tố Băng/Hỏa/Lôi (giữ ý tưởng trong docs/ideas.md).
 
 	# --- PHA 1: NGƯỜI CHƠI RA CHIÊU HOẶC THỦ ---
 	var played_indices: Array[int] = selected.duplicate()
@@ -3435,6 +3486,7 @@ func _on_play_pressed() -> void:
 		_refresh()
 		_show_reward()
 		Fx.register_shake_targets([_cat_label, _enemy_label])
+		Fx.register_wuxia_actors(_hero_view, _boss_view, _bamboo_bg)
 		return
 
 	# --- KHOẢNG NGHỈ CHỜ QUÁI PHẢN CÔNG (THỂ HIỆN RÕ NHỊP GIAO TRANH QUA LẠI) ---
@@ -3507,12 +3559,29 @@ func _on_play_pressed() -> void:
 		_sync_combat_bars()
 
 	await get_tree().create_timer(0.32).timeout
+	# Phòng vệ tuyệt đối: nếu quái đã về 0 HP sau pha phản công / đầu lượt -> kết thúc trận thắng ngay, không bao giờ kẹt 0 HP.
+	if state.enemy_hp <= 0 or bool(enemy_action.get("enemy_defeated", false)):
+		var exp_msg2 := " (+%d EXP Tinh Thông)" % int(enemy_action.get("exp_gained", 0))
+		var lv_gained2 := int(enemy_action.get("mastery_levels_gained", 0))
+		if lv_gained2 > 0:
+			exp_msg2 += " · ✦ LÊN CẤP THĂNG TIẾN (+%d điểm)!" % lv_gained2
+		_status_label.text = "Thắng trận!" + exp_msg2
+		Fx.reward_burst(Vector2(960, 420))
+		AudioMan.play_sfx("reward")
+		AudioMan.set_music_intensity(0.15)
+		_combat_busy = false
+		_refresh()
+		_show_reward()
+		Fx.register_shake_targets([_cat_label, _enemy_label])
+		Fx.register_wuxia_actors(_hero_view, _boss_view, _bamboo_bg)
+		return
 	if state.hp <= 0:
 		_status_label.text = "Mèo gục rồi! Kỷ lục trận: ⚔ %d / lượt · Kỷ lục cả run: ⚔ %d / lượt. Bấm ⚙ để chơi lại." % [
 			state.battle_max_turn_damage, state.run_max_turn_damage]
 	_combat_busy = false
 	_refresh()
 	Fx.register_shake_targets([_cat_label, _enemy_label])
+	Fx.register_wuxia_actors(_hero_view, _boss_view, _bamboo_bg)
 
 
 func _on_gear_pressed() -> void:
@@ -3747,6 +3816,9 @@ func _on_consumable_pressed(item_id: String, slot_index: int = -1) -> void:
 
 
 func _on_map_node_pressed(node: Dictionary) -> void:
+	if not _can_travel_on_map():
+		_status_label.text = "⚔ Phải hạ gục quái / hoàn tất nút hiện tại mới có thể đi tiếp trên bản đồ!"
+		return
 	_map_panel.visible = false
 	_node_panel.visible = false
 	_can_use_mastery_now = false
@@ -3820,19 +3892,19 @@ func _add_node_footer_buttons(allow_mastery_shortcut: bool = true) -> void:
 
 func _open_chest_node() -> void:
 	var pool := PRRelics.available_pool(
-		PRRelics.has_tam_hop_song_boi(state.relic_ids), "normal")
-	var unowned: Array = []
-	for r in pool:
-		if not state.relic_ids.has(String(r["id"])):
-			unowned.append(r)
-	var pick_from: Array = unowned if not unowned.is_empty() else pool
-	var relic: Dictionary = pick_from[state.rng.randi_range(0, pick_from.size() - 1)]
-	if not state.relic_ids.has(String(relic["id"])):
-		state.relic_ids.append(String(relic["id"]))
+		PRRelics.has_tam_hop_song_boi(state.relic_ids), "normal", state.relic_ids, state.relic_levels)
+	if pool.is_empty():
+		_close_node_and_open_map()
+		return
+	var relic: Dictionary = pool[state.rng.randi_range(0, pool.size() - 1)]
+	var rid := String(relic["id"])
+	var res := state.add_or_upgrade_relic(rid)
+	var lv := int(res.get("level", 1))
+	var heading := "⬆ Rương Kho Báu — Nâng Cấp Cổ Vật!" if bool(res.get("upgraded", false)) else "✦ Rương Kho Báu — Nhận Cổ Vật Mới!"
 	_refresh()
-	_show_acquire_popup("✦ Rương Kho Báu — Nhận Cổ Vật Mới!",
-		String(relic["name"]),
-		String(relic["description"]),
+	_show_acquire_popup(heading,
+		PRRelics.relic_display_name(rid, lv),
+		PRRelics.relic_description(rid, lv),
 		_ui_textures.get("btn_chest", null), {}, _close_node_and_open_map, "Nhận → Mở bản đồ")
 
 
@@ -4022,12 +4094,9 @@ func _open_shop_node_panel() -> void:
 		{"id": "dan_doi_bai", "name": "Đan Đổi Bài", "icon": "⟳", "tex": "item_dan_doi_bai", "price": 35, "description": "Dùng không tốn lượt: cộng ngay +2 lượt Đổi bài."},
 		{"id": "dan_bao_kich", "name": "Đan Bạo Kích", "icon": "⚡", "tex": "item_dan_bao_kich", "price": 40, "description": "Dùng không tốn lượt: lượt tới chắc chắn Chí mạng."},
 	]
-	var rpool := PRRelics.available_pool(PRRelics.has_tam_hop_song_boi(state.relic_ids), "normal")
-	var unowned: Array = []
-	for r in rpool:
-		if not state.relic_ids.has(String(r["id"])):
-			unowned.append(r)
-	var shop_relic: Dictionary = unowned[state.rng.randi_range(0, unowned.size() - 1)] if not unowned.is_empty() else {}
+	var rpool := PRRelics.available_pool(
+		PRRelics.has_tam_hop_song_boi(state.relic_ids), "normal", state.relic_ids, state.relic_levels)
+	var shop_relic: Dictionary = rpool[state.rng.randi_range(0, rpool.size() - 1)] if not rpool.is_empty() else {}
 	var bought_state := {"relic_bought": false}
 	_rebuild_shop_panel(shop_items, shop_relic, bought_state)
 
@@ -4070,20 +4139,27 @@ func _rebuild_shop_panel(shop_items: Array, shop_relic: Dictionary, bought_state
 	if not shop_relic.is_empty() and not bool(bought_state["relic_bought"]):
 		var rprice := 90
 		var rcan := state.gold >= rprice
-		var rbtn := _button("✦ Mua Cổ Vật: %s (%d 🪙)\n%s" % [String(shop_relic["name"]), rprice, String(shop_relic["description"])],
-			String(shop_relic["description"]), 18)
+		var srid := String(shop_relic["id"])
+		var is_upg := state.relic_ids.has(srid)
+		var next_lv := (state.get_relic_level(srid) + 1) if is_upg else 1
+		var rlabel := PRRelics.relic_display_name(srid, next_lv)
+		var rdesc := PRRelics.relic_description(srid, next_lv)
+		var prefix := "⬆ Nâng Cấp Cổ Vật" if is_upg else "✦ Mua Cổ Vật"
+		var rbtn := _button("%s: %s (%d 🪙)\n%s" % [prefix, rlabel, rprice, rdesc.split("\n")[0]], rdesc, 18)
 		rbtn.disabled = not rcan
 		rbtn.custom_minimum_size = Vector2(0, 74)
 		rbtn.pressed.connect(func() -> void:
 			if state.gold < rprice:
 				return
 			state.gold -= rprice
-			state.relic_ids.append(String(shop_relic["id"]))
+			var res := state.add_or_upgrade_relic(srid)
+			var lv := int(res.get("level", 1))
 			bought_state["relic_bought"] = true
 			AudioMan.play_sfx("coin")
 			_refresh()
 			_rebuild_shop_panel(shop_items, shop_relic, bought_state)
-			_show_acquire_popup("✦ Nhận Cổ Vật Mới!", String(shop_relic["name"]), String(shop_relic["description"]),
+			_show_acquire_popup("⬆ Nâng Cấp Cổ Vật!" if bool(res.get("upgraded", false)) else "✦ Nhận Cổ Vật Mới!",
+				PRRelics.relic_display_name(srid, lv), PRRelics.relic_description(srid, lv),
 				_ui_textures.get("btn_chest", null)))
 		_node_box.add_child(rbtn)
 
@@ -4167,15 +4243,13 @@ func _show_reward() -> void:
 	_pending_reward = PRRewards.generate(state.rng, state.blessing_ids, is_elite, state.act, false, _last_battle_was_boss)
 	if tier == "elite" or tier == "boss":
 		var relic_pool := PRRelics.available_pool(
-			PRRelics.has_tam_hop_song_boi(state.relic_ids), tier)
-		var unowned: Array = []
-		for r in relic_pool:
-			if not state.relic_ids.has(String(r["id"])):
-				unowned.append(r)
-		if not unowned.is_empty():
-			var dropped: Dictionary = unowned[state.rng.randi_range(0, unowned.size() - 1)]
-			state.relic_ids.append(String(dropped["id"]))
+			PRRelics.has_tam_hop_song_boi(state.relic_ids), tier, state.relic_ids, state.relic_levels)
+		if not relic_pool.is_empty():
+			var dropped: Dictionary = relic_pool[state.rng.randi_range(0, relic_pool.size() - 1)]
+			var drid := String(dropped["id"])
+			var dres := state.add_or_upgrade_relic(drid)
 			_pending_reward["relic_drop"] = dropped
+			_pending_reward["relic_drop_result"] = dres
 	_reward_gold_done = false
 	_reward_part1_done = false
 	_reward_part3_done = false
@@ -4184,8 +4258,12 @@ func _show_reward() -> void:
 	_reward_panel.visible = true
 	if _pending_reward.has("relic_drop"):
 		var rd: Dictionary = _pending_reward["relic_drop"]
-		_show_acquire_popup("✦ Rơi Cổ Vật Mới!", String(rd.get("name", "")),
-			String(rd.get("description", "")), _ui_textures.get("btn_chest", null))
+		var drid2 := String(rd.get("id", ""))
+		var dres2: Dictionary = _pending_reward.get("relic_drop_result", {})
+		var dlv := int(dres2.get("level", 1))
+		_show_acquire_popup("⬆ Nâng Cấp Cổ Vật!" if bool(dres2.get("upgraded", false)) else "✦ Rơi Cổ Vật Mới!",
+			PRRelics.relic_display_name(drid2, dlv),
+			PRRelics.relic_description(drid2, dlv), _ui_textures.get("btn_chest", null))
 
 
 func _make_gold_skip_button(prefix_text: String, amount: int, tip: String) -> Button:

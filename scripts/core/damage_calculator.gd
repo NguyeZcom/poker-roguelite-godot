@@ -50,6 +50,7 @@ static func calculate(combos: Array, _cards: Array, options: Dictionary = {}) ->
 	var point_by_group: Dictionary = options.get("point_bonus_by_group", {})
 	var mult_by_group: Dictionary = options.get("mult_bonus_by_group", {})
 	var card_bonus: Dictionary = options.get("card_point_bonus", {})
+	var card_mult_entries: Array = options.get("card_category_mult_entries", [])
 
 	var lines: Array = []
 	var subtotal := 0.0
@@ -61,6 +62,15 @@ static func calculate(combos: Array, _cards: Array, options: Dictionary = {}) ->
 			+ int(point_by_group.get(combo["group"], 0))
 		var mult_bonus := float(mult_by_combo.get(combo["id"], 0.0)) \
 			+ float(mult_by_group.get(combo["group"], 0.0))
+		for entry in card_mult_entries:
+			var matched_idxs: Array = entry.get("indices", [])
+			var has_match := false
+			for ci in combo["card_indices"]:
+				if matched_idxs.has(int(ci)):
+					has_match = true
+					break
+			if has_match:
+				mult_bonus += float(entry.get("amount", 0.0))
 		var total_points := int(combo["base_points"]) + int(combo["card_points"]) \
 			+ extra_card_points + point_bonus
 		var total_mult := float(combo["base_mult"]) + mult_bonus

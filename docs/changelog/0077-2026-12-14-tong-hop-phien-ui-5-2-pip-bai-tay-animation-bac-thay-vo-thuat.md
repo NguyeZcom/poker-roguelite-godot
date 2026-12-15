@@ -122,8 +122,16 @@
     6. **Thêm Hợp Chiêu 6 lá `Vạn Hoa Phần Thiên`** (`van_hoa_phan_thien`, nhóm Bách Hoa Tụ Hợp, 6 lá cùng Thức, `220 × 7.0`).
     7. **Thêm 2 Hợp Chiêu 6 lá tối thượng nhóm Linh Khí Quy Nguyên:** **`Lục Nguyên Thôn Thiên`** (`luc_nguyen_thon_thien`, 5 lá Thùng Phá Sảnh + 1 Thần Thông = `999 × 10.0`) và **`Lục Nguyên Song Thần`** (`luc_nguyen_song_than`, 4 lá cùng vũ khí khác Thức + 2 Thần Thông tạo Thùng Phá Sảnh 6 lá = `3456 × 12.0`, thay thế bản 1 Thần Thông không cộng dồn chồng). Tổng cộng **19 Hợp Chiêu**.
 
+  - **Đợt chỉnh sửa 2026-12-16 — Tạm loại nguyên tố, Nâng cấp Cổ vật toàn cục, Sao bài +10, Cổ ngữ +10 & Sửa 2 lỗi kẹt 0 HP / skip map (`scripts/core/deck.gd`, `scripts/data/blessings.gd`, `scripts/data/relics.gd`, `scripts/data/enemies.gd`, `scripts/core/damage_calculator.gd`, `scripts/core/game_state.gd`, `scripts/core/rewards.gd`, `scripts/ui/main.gd`, `docs/ideas.md`, `tests/run_tests.gd`):**
+    - Tạm loại hiệu ứng **Nguyên tố Băng / Hỏa / Lôi** khỏi gameplay (bỏ bài thưởng nguyên tố, đòn nguyên tố của quái, `Lá Nguyên Tố`, `Ấn Nguyên Tố`, `Nguyền Đòn Nguyên Tố`, giữ lại thành Ý tưởng 3 trong `docs/ideas.md`); giữ nguyên Cổ ngữ hồi máu & Giáp.
+    - Nâng mỗi bậc sao lá bài từ `+5` lên **`+10` Công** (`STAR_BONUS_PER_TIER = 10`).
+    - Phân tách rõ **Cổ ngữ** (khắc lên 1 lá bài hoặc máu/giáp, thêm `Cổ Ngữ Cường Công +10` & `Cổ Ngữ Phá Quân +15`, bỏ `sanh_mult`) và **Cổ vật** (toàn cục + **có nâng cấp cấp độ** qua `relic_levels` & `add_or_upgrade_relic`).
+    - Bổ sung đủ **4 Cổ vật Hệ Số cho 4 Nhóm Hợp Chiêu** (`+1 → +4`, 4 cấp), **5 Cổ vật Công theo Thức** (Thức 1 & 5 `+20..+50`, Thức 2 & 4 `+15..+50`, Thức 3 `+10..+50`), **5 Cổ vật Hệ Số theo Thức** (`+1 → +4`), **3 Cổ vật Công & 3 Cổ vật Hệ Số theo Hệ Võ** (`+10..+50` / `+1 → +4`).
+    - Sửa triệt để lỗi **kẹt quái 0 HP không chết** (kiểm tra `enemy_hp <= 0` ngay sau `resolve_enemy_turn()` cả trong `game_state.gd` và `main.gd`) và lỗi **chọn map bỏ qua trận đang đánh** (thêm `_can_travel_on_map()` khóa click ải khi đang giao tranh / chưa xong thưởng).
+    - Dọn sạch các ý tưởng đã triển khai hoàn tất khỏi `docs/ideas.md`.
+
 ## Kiểm chứng
 - Godot 4.8 headless `--import`: **EXIT 0**, 0 lỗi.
-- `tests/run_tests.gd`: **93 passed, 0 failed** (bổ sung 3 unit test cho `van_hoa_phan_thien`, `luc_nguyen_thon_thien`, `luc_nguyen_song_than`).
+- `tests/run_tests.gd`: **100 passed, 0 failed** (bổ sung 7 unit test cho Cổ vật 4 nhóm/Thức/Hệ võ nâng cấp, Cổ ngữ +10, loại nguyên tố khỏi pool và phòng vệ 0 HP).
 - Smoke cảnh chính 30 frame (`--quit-after 30`): **EXIT 0**, 0 lỗi parse/runtime.
 - Kiểm tra thị giác & nhịp chuột trực tiếp trên Windows: chờ người dùng kiểm chứng qua shortcut.

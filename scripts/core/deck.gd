@@ -24,7 +24,7 @@ const SUIT_NONE := -1
 const WEAPON_COUNT := 3
 const MAX_DECK_SIZE := 25
 const MAX_THAN_THONG := 2
-const STAR_BONUS_PER_TIER := 5  # Mỗi sao cộng +5 Công kích (0★=+0, 1★=+5, 2★=+10, 3★=+15, 4★=+20, 5★=+25)
+const STAR_BONUS_PER_TIER := 10  # Mỗi sao cộng +10 Công kích (0★=+0, 1★=+10, 2★=+20, 3★=+30, 4★=+40, 5★=+50)
 
 const SUIT_SYMBOLS := ["⚔", "✊", "✦"]
 const SUIT_NAMES := ["Kiếm", "Quyền", "Ám Khí"]
@@ -178,6 +178,7 @@ static func card_categories(card: Dictionary) -> Array[String]:
 	if rank == 0:
 		out.append("than_thong")
 		return out
+	out.append("rank_%d" % rank)
 	if rank == 1:
 		out.append("nhat_thuc")
 		out.append("ace")  # giữ tương thích khóa cổ vật cũ

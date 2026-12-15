@@ -267,6 +267,42 @@ func _test_odd_even_and_relics() -> void:
 		not has_higher.call(normal_with_sb) and not has_higher.call(elite_no_sb))
 	_check("Tam Hop higher tiers unlock on elite and boss when wearing Song Boi",
 		has_higher.call(elite_with_sb) and has_higher.call(boss_with_sb))
+	# Đủ 4 Cổ Vật hệ số cho 4 nhóm Hợp Chiêu (+1 -> +4, nâng cấp được)
+	var group_relics := [
+		"relic_nhom_1_kich_tho_hs", "relic_nhom_2_lien_kich_hs",
+		"relic_nhom_3_bach_hoa_hs", "relic_nhom_4_linh_khi_hs",
+	]
+	var all_4_ok := true
+	for grid in group_relics:
+		if PRRelics.get_relic(grid).is_empty() or PRRelics.relic_max_level(grid) != 4:
+			all_4_ok = false
+		if absf(float(PRRelics.relic_value(grid, 1)) - 1.0) > 0.01 or absf(float(PRRelics.relic_value(grid, 4)) - 4.0) > 0.01:
+			all_4_ok = false
+	_check("All 4 combo-group mult relics exist and upgrade +1 -> +4", all_4_ok)
+	# Cổ vật Công theo từng Thức (1,5=+20; 2,4=+15; 3=+10; nâng cấp lên +50) & theo Hệ võ (+10..+50 / +1..+4)
+	_check("Rank/Suit power relics match 20/15/10/15/20 and upgrade to +50",
+		int(PRRelics.relic_value("relic_thuc_1_cong", 1)) == 20
+		and int(PRRelics.relic_value("relic_thuc_2_cong", 1)) == 15
+		and int(PRRelics.relic_value("relic_thuc_3_cong", 1)) == 10
+		and int(PRRelics.relic_value("relic_thuc_4_cong", 1)) == 15
+		and int(PRRelics.relic_value("relic_thuc_5_cong", 1)) == 20
+		and int(PRRelics.relic_value("relic_thuc_1_cong", 5)) == 50
+		and int(PRRelics.relic_value("relic_he_1_kiem_cong", 1)) == 10
+		and int(PRRelics.relic_value("relic_he_1_kiem_cong", 5)) == 50)
+	# Cổ vật Hệ Số theo Hệ võ (+1..+4) áp dụng vào PRDamageCalculator
+	var kiem_pair := _cards([[3, 0], [3, 0]])
+	var kiem_combos := PRHandEvaluator.evaluate(kiem_pair)
+	var kiem_opts := PRRelics.damage_options(["relic_he_1_kiem_hs"], kiem_pair, {"relic_he_1_kiem_hs": 4})
+	var kiem_calc := PRDamageCalculator.calculate(kiem_combos, kiem_pair, kiem_opts)
+	_check("Suit mult relic lv4 adds +4.0 mult to matching combos",
+		kiem_calc["lines"].size() == 1 and absf(float(kiem_calc["lines"][0]["mult_bonus"]) - 4.0) < 0.01)
+	# Tạm loại nguyên tố khỏi pool Cổ vật & Cổ ngữ
+	var has_elem_relic := false
+	for r in with_tam:
+		if String(r["id"]) == "an_nguyen_to":
+			has_elem_relic = true
+	_check("Elemental relic/blessing excluded from active pools",
+		not has_elem_relic and bool(PRBlessings.get_blessing("la_nguyen_to").get("idea_only", false)))
 
 
 func _test_elements_and_crit() -> void:
@@ -348,13 +384,38 @@ func _test_game_state_2001_exp_redraw_items() -> void:
 		lv == 2 and state.mastery_level == 2 and state.mastery_exp == 0
 		and state.pending_mastery_points == 2,
 		"lv=%d cur=%d exp=%d pts=%d" % [lv, state.mastery_level, state.mastery_exp, state.pending_mastery_points])
-	# Khắc Tinh Thông +20 Công lên lá đầu tiên (đồng thời lên 2★ -> thêm +5 Công từ sao = +25).
+	# Khắc Tinh Thông +20 Công lên lá đầu tiên (đồng thời lên 1★ -> thêm +10 Công từ sao = +30).
 	var before_power := PRDeck.card_power(state.deck_cards[0])
 	var ok_apply := state.apply_mastery_choice(0, {"id": "power_20", "name": "Tăng Công +20"})
-	_check("apply mastery +20 power (+5 from 2-star) increases card power by 25",
-		ok_apply and PRDeck.card_power(state.deck_cards[0]) == before_power + 25
-		and PRDeck.star_bonus_power(state.deck_cards[0]) == 5,
+	_check("apply mastery +20 power (+10 from 1-star) increases card power by 30",
+		ok_apply and PRDeck.card_power(state.deck_cards[0]) == before_power + 30
+		and PRDeck.star_bonus_power(state.deck_cards[0]) == 10,
 		"before=%d after=%d" % [before_power, PRDeck.card_power(state.deck_cards[0])])
+	# Cổ ngữ Cường Công (+10) khắc lên 1 lá bài cộng vĩnh viễn +10 Công.
+	var bless_sum_before := 0
+	for dc in state.deck_cards:
+		bless_sum_before += PRDeck.card_power(dc)
+	var bres := state.apply_blessing("co_ngu_cong_10")
+	var bless_sum_after := 0
+	for dc in state.deck_cards:
+		bless_sum_after += PRDeck.card_power(dc)
+	_check("Co Ngu Cuong Cong (+10) buffs 1 card by +10 power",
+		not bres.is_empty() and bless_sum_after == bless_sum_before + 10)
+	# Nâng cấp Cổ vật khi nhận lại (add_or_upgrade_relic) & không sinh bài nguyên tố ở phần thưởng.
+	var r_add := state.add_or_upgrade_relic("relic_nhom_1_kich_tho_hs")
+	var r_upg := state.add_or_upgrade_relic("relic_nhom_1_kich_tho_hs")
+	_check("add_or_upgrade_relic upgrades owned relic from lv1 to lv2",
+		not bool(r_add["upgraded"]) and int(r_add["level"]) == 1
+		and bool(r_upg["upgraded"]) and int(r_upg["level"]) == 2
+		and state.get_relic_level("relic_nhom_1_kich_tho_hs") == 2)
+	# Kiểm tra chống kẹt quái 0 HP trong resolve_enemy_turn.
+	var st_zero := PRGameState.new(99)
+	st_zero.new_run()
+	st_zero.start_battle("slime")
+	st_zero.enemy_hp = 0
+	var ez := st_zero.resolve_enemy_turn()
+	_check("resolve_enemy_turn marks enemy_defeated when enemy_hp <= 0",
+		bool(ez.get("enemy_defeated", false)))
 	# Phần thưởng thường KHÔNG rơi Thần Thông; trần bộ bài tối đa 2 lá Thần Thông.
 	var rng_r := RandomNumberGenerator.new()
 	rng_r.seed = 42

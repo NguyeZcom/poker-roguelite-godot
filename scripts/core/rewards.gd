@@ -45,9 +45,11 @@ static func generate(rng: RandomNumberGenerator, owned_blessing_ids: Array,
 	var max_hp_amt := max_hp_reward_for_difficulty(act, elite, is_boss, rng)
 	var blessing_pool: Array = []
 	for blessing in PRBlessings.all_blessings():
+		if bool(blessing.get("idea_only", false)):
+			continue
 		if bool(blessing.get("elite_boss2_only", false)) and not allow_than_thong_reward:
 			continue
-		if not owned_blessing_ids.has(blessing["id"]):
+		if not owned_blessing_ids.has(blessing["id"]) or bool(blessing.get("repeatable", false)):
 			blessing_pool.append(blessing)
 
 	# Bể Chúc Phúc chung: toàn bộ Cổ Ngữ chưa sở hữu + Hồi Máu + Tăng Máu Tối Đa — bốc ngẫu nhiên 3 khối xác suất ngang nhau!
@@ -87,13 +89,11 @@ static func generate_card_options(rng: RandomNumberGenerator, count: int,
 			card = PRDeck.make_than_thong()
 			wild_added = true
 		else:
-			var element := ""
-			if rng.randf() < 0.25:
-				element = PRStatusEffects.ELEMENTS[rng.randi_range(0, 2)]
+			# Tạm loại hiệu ứng nguyên tố Băng/Hỏa/Lôi khỏi lá bài thưởng (giữ ý tưởng trong docs/ideas.md).
 			card = PRDeck.make_card(
 				rng.randi_range(1, 5),
 				rng.randi_range(0, PRDeck.WEAPON_COUNT - 1),
-				element)
+				"")
 			# Thưởng chọn bài thường xuyên ra lá 1★ hơn (mặc định bài khởi đầu là 0★).
 			var r := rng.randf()
 			if elite:

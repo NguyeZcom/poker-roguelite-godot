@@ -40,6 +40,7 @@ var item_slot_count := DEFAULT_ITEM_SLOTS  # Mặc định 2 ô, tối đa 4 ô
 var deck_cards: Array = []          # tối đa 25 lá
 var storage_cards: Array = []       # kho lưu trữ, không tính vào trần 25
 var relic_ids: Array[String] = []
+var relic_levels: Dictionary = {}     # relic_id -> cấp độ hiện tại (1..max_level)
 var blessing_ids: Array[String] = []
 var curse_ids: Array[String] = []
 var consumables: Array = []         # không stack, mỗi ô chứa 1 item
@@ -107,6 +108,7 @@ func new_run() -> void:
 	deck_cards = PRDeck.build_starting_deck()
 	storage_cards = []
 	relic_ids = ["bac_thay_vo_thuat"]  # Cổ vật mặc định lúc khởi đầu
+	relic_levels = {"bac_thay_vo_thuat": 1}
 	blessing_ids = []
 	curse_ids = []
 	mastery_level = 0
@@ -182,7 +184,25 @@ func add_card_to_deck(card: Dictionary) -> bool:
 
 
 func effective_redraw_gain_per_turn() -> int:
-	return redraw_gain_per_turn + PRRelics.extra_redraws_per_turn(relic_ids)
+	return redraw_gain_per_turn + PRRelics.extra_redraws_per_turn(relic_ids, relic_levels)
+
+
+func get_relic_level(relic_id: String) -> int:
+	return clampi(int(relic_levels.get(relic_id, 1)), 1, PRRelics.relic_max_level(relic_id))
+
+
+## Nhận mới hoặc nâng cấp Cổ vật đã sở hữu (+1 cấp nếu chưa đạt max_level).
+func add_or_upgrade_relic(relic_id: String) -> Dictionary:
+	var max_lv := PRRelics.relic_max_level(relic_id)
+	if relic_ids.has(relic_id):
+		var cur_lv := int(relic_levels.get(relic_id, 1))
+		if cur_lv < max_lv:
+			relic_levels[relic_id] = cur_lv + 1
+			return {"relic_id": relic_id, "upgraded": true, "level": cur_lv + 1, "max_level": max_lv}
+		return {"relic_id": relic_id, "upgraded": false, "level": cur_lv, "max_level": max_lv, "already_max": true}
+	relic_ids.append(relic_id)
+	relic_levels[relic_id] = 1
+	return {"relic_id": relic_id, "upgraded": false, "level": 1, "max_level": max_lv}
 
 
 func count_cards_by_rank_and_suit(card: Dictionary) -> Dictionary:
@@ -418,7 +438,7 @@ func effective_combo_stats(combo_id: String) -> Dictionary:
 	var base_pts := int(data.get("base_points", 0))
 	var base_mult := float(data.get("base_mult", 1.0))
 	var grp := String(data.get("group", ""))
-	var opts := PRRelics.damage_options(relic_ids, [])
+	var opts := PRRelics.damage_options(relic_ids, [], relic_levels)
 	var pts_delta := int((opts.get("point_bonus_by_combo", {}) as Dictionary).get(combo_id, 0)) \
 		+ int((opts.get("point_bonus_by_group", {}) as Dictionary).get(grp, 0))
 	var mult_delta := float((opts.get("mult_bonus_by_combo", {}) as Dictionary).get(combo_id, 0.0)) \
@@ -445,7 +465,7 @@ func effective_combo_stats(combo_id: String) -> Dictionary:
 
 
 func _build_damage_options(cards: Array) -> Dictionary:
-	var options := PRRelics.damage_options(relic_ids, cards)
+	var options := PRRelics.damage_options(relic_ids, cards, relic_levels)
 	var m_grp: Dictionary = options.get("mult_bonus_by_group", {})
 	var p_cmb: Dictionary = options.get("point_bonus_by_combo", {})
 	var m_cmb: Dictionary = options.get("mult_bonus_by_combo", {})
@@ -630,12 +650,7 @@ func resolve_player_action(selected_indices: Array) -> Dictionary:
 	enemy_shield_layers = absorb["layers"]
 	enemy_hp = maxi(0, enemy_hp - int(absorb["remaining_damage"]))
 
-	# Lá nguyên tố đã đánh gây stack lên quái.
-	for card in played_cards:
-		var element := String(card.get("element", ""))
-		if element != "":
-			enemy_stacks = PRStatusEffects.add_stacks(enemy_stacks, element, 1)
-
+	# Tạm loại hiệu ứng nguyên tố Băng/Hỏa/Lôi khỏi gameplay (giữ ý tưởng trong docs/ideas.md).
 	# Giáp từ lá không đánh + Bảo hộ (1 lượt + bonus giữ giáp nếu có).
 	shield_layers = PRStatusEffects.gain_shield(shield_layers,
 		int(result["shield_gain"]), 1 + shield_duration_bonus)
@@ -670,7 +685,20 @@ func resolve_player_action(selected_indices: Array) -> Dictionary:
 ## Pha 2 của lượt giao tranh: quái phản công rồi chuyển sang lượt tiếp theo & rút tay bài mới.
 func resolve_enemy_turn() -> Dictionary:
 	var action := _enemy_act()
+	if enemy_hp <= 0:
+		action["enemy_defeated"] = true
+		var exp_gain := int(enemy.get("exp", EXP_BY_SOURCE.get(String(enemy.get("tier", "monster")), 20)))
+		action["exp_gained"] = exp_gain
+		action["mastery_levels_gained"] = gain_mastery_exp(exp_gain)
+		return action
 	_start_next_turn()
+	if enemy_hp <= 0:
+		action["enemy_defeated"] = true
+		var exp_gain := int(enemy.get("exp", EXP_BY_SOURCE.get(String(enemy.get("tier", "monster")), 20)))
+		action["exp_gained"] = exp_gain
+		action["mastery_levels_gained"] = gain_mastery_exp(exp_gain)
+	else:
+		action["enemy_defeated"] = false
 	return action
 
 
@@ -719,11 +747,9 @@ func _start_next_turn() -> void:
 	if shield_at_turn_start > 0:
 		shield_layers = PRStatusEffects.gain_shield(
 			shield_layers, shield_at_turn_start, 1 + shield_duration_bonus)
-	hp = maxi(0, hp - PRStatusEffects.fire_tick_damage(player_stacks, max_hp))
-	enemy_hp = maxi(0, enemy_hp - PRStatusEffects.fire_tick_damage(
-		enemy_stacks, int(enemy.get("max_hp", enemy_hp))))
-	player_stacks = PRStatusEffects.decay_stacks(player_stacks)
-	enemy_stacks = PRStatusEffects.decay_stacks(enemy_stacks)
+	# Tạm loại hiệu ứng nguyên tố Băng/Hỏa/Lôi khỏi tick đầu lượt (giữ kiến trúc PRStatusEffects trong docs/ideas.md).
+	player_stacks = PRStatusEffects.empty_stacks()
+	enemy_stacks = PRStatusEffects.empty_stacks()
 	if String(enemy.get("tier", "")) == "boss":
 		_roll_boss_locked_combo()
 	else:
@@ -765,14 +791,22 @@ func _locked_combo_ids() -> Array:
 ## Áp dụng cổ ngữ nhận được (phần thưởng / tượng võ học).
 ## Trả về Dictionary thông tin lá bài vừa được thăng cấp/khắc (hoặc {} nếu cổ ngữ không tác động lên lá cụ thể).
 func apply_blessing(blessing_id: String) -> Dictionary:
-	if blessing_ids.has(blessing_id) and blessing_id != "hoi_mau_la_10":
+	var blessing := PRBlessings.get_blessing(blessing_id)
+	var repeatable := bool(blessing.get("repeatable", false)) or blessing_id == "hoi_mau_la_10"
+	if blessing_ids.has(blessing_id) and not repeatable:
 		return {}
 	if not blessing_ids.has(blessing_id):
 		blessing_ids.append(blessing_id)
-	var blessing := PRBlessings.get_blessing(blessing_id)
 	var affected_card: Dictionary = {}
 	var effect_summary := ""
 	match String(blessing.get("kind", "")):
+		"card_bonus_power":
+			if not deck_cards.is_empty():
+				var amt := int(blessing.get("amount", 10))
+				var idx := rng.randi_range(0, deck_cards.size() - 1)
+				deck_cards[idx]["bonus_points"] = int(deck_cards[idx].get("bonus_points", 0)) + amt
+				affected_card = deck_cards[idx]
+				effect_summary = "Khắc Cổ Ngữ: +%d Công vĩnh viễn cho lá bài" % amt
 		"card_heal_blessing":
 			# Khắc chúc phúc hồi máu 10% (hoặc nâng lên 15% -> 20%) lên 1 lá bài.
 			for card in deck_cards:
