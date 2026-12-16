@@ -861,7 +861,7 @@ func _build_panels() -> void:
 	tabs.custom_minimum_size = Vector2(900, 560)
 	var sections := {
 		"Hướng dẫn": "Bộ bài 16 lá: Nhất–Ngũ thức (Công 1–5) × 3 vũ khí (Kiếm ⚔, Quyền ✊, Ám Khí ✦) + 1 Thần thông (Công 10, wild 1 thân phận tối ưu/lượt).\nMàn 1: 2001 HP, rút 5 dùng 5/5, Giáp = tổng Công lá giữ lại ×2 (1 lượt), Đổi bài +2/lượt tích lũy tối đa 8.",
-		"Hợp Chiêu": "16 Hợp Chiêu chia 4 nhóm vòng đời: Kích Thổ Sinh Cơ, Liên Kích Khai Diệp, Bách Hoa Tụ Hợp, Linh Khí Quy Nguyên.\nSát thương mỗi Hợp Chiêu = (Điểm nền + tổng Công lá trong chiêu) × Hệ số, cộng dồn mọi Hợp Chiêu kích hoạt.",
+		"Hợp Chiêu": "19 Hợp Chiêu chia 4 nhóm vòng đời: Kích Thổ Sinh Cơ, Liên Thức Khai Điệp, Bách Hoa Tụ Hợp, Linh Khí Quy Nguyên.\nSát thương mỗi Hợp Chiêu = (Điểm nền + tổng 🗡 lá trong chiêu) × Hệ số, cộng dồn mọi Hợp Chiêu kích hoạt.",
 		"Tinh Thông": "Mỗi trận cộng EXP Tinh Thông Võ Học (quái 20, tinh anh 60, sự kiện 30, Boss 80). Ống EXP: 100→650 (tối đa cấp 10).\nĐầy thanh chọn 1 lá thăng tiến với 3 lựa chọn: Tăng Công +20, Thuật thức chuyển đổi, Bảo hộ, Hấp Tinh Đại Pháp, Nhất Thức Vạn Tinh.",
 		"Cổ vật & Cổ ngữ": "Cổ vật đeo dọc bên trái (cổ vật tím cần Tam Hợp Song Bội). Cổ ngữ khắc lên Đá Cổ Ngữ (xanh lá = chúc phúc, đỏ = lời nguyền). Cổ ngữ Hồi Nguyên khắc lên lá bài hồi 10–20% sát thương của lá.",
 		"Nguyên tố": "Băng giảm dmg 10%/stack. Hỏa rút 5% HP tối đa/lượt/stack. Lôi xuyên giáp, +10% chí mạng và +20% sát thương chí mạng/stack. Max 5 stack, -1 mỗi lượt. Chí mạng mặc định 10%/+50% tính riêng từng đòn đánh.",
@@ -2417,7 +2417,9 @@ func _card_buff_lines(card: Dictionary) -> Array[String]:
 func _show_card_tooltip(card: Dictionary, anchor: Control) -> void:
 	var weapon_name := "Vạn năng (Thần Thông)" if int(card.get("rank", 0)) == 0 \
 		else String(PRDeck.SUIT_NAMES[int(card.get("suit", 0))])
-	var stats := "Công %d  ·  %d★" % [PRDeck.card_power(card), int(card.get("star_tier", 1))]
+	var r_bonus := PRRelics.card_power_bonus(state.relic_ids, card, state.relic_levels)
+	var eff_pow := PRDeck.card_power(card) + r_bonus
+	var stats := "🗡 %d%s  ·  %d★" % [eff_pow, (" (+%d Cổ vật)" % r_bonus) if r_bonus > 0 else "", int(card.get("star_tier", 0))]
 	var lines: Array[String] = []
 	if int(card.get("rank", 0)) == 0:
 		lines.append("Tự biến thành Thức mạnh nhất lượt này.")
@@ -2771,7 +2773,8 @@ func _refresh_stone_list() -> void:
 		lines.append("Đá chưa khắc vết nào.")
 	for blessing_id in state.blessing_ids:
 		var blessing := PRBlessings.get_blessing(blessing_id)
-		lines.append("╱ Cổ ngữ: %s — %s" % [blessing.get("name", blessing_id),
+		var suffix := " (Đã dùng 1/1)" if (blessing_id == "van_kiep_bat_phuc" and state.van_kiep_used) else ""
+		lines.append("╱ Cổ ngữ: %s%s — %s" % [blessing.get("name", blessing_id), suffix,
 			blessing.get("description", "")])
 	for curse_id in state.curse_ids:
 		var curse := PRBlessings.get_curse(curse_id)
@@ -3533,7 +3536,14 @@ func _on_play_pressed() -> void:
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		await cat_recover.finished
 
-		if dmg_taken > 0 and absorbed > 0:
+		if bool(enemy_action.get("revived_van_kiep", false)):
+			var rev_hp := int(enemy_action.get("revived_hp", state.hp))
+			Fx.reward_burst(player_hit_pos)
+			Fx.burst(player_hit_pos, "heal", 36)
+			AudioMan.play_sfx("reward")
+			_sync_combat_bars()
+			_status_label.text = "✦ VẠN KIẾP BẤT PHỤC! Hồi sinh ngay với +%d HP (1/4 máu tối đa — đã dùng 1/1)!" % rev_hp
+		elif dmg_taken > 0 and absorbed > 0:
 			_status_label.text = "👾 %s tấn công! Giáp chặn %d, nhận -%d máu." % [String(state.enemy.get("name", "Quái")), absorbed, dmg_taken]
 		elif absorbed > 0:
 			_status_label.text = "🛡 Chặn trọn đòn của %s (%d Giáp)!" % [String(state.enemy.get("name", "Quái")), absorbed]

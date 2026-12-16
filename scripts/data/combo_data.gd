@@ -11,7 +11,7 @@ const GROUP_LINH_KHI := "linh_khi"
 
 const GROUP_NAMES := {
 	GROUP_KICH_THO: "Kích Thổ Sinh Cơ",
-	GROUP_LIEN_KICH: "Liên Kích Khai Diệp",
+	GROUP_LIEN_KICH: "Liên Thức Khai Điệp",
 	GROUP_BACH_HOA: "Bách Hoa Tụ Hợp",
 	GROUP_LINH_KHI: "Linh Khí Quy Nguyên",
 }

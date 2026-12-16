@@ -31,45 +31,53 @@ const USER_RELICS := [
 		"source": "user", "kind": "combo_points_all", "amount": 10, "levels": [10, 20, 30, 40, 50],
 		"description": "+{v} điểm Công cho tất cả các Hợp Chiêu."},
 
-	# --- 4 Cổ vật Hệ Số cho đủ 4 Nhóm Hợp Chiêu (+1 -> +4, 4 cấp nâng cấp) ---
-	{"id": "relic_nhom_1_kich_tho_hs", "name": "Cổ Vật Nhóm 1 - Kích Thổ", "tier": "green",
+	# --- 4 Cổ vật Hệ Số cho đủ 4 Nhóm Hợp Chiêu (4 cấp, TÊN ĐỔI THEO CẤP theo changelog 0076) ---
+	{"id": "relic_nhom_1_kich_tho_hs", "name": "Mầm Tức Thổ", "tier": "green",
 		"source": "user", "numbers_temporary": true,
-		"kind": "group_mult", "group": "kich_tho", "amount": 1.0, "levels": [1.0, 2.0, 3.0, 4.0],
+		"kind": "group_mult", "group": "kich_tho", "amount": 1.0,
+		"level_names": ["Mầm Tức Thổ", "Thổ Khai Nguyên", "Thổ Linh Tâm", "Tức Nhưỡng"],
+		"levels": [1.0, 2.0, 3.0, 4.0],
 		"description": "Nhóm Kích Thổ Sinh Cơ +{v} hệ số."},
-	{"id": "relic_nhom_2_lien_kich_hs", "name": "Cổ Vật Nhóm 2 - Liên Kích", "tier": "green",
+	{"id": "relic_nhom_2_lien_kich_hs", "name": "Nhất Diệp Khai Sơ", "tier": "green",
 		"source": "user", "numbers_temporary": true,
-		"kind": "group_mult", "group": "lien_kich", "amount": 1.0, "levels": [1.0, 2.0, 3.0, 4.0],
-		"description": "Nhóm Liên Kích Khai Diệp +{v} hệ số."},
-	{"id": "relic_nhom_3_bach_hoa_hs", "name": "Cổ Vật Nhóm 3 - Bách Hoa", "tier": "green",
+		"kind": "group_mult", "group": "lien_kich", "amount": 1.0,
+		"level_names": ["Nhất Diệp Khai Sơ", "Diệp Vũ Liên Hoàn", "Vạn Diệp Triều Tông", "Thiên Diệp Tuyệt Diệt"],
+		"levels": [1.0, 2.0, 3.0, 4.0],
+		"description": "Nhóm Liên Thức Khai Điệp +{v} hệ số."},
+	{"id": "relic_nhom_3_bach_hoa_hs", "name": "Bách Hoa Khai Sơ", "tier": "green",
 		"source": "user", "numbers_temporary": true,
-		"kind": "group_mult", "group": "bach_hoa", "amount": 1.0, "levels": [1.0, 2.0, 3.0, 4.0],
+		"kind": "group_mult", "group": "bach_hoa", "amount": 1.0,
+		"level_names": ["Bách Hoa Khai Sơ", "Bách Hoa Chi Vụ", "Bách Hoa Sát Trận", "Bách Hoa Tàn Diệt"],
+		"levels": [1.0, 2.0, 3.0, 4.0],
 		"description": "Nhóm Bách Hoa Tụ Hợp +{v} hệ số."},
-	{"id": "relic_nhom_4_linh_khi_hs", "name": "Cổ Vật Nhóm 4 - Linh Khí", "tier": "green",
+	{"id": "relic_nhom_4_linh_khi_hs", "name": "Căn Nguyên Sơ Khí", "tier": "green",
 		"source": "user", "numbers_temporary": true,
-		"kind": "group_mult", "group": "linh_khi", "amount": 1.0, "levels": [1.0, 2.0, 3.0, 4.0],
+		"kind": "group_mult", "group": "linh_khi", "amount": 1.0,
+		"level_names": ["Căn Nguyên Sơ Khí", "Tán Nguyên Chi Khí", "Thiên Nguyên Chi Địa", "Hỗn Nguyên Thần Công"],
+		"levels": [1.0, 2.0, 3.0, 4.0],
 		"description": "Nhóm Linh Khí Quy Nguyên +{v} hệ số."},
 
-	# --- 5 Cổ vật Công theo từng Thức (Nhất/Ngũ +20..+50, Nhị/Tứ +15..+50, Tam +10..+50) ---
-	{"id": "relic_thuc_1_cong", "name": "Cổ Vật Thức 1 - Nhất Thức (Công)", "tier": "white",
-		"source": "user", "numbers_temporary": true,
-		"kind": "card_category_points", "category": "rank_1", "amount": 20, "levels": [20, 28, 36, 44, 50],
-		"description": "Tất cả lá Nhất Thức (1) trong Hợp Chiêu +{v} Công."},
+	# --- 2 Cổ vật chủ chốt 0076 (Nhất Kích Tất Sát & Đòn Kết Liễu: +30 Công cho cả sát thương & Giáp giữ bài) + Thức 2/3/4 ---
+	{"id": "nhat_kich_tat_sat", "name": "Nhất Kích Tất Sát", "tier": "green",
+		"source": "user",
+		"kind": "card_category_points", "category": "rank_1", "amount": 30, "levels": [30, 40, 50],
+		"description": "Mọi lá Nhất Thức (1) +🗡{v} Công (tính cả trong sát thương lẫn Giáp khi giữ bài)."},
+	{"id": "don_ket_lieu", "name": "Đòn Kết Liễu", "tier": "green",
+		"source": "user",
+		"kind": "card_category_points", "category": "rank_5", "amount": 30, "levels": [30, 40, 50],
+		"description": "Mọi lá Ngũ Thức (5) +🗡{v} Công (tính cả trong sát thương lẫn Giáp khi giữ bài)."},
 	{"id": "relic_thuc_2_cong", "name": "Cổ Vật Thức 2 - Nhị Thức (Công)", "tier": "white",
 		"source": "user", "numbers_temporary": true,
 		"kind": "card_category_points", "category": "rank_2", "amount": 15, "levels": [15, 24, 33, 42, 50],
-		"description": "Tất cả lá Nhị Thức (2) trong Hợp Chiêu +{v} Công."},
+		"description": "Tất cả lá Nhị Thức (2) +🗡{v} Công."},
 	{"id": "relic_thuc_3_cong", "name": "Cổ Vật Thức 3 - Tam Thức (Công)", "tier": "white",
 		"source": "user", "numbers_temporary": true,
 		"kind": "card_category_points", "category": "rank_3", "amount": 10, "levels": [10, 20, 30, 40, 50],
-		"description": "Tất cả lá Tam Thức (3) trong Hợp Chiêu +{v} Công."},
+		"description": "Tất cả lá Tam Thức (3) +🗡{v} Công."},
 	{"id": "relic_thuc_4_cong", "name": "Cổ Vật Thức 4 - Tứ Thức (Công)", "tier": "white",
 		"source": "user", "numbers_temporary": true,
 		"kind": "card_category_points", "category": "rank_4", "amount": 15, "levels": [15, 24, 33, 42, 50],
-		"description": "Tất cả lá Tứ Thức (4) trong Hợp Chiêu +{v} Công."},
-	{"id": "relic_thuc_5_cong", "name": "Cổ Vật Thức 5 - Ngũ Thức (Công)", "tier": "white",
-		"source": "user", "numbers_temporary": true,
-		"kind": "card_category_points", "category": "rank_5", "amount": 20, "levels": [20, 28, 36, 44, 50],
-		"description": "Tất cả lá Ngũ Thức (5) trong Hợp Chiêu +{v} Công."},
+		"description": "Tất cả lá Tứ Thức (4) +🗡{v} Công."},
 
 	# --- 5 Cổ vật Hệ Số theo từng Thức (+1 -> +4, 4 cấp nâng cấp) ---
 	{"id": "relic_thuc_1_hs", "name": "Cổ Vật Thức 1 - Nhất Thức (Hệ Số)", "tier": "green",
@@ -217,9 +225,17 @@ static func _format_val(val: Variant) -> String:
 	return str(val)
 
 
-static func relic_display_name(relic_id: String, level: int = 1) -> String:
+static func relic_level_name(relic_id: String, level: int = 1) -> String:
 	var relic := get_relic(relic_id)
-	var base_name := String(relic.get("name", relic_id))
+	var lnames: Array = relic.get("level_names", [])
+	if not lnames.is_empty():
+		var idx := clampi(level - 1, 0, lnames.size() - 1)
+		return String(lnames[idx])
+	return String(relic.get("name", relic_id))
+
+
+static func relic_display_name(relic_id: String, level: int = 1) -> String:
+	var base_name := relic_level_name(relic_id, level)
 	var max_lv := relic_max_level(relic_id)
 	if max_lv > 1:
 		return "%s [Cấp %d/%d]" % [base_name, clampi(level, 1, max_lv), max_lv]
@@ -236,10 +252,28 @@ static func relic_description(relic_id: String, level: int = 1) -> String:
 	if max_lv > 1:
 		if lv < max_lv:
 			var next_val: Variant = relic_value(relic_id, lv + 1)
-			desc += "\n⬆ Có thể nâng cấp: Cấp %d/%d (+%s)" % [lv + 1, max_lv, _format_val(next_val)]
+			var next_name := relic_level_name(relic_id, lv + 1)
+			var cur_name := relic_level_name(relic_id, lv)
+			if next_name != cur_name:
+				desc += "\n⬆ Thăng cấp: %s (Cấp %d/%d · +%s)" % [next_name, lv + 1, max_lv, _format_val(next_val)]
+			else:
+				desc += "\n⬆ Có thể nâng cấp: Cấp %d/%d (+%s)" % [lv + 1, max_lv, _format_val(next_val)]
 		else:
 			desc += "\n✦ Đã đạt cấp tối đa (%d/%d)." % [max_lv, max_lv]
 	return desc
+
+
+## Tổng Công cộng thêm từ các Cổ Vật đang đeo cho 1 lá bài cụ thể (dùng cho cả Giáp giữ bài lẫn hiển thị).
+static func card_power_bonus(relic_ids: Array, card: Dictionary, relic_levels: Dictionary = {}) -> int:
+	var cats := PRDeck.card_categories(card)
+	var bonus := 0
+	for relic_id in relic_ids:
+		var rid := String(relic_id)
+		var relic := get_relic(rid)
+		if String(relic.get("kind", "")) == "card_category_points":
+			if cats.has(String(relic.get("category", ""))):
+				bonus += int(relic_value(rid, int(relic_levels.get(rid, 1))))
+	return bonus
 
 
 ## Cấp Tam Hợp cao nhất đang đeo trên người (0 = không có).

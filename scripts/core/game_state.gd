@@ -42,6 +42,7 @@ var storage_cards: Array = []       # kho lưu trữ, không tính vào trần 2
 var relic_ids: Array[String] = []
 var relic_levels: Dictionary = {}     # relic_id -> cấp độ hiện tại (1..max_level)
 var blessing_ids: Array[String] = []
+var van_kiep_used := false            # Cổ ngữ Vạn Kiếp Bất Phục (hồi sinh 1/4 Max HP, 1 lần mỗi run)
 var curse_ids: Array[String] = []
 var consumables: Array = []         # không stack, mỗi ô chứa 1 item
 var map_data: Dictionary = {}
@@ -110,6 +111,7 @@ func new_run() -> void:
 	relic_ids = ["bac_thay_vo_thuat"]  # Cổ vật mặc định lúc khởi đầu
 	relic_levels = {"bac_thay_vo_thuat": 1}
 	blessing_ids = []
+	van_kiep_used = false
 	curse_ids = []
 	mastery_level = 0
 	mastery_exp = 0
@@ -513,13 +515,12 @@ func preview(selected_indices: Array) -> Dictionary:
 	result["combos"] = combos
 	result["cards"] = cards
 	result["wild_identities"] = eval_detail["wild_identities"]
-	# Giáp nhận từ lá không đánh: tổng Công lá giữ lại × hệ số (×2 Màn 1).
-	var unplayed: Array = []
+	# Giáp nhận từ lá không đánh: tổng (Công lá giữ lại + Công cổ vật như Nhất Kích Tất Sát / Đòn Kết Liễu) × hệ số.
+	var unplayed_power := 0
 	for i in range(hand.size()):
 		if not clamped.has(i):
-			unplayed.append(hand[i])
-	result["shield_gain"] = PRStatusEffects.shield_from_unplayed(
-		unplayed, shield_multiplier)
+			unplayed_power += PRDeck.card_power(hand[i]) + PRRelics.card_power_bonus(relic_ids, hand[i], relic_levels)
+	result["shield_gain"] = int(round(float(unplayed_power) * shield_multiplier))
 	return result
 
 
@@ -726,6 +727,12 @@ func _enemy_act() -> Dictionary:
 			hp = maxi(0, hp - int(absorb["remaining_damage"]))
 			action["damage_to_player"] = int(absorb["remaining_damage"])
 			action["shield_absorbed"] = int(absorb["absorbed"])
+			# Cổ ngữ Vạn Kiếp Bất Phục: chết sẽ sống lại 1 lần với 1/4 máu tối đa.
+			if hp <= 0 and blessing_ids.has("van_kiep_bat_phuc") and not van_kiep_used:
+				van_kiep_used = true
+				hp = maxi(1, int(round(float(max_hp) * 0.25)))
+				action["revived_van_kiep"] = true
+				action["revived_hp"] = hp
 		"shield":
 			enemy_shield_layers = PRStatusEffects.gain_shield(
 				enemy_shield_layers, int(step["amount"]), 1)

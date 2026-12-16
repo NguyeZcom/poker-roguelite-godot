@@ -267,28 +267,60 @@ func _test_odd_even_and_relics() -> void:
 		not has_higher.call(normal_with_sb) and not has_higher.call(elite_no_sb))
 	_check("Tam Hop higher tiers unlock on elite and boss when wearing Song Boi",
 		has_higher.call(elite_with_sb) and has_higher.call(boss_with_sb))
-	# Đủ 4 Cổ Vật hệ số cho 4 nhóm Hợp Chiêu (+1 -> +4, nâng cấp được)
-	var group_relics := [
-		"relic_nhom_1_kich_tho_hs", "relic_nhom_2_lien_kich_hs",
-		"relic_nhom_3_bach_hoa_hs", "relic_nhom_4_linh_khi_hs",
-	]
-	var all_4_ok := true
-	for grid in group_relics:
+	# Đủ 4 Cổ Vật hệ số cho 4 nhóm Hợp Chiêu (4 cấp, 16 tên đổi theo cấp theo changelog 0076)
+	var expected_16 := {
+		"relic_nhom_1_kich_tho_hs": ["Mầm Tức Thổ", "Thổ Khai Nguyên", "Thổ Linh Tâm", "Tức Nhưỡng"],
+		"relic_nhom_2_lien_kich_hs": ["Nhất Diệp Khai Sơ", "Diệp Vũ Liên Hoàn", "Vạn Diệp Triều Tông", "Thiên Diệp Tuyệt Diệt"],
+		"relic_nhom_3_bach_hoa_hs": ["Bách Hoa Khai Sơ", "Bách Hoa Chi Vụ", "Bách Hoa Sát Trận", "Bách Hoa Tàn Diệt"],
+		"relic_nhom_4_linh_khi_hs": ["Căn Nguyên Sơ Khí", "Tán Nguyên Chi Khí", "Thiên Nguyên Chi Địa", "Hỗn Nguyên Thần Công"],
+	}
+	var all_16_ok := true
+	for grid in expected_16.keys():
+		var names: Array = expected_16[grid]
 		if PRRelics.get_relic(grid).is_empty() or PRRelics.relic_max_level(grid) != 4:
-			all_4_ok = false
+			all_16_ok = false
+		for lv in range(1, 5):
+			if PRRelics.relic_level_name(grid, lv) != String(names[lv - 1]):
+				all_16_ok = false
 		if absf(float(PRRelics.relic_value(grid, 1)) - 1.0) > 0.01 or absf(float(PRRelics.relic_value(grid, 4)) - 4.0) > 0.01:
-			all_4_ok = false
-	_check("All 4 combo-group mult relics exist and upgrade +1 -> +4", all_4_ok)
-	# Cổ vật Công theo từng Thức (1,5=+20; 2,4=+15; 3=+10; nâng cấp lên +50) & theo Hệ võ (+10..+50 / +1..+4)
-	_check("Rank/Suit power relics match 20/15/10/15/20 and upgrade to +50",
-		int(PRRelics.relic_value("relic_thuc_1_cong", 1)) == 20
+			all_16_ok = false
+	_check("All 4 combo-group mult relics have exact 16 level names and upgrade +1 -> +4", all_16_ok)
+	# Nhất Kích Tất Sát (+30 Nhất thức) & Đòn Kết Liễu (+30 Ngũ thức) — tính cả sát thương & Giáp giữ bài
+	_check("Nhat Kich Tat Sat (+30) & Don Ket Lieu (+30) & Rank/Suit relics match spec",
+		int(PRRelics.relic_value("nhat_kich_tat_sat", 1)) == 30
+		and int(PRRelics.relic_value("don_ket_lieu", 1)) == 30
 		and int(PRRelics.relic_value("relic_thuc_2_cong", 1)) == 15
 		and int(PRRelics.relic_value("relic_thuc_3_cong", 1)) == 10
 		and int(PRRelics.relic_value("relic_thuc_4_cong", 1)) == 15
-		and int(PRRelics.relic_value("relic_thuc_5_cong", 1)) == 20
-		and int(PRRelics.relic_value("relic_thuc_1_cong", 5)) == 50
+		and int(PRRelics.relic_value("nhat_kich_tat_sat", 3)) == 50
 		and int(PRRelics.relic_value("relic_he_1_kiem_cong", 1)) == 10
 		and int(PRRelics.relic_value("relic_he_1_kiem_cong", 5)) == 50)
+	var st_shield_relic := PRGameState.new(55)
+	st_shield_relic.new_run()
+	st_shield_relic.start_battle("slime")
+	st_shield_relic.add_or_upgrade_relic("nhat_kich_tat_sat")
+	st_shield_relic.add_or_upgrade_relic("don_ket_lieu")
+	st_shield_relic.hand = [PRDeck.make_card(1, 0), PRDeck.make_card(5, 1)]
+	var pv_shield := st_shield_relic.preview([])  # Giữ cả 2 lá: (1+30 + 5+30) * 2 = 132
+	_check("Nhat Kich Tat Sat & Don Ket Lieu add +30 power to unplayed card shield",
+		int(pv_shield["shield_gain"]) == 132, "shield=%d" % int(pv_shield["shield_gain"]))
+	# Cổ ngữ Vạn Kiếp Bất Phục: hồi sinh 1/4 Max HP đúng 1 lần khi HP về 0
+	var st_vk := PRGameState.new(77)
+	st_vk.new_run()
+	st_vk.start_battle("rooster_king")
+	st_vk.apply_blessing("van_kiep_bat_phuc")
+	st_vk.hp = 10
+	st_vk.shield_layers = []
+	var vk_act := st_vk.resolve_enemy_turn()
+	var expected_revive := int(round(float(st_vk.max_hp) * 0.25))
+	var first_revived := bool(vk_act.get("revived_van_kiep", false)) and st_vk.hp == expected_revive and st_vk.van_kiep_used
+	st_vk.hp = 10
+	st_vk.shield_layers = []
+	var vk_act2 := st_vk.resolve_enemy_turn()
+	var second_not_revived := not bool(vk_act2.get("revived_van_kiep", false)) and st_vk.hp == 0
+	_check("Van Kiep Bat Phuc revives at 1/4 max_hp exactly once", first_revived and second_not_revived)
+	_check("Group name updated to Lien Thuc Khai Diep",
+		String(PRComboData.GROUP_NAMES[PRComboData.GROUP_LIEN_KICH]) == "Liên Thức Khai Điệp")
 	# Cổ vật Hệ Số theo Hệ võ (+1..+4) áp dụng vào PRDamageCalculator
 	var kiem_pair := _cards([[3, 0], [3, 0]])
 	var kiem_combos := PRHandEvaluator.evaluate(kiem_pair)
