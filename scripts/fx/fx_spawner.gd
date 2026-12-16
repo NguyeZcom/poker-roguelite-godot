@@ -20,6 +20,9 @@ var _wuxia_vfx: PRWuxiaVfxLayer
 var _flash_rect: ColorRect
 var _chromatic_pulse := 0.0
 var _impact_timer := 0.0
+var _impact_dur := 0.10
+var _time_freeze_timer := 0.0
+var _speedlines_amt := 0.0
 var _letterbox_target := 0.0
 var _letterbox_current := 0.0
 var _comp_mode := 0
@@ -88,14 +91,23 @@ func _process(delta: float) -> void:
 			_compositor_mat.set_shader_parameter("chromatic_pulse", _chromatic_pulse * settings.effective_shake())
 		if _impact_timer > 0.0:
 			_impact_timer = maxf(0.0, _impact_timer - delta)
-			_compositor_mat.set_shader_parameter("impact_invert", 1.0 if (_impact_timer > 0.0 and not settings.reduce_flash) else 0.0)
+			var iphase := 0.0
+			if _impact_timer > 0.0 and not settings.reduce_flash:
+				iphase = clampf((1.0 - _impact_timer / maxf(0.01, _impact_dur)) * 3.0, 0.05, 2.99)
+			_compositor_mat.set_shader_parameter("impact_phase", iphase)
+		if _time_freeze_timer > 0.0:
+			_time_freeze_timer = maxf(0.0, _time_freeze_timer - delta)
+			_compositor_mat.set_shader_parameter("time_freeze_amt", clampf(_time_freeze_timer * 2.5, 0.0, 1.0))
+		if _speedlines_amt > 0.0:
+			_speedlines_amt = maxf(0.0, _speedlines_amt - delta * 2.2)
+			_compositor_mat.set_shader_parameter("speedlines_amt", _speedlines_amt)
 		if absf(_letterbox_current - _letterbox_target) > 0.0005:
 			_letterbox_current = lerpf(_letterbox_current, _letterbox_target, clampf(delta * 8.0, 0.0, 1.0))
-			_compositor_mat.set_shader_parameter("letterbox_uv", _letterbox_current)
+			_compositor_mat.set_shader_parameter("letterbox_ratio", _letterbox_current)
 		if _comp_mode > 0:
 			if _comp_spin_spd != 0.0:
 				_comp_spin += delta * _comp_spin_spd
-				_compositor_mat.set_shader_parameter("spin", _comp_spin)
+				_compositor_mat.set_shader_parameter("spin_angle", _comp_spin)
 			if _comp_fade_rate > 0.0:
 				_comp_strength = maxf(0.0, _comp_strength - delta * _comp_fade_rate)
 				_compositor_mat.set_shader_parameter("strength", _comp_strength * settings.effective_shake())
@@ -201,10 +213,8 @@ func hit_flash(control: Control, color: Color = Color.WHITE) -> void:
 func _to_screen_uv(pos: Vector2) -> Vector2:
 	var vp_sz := get_viewport().get_visible_rect().size
 	if vp_sz.x <= 1.0 or vp_sz.y <= 1.0:
-		return Vector2(0.5, 0.5)
-	if _compositor_mat != null:
-		_compositor_mat.set_shader_parameter("aspect", vp_sz.x / vp_sz.y)
-	return Vector2(clampf(pos.x / vp_sz.x, 0.05, 0.95), clampf(pos.y / vp_sz.y, 0.05, 0.95))
+		return Vector2(0.5, 0.42)
+	return Vector2(clampf(pos.x / vp_sz.x, 0.05, 0.95), clampf(pos.y / vp_sz.y, 0.05, 0.65))
 
 
 func set_compositor_split(target: Vector2, cut_angle: float, strength_val: float,
@@ -216,8 +226,8 @@ func set_compositor_split(target: Vector2, cut_angle: float, strength_val: float
 	_comp_fade_rate = fade_rate
 	_comp_spin_spd = 0.0
 	_compositor_mat.set_shader_parameter("mode", 1)
-	_compositor_mat.set_shader_parameter("target_uv", _to_screen_uv(target))
-	_compositor_mat.set_shader_parameter("cut_angle", cut_angle)
+	_compositor_mat.set_shader_parameter("center_uv", _to_screen_uv(target))
+	_compositor_mat.set_shader_parameter("angle", cut_angle)
 	_compositor_mat.set_shader_parameter("strength", strength_val * settings.effective_shake())
 	_compositor_mat.set_shader_parameter("core_color", core)
 	_compositor_mat.set_shader_parameter("edge_color", edge)
@@ -234,7 +244,7 @@ func set_compositor_blackhole(target: Vector2, strength_val: float, spin_spd: fl
 	_comp_spin_spd = spin_spd
 	_comp_fade_rate = fade_rate
 	_compositor_mat.set_shader_parameter("mode", 2)
-	_compositor_mat.set_shader_parameter("target_uv", _to_screen_uv(target))
+	_compositor_mat.set_shader_parameter("center_uv", _to_screen_uv(target))
 	_compositor_mat.set_shader_parameter("strength", strength_val * settings.effective_shake())
 	_compositor_mat.set_shader_parameter("core_color", core)
 	_compositor_mat.set_shader_parameter("edge_color", edge)
@@ -250,10 +260,60 @@ func set_compositor_spiral_rip(target: Vector2, strength_val: float, spin_spd: f
 	_comp_spin_spd = spin_spd
 	_comp_fade_rate = fade_rate
 	_compositor_mat.set_shader_parameter("mode", 3)
-	_compositor_mat.set_shader_parameter("target_uv", _to_screen_uv(target))
+	_compositor_mat.set_shader_parameter("center_uv", _to_screen_uv(target))
 	_compositor_mat.set_shader_parameter("strength", strength_val * settings.effective_shake())
 	_compositor_mat.set_shader_parameter("core_color", core)
 	_compositor_mat.set_shader_parameter("edge_color", edge)
+
+
+func set_compositor_local_twist(target: Vector2, radius_px: float, spin_dir_val: float,
+		duration: float, core: Color, edge: Color) -> void:
+	if _compositor_mat == null:
+		return
+	_comp_mode = 4
+	_comp_strength = 1.0
+	_comp_spin = 0.0
+	_comp_spin_spd = 4.2 * spin_dir_val
+	_comp_fade_rate = 1.0 / maxf(0.25, duration)
+	_compositor_mat.set_shader_parameter("mode", 4)
+	_compositor_mat.set_shader_parameter("center_uv", _to_screen_uv(target))
+	_compositor_mat.set_shader_parameter("twist_radius", clampf(radius_px / 1080.0, 0.08, 0.45))
+	_compositor_mat.set_shader_parameter("spin_dir", spin_dir_val)
+	_compositor_mat.set_shader_parameter("strength", 1.0 * settings.effective_shake())
+	_compositor_mat.set_shader_parameter("core_color", core)
+	_compositor_mat.set_shader_parameter("edge_color", edge)
+
+
+func set_compositor_multi_rip(target: Vector2, dirs: int, strength_val: float,
+		duration: float, core: Color, edge: Color) -> void:
+	if _compositor_mat == null:
+		return
+	_comp_mode = 5
+	_comp_strength = strength_val
+	_comp_spin = 0.0
+	_comp_spin_spd = 0.0
+	_comp_fade_rate = strength_val / maxf(0.25, duration)
+	_compositor_mat.set_shader_parameter("mode", 5)
+	_compositor_mat.set_shader_parameter("center_uv", _to_screen_uv(target))
+	_compositor_mat.set_shader_parameter("rip_dirs", clampi(dirs, 3, 12))
+	_compositor_mat.set_shader_parameter("strength", strength_val * settings.effective_shake())
+	_compositor_mat.set_shader_parameter("core_color", core)
+	_compositor_mat.set_shader_parameter("edge_color", edge)
+
+
+func trigger_time_freeze(duration_sec: float = 0.9) -> void:
+	_time_freeze_timer = maxf(_time_freeze_timer, duration_sec)
+	if _compositor_mat != null:
+		_compositor_mat.set_shader_parameter("time_freeze_amt", 1.0)
+
+
+func trigger_camera_action(zoom_val: float = 1.0, roll_deg: float = 0.0, speedlines_val: float = 0.0) -> void:
+	if speedlines_val > 0.0:
+		_speedlines_amt = maxf(_speedlines_amt, clampf(speedlines_val, 0.0, 1.0))
+		if _compositor_mat != null:
+			_compositor_mat.set_shader_parameter("speedlines_amt", _speedlines_amt)
+	if absf(zoom_val - 1.0) > 0.02 or absf(roll_deg) > 0.5:
+		shake.add_trauma(0.14)
 
 
 func clear_compositor() -> void:
@@ -266,12 +326,13 @@ func clear_compositor() -> void:
 		_compositor_mat.set_shader_parameter("strength", 0.0)
 
 
-func trigger_impact_frame(duration_sec: float = 0.085) -> void:
+func trigger_impact_frame(duration_sec: float = 0.11) -> void:
 	if settings.reduce_flash:
 		return
-	_impact_timer = maxf(_impact_timer, duration_sec)
+	_impact_dur = maxf(0.06, duration_sec)
+	_impact_timer = maxf(_impact_timer, _impact_dur)
 	if _compositor_mat != null:
-		_compositor_mat.set_shader_parameter("impact_invert", 1.0)
+		_compositor_mat.set_shader_parameter("impact_phase", 0.35)
 
 
 func trigger_chromatic_pulse(strength_val: float = 1.0) -> void:
@@ -312,7 +373,14 @@ func set_vfx_speed(mult: float) -> void:
 		_wuxia_vfx.speed_multiplier = clampf(mult, 0.5, 3.0)
 
 
-## Kích hoạt đúng 1 trong 15 chiêu VFX võ hiệp 1:1 (không chặn luồng).
+## Kích hoạt đích danh 1 trong 65 chiêu VFX từ vfx_skills_v1.json (dùng cho Thủ, Hồi máu, Boss...).
+func play_wuxia_skill_by_id(skill_id: String, origin: Vector2, boss_center: Vector2, is_crit: bool = false) -> Dictionary:
+	if is_instance_valid(_wuxia_vfx):
+		return _wuxia_vfx.start_skill_by_id(skill_id, origin, boss_center, is_crit)
+	return {}
+
+
+## Kích hoạt đúng 1 trong 45 chiêu võ hiệp 1:1 theo Hợp Chiêu × Hệ (không chặn luồng).
 func play_wuxia_skill(combo_id: String, dominant_suit: int, origin: Vector2,
 		boss_center: Vector2, backdrop: Node = null, is_crit: bool = false) -> Dictionary:
 	var info := PRWuxiaVfxLayer.pick_skill_for_combo(combo_id, dominant_suit)

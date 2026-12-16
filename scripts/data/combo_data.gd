@@ -30,93 +30,93 @@ const COMBOS := {
 	"don_kich": {
 		"name": "Đơn Kích", "group": GROUP_KICH_THO,
 		"base_points": 5, "base_mult": 1.0, "requires_six": false,
-		"description": "1 Lá bất kỳ (không kích Hợp Chiêu khác)\n(Ví dụ: 3⚔)",
+		"description": "1 Lá bất kỳ (không kích Hợp Chiêu khác)\n(Ví dụ: 3🗡)",
 	},
 	"song_kich": {
 		"name": "Song Kích", "group": GROUP_KICH_THO,
 		"base_points": 10, "base_mult": 1.2, "requires_six": false,
-		"description": "2 Lá cùng Thức\n(Ví dụ: 2⚔    2✊)",
+		"description": "2 Lá cùng Thức\n(Ví dụ: 2🗡    2✊)",
 	},
 	"song_kich_hop": {
 		"name": "Song Kích Hợp", "group": GROUP_KICH_THO,
 		"base_points": 18, "base_mult": 1.6, "requires_six": false,
-		"description": "2 Lá cùng Thức\n2 Lá cùng Thức khác\n(Ví dụ: 2⚔   2✊    |    4⚔   4✦)",
+		"description": "2 Lá cùng Thức\n2 Lá cùng Thức khác\n(Ví dụ: 2🗡   2✊    |    4🗡   4✦)",
 	},
 	"tam_kich_lien_hop": {
 		"name": "Tam Kích Liên Hợp", "group": GROUP_KICH_THO,
 		"base_points": 45, "base_mult": 2.8, "requires_six": true,
-		"description": "2 Lá cùng Thức\n2 Lá cùng Thức khác\n2 Lá cùng Thức khác nữa\n(Ví dụ: 1⚔  1✊   |   3⚔  3✦   |   5✊  5✦)",
+		"description": "2 Lá cùng Thức\n2 Lá cùng Thức khác\n2 Lá cùng Thức khác nữa\n(Ví dụ: 1🗡  1✊   |   3🗡  3✦   |   5✊  5✦)",
 	},
 
 	# --- Liên Kích Khai Diệp (Thức liên tiếp) ---
 	"tu_lien_thuc": {
 		"name": "Tứ Liên Thức", "group": GROUP_LIEN_KICH,
 		"base_points": 16, "base_mult": 1.5, "requires_six": false,
-		"description": "4 Lá có Thức liên tiếp\n(Ví dụ: 1⚔    2✊    3✦    4⚔)",
+		"description": "4 Lá có Thức liên tiếp\n(Ví dụ: 1🗡    2✊    3✦    4🗡)",
 	},
 	"ngu_lien_thuc": {
 		"name": "Ngũ Liên Thức", "group": GROUP_LIEN_KICH,
 		"base_points": 30, "base_mult": 2.2, "requires_six": false,
-		"description": "5 Lá có Thức liên tiếp từ 1 đến 5\n(Ví dụ: 1⚔    2✊    3✦    4⚔    5✊)",
+		"description": "5 Lá có Thức liên tiếp từ 1 đến 5\n(Ví dụ: 1🗡    2✊    3✦    4🗡    5✊)",
 	},
 
 	# --- Bách Hoa Tụ Hợp (nhiều lá cùng Thức) ---
 	"tam_hoa_tu_dinh": {
 		"name": "Tam Hoa Tụ Đỉnh", "group": GROUP_BACH_HOA,
 		"base_points": 22, "base_mult": 1.8, "requires_six": false,
-		"description": "3 Lá cùng Thức\n(Ví dụ: 3⚔    3✊    3✦)",
+		"description": "3 Lá cùng Thức\n(Ví dụ: 3🗡    3✊    3✦)",
 	},
 	"tam_hoa_song_dinh": {
 		"name": "Tam Hoa Song Đỉnh", "group": GROUP_BACH_HOA,
 		"base_points": 50, "base_mult": 3.0, "requires_six": false,
-		"description": "3 Lá cùng Thức\n2 Lá cùng Thức khác\n(Ví dụ: 3⚔   3✊   3✦    |    5⚔   5✊)",
+		"description": "3 Lá cùng Thức\n2 Lá cùng Thức khác\n(Ví dụ: 3🗡   3✊   3✦    |    5🗡   5✊)",
 	},
 	"tu_hoa_hop_tu": {
 		"name": "Tứ Hoa Hợp Tụ", "group": GROUP_BACH_HOA,
 		"base_points": 80, "base_mult": 4.0, "requires_six": false,
-		"description": "4 Lá cùng Thức\n(Ví dụ: 4⚔    4✊    4✦    4⚔)",
+		"description": "4 Lá cùng Thức\n(Ví dụ: 4🗡    4✊    4✦    4🗡)",
 	},
 	"ngu_hoa_bach_hop": {
 		"name": "Ngũ Hoa Bách Hợp", "group": GROUP_BACH_HOA,
 		"base_points": 140, "base_mult": 5.5, "requires_six": false,
-		"description": "5 Lá cùng Thức\n(Ví dụ: 5⚔    5✊    5✦    5⚔    5✊)",
+		"description": "5 Lá cùng Thức\n(Ví dụ: 5🗡    5✊    5✦    5🗡    5✊)",
 	},
 	"tam_hoa_song_linh": {
 		"name": "Tam Hoa Song Linh", "group": GROUP_BACH_HOA,
 		"base_points": 110, "base_mult": 5.0, "requires_six": true,
-		"description": "3 Lá cùng Thức\n3 Lá cùng Thức khác\n(Ví dụ: 2⚔  2✊  2✦    |    5⚔  5✊  5✦)",
+		"description": "3 Lá cùng Thức\n3 Lá cùng Thức khác\n(Ví dụ: 2🗡  2✊  2✦    |    5🗡  5✊  5✦)",
 	},
 	"hoa_hop_song_tu": {
 		"name": "Hoa Hợp Song Tụ", "group": GROUP_BACH_HOA,
 		"base_points": 120, "base_mult": 5.2, "requires_six": true,
-		"description": "4 Lá cùng Thức\n2 Lá cùng Thức khác\n(Ví dụ: 3⚔  3✊  3✦  3⚔    |    5✊  5✦)",
+		"description": "4 Lá cùng Thức\n2 Lá cùng Thức khác\n(Ví dụ: 3🗡  3✊  3✦  3🗡    |    5✊  5✦)",
 	},
 	"van_hoa_phan_thien": {
 		"name": "Vạn Hoa Phần Thiên", "group": GROUP_BACH_HOA,
 		"base_points": 220, "base_mult": 7.0, "requires_six": true,
-		"description": "6 Lá cùng Thức\n(Ví dụ: 5⚔  5✊  5✦  5⚔  5✊  5✦)",
+		"description": "6 Lá cùng Thức\n(Ví dụ: 5🗡  5✊  5✦  5🗡  5✊  5✦)",
 	},
 
 	# --- Linh Khí Quy Nguyên (cùng vũ khí) ---
 	"tu_tuong_binh_nguyen": {
 		"name": "Tứ Tượng Bình Nguyên", "group": GROUP_LINH_KHI,
 		"base_points": 35, "base_mult": 2.4, "requires_six": false,
-		"description": "4 Lá cùng Vũ khí\n(Ví dụ: 1⚔    2⚔    4⚔    5⚔)",
+		"description": "4 Lá cùng Vũ khí\n(Ví dụ: 1🗡    2🗡    4🗡    5🗡)",
 	},
 	"ngu_khi_trieu_nguyen": {
 		"name": "Ngũ Khí Triều Nguyên", "group": GROUP_LINH_KHI,
 		"base_points": 70, "base_mult": 3.5, "requires_six": false,
-		"description": "5 Lá cùng Vũ khí\n(Ví dụ: 1⚔    2⚔    4⚔    4⚔    5⚔)",
+		"description": "5 Lá cùng Vũ khí\n(Ví dụ: 1🗡    2🗡    4🗡    4🗡    5🗡)",
 	},
 	"hon_nguyen_diet_the": {
 		"name": "Hỗn Nguyên Diệt Thế", "group": GROUP_LINH_KHI,
 		"base_points": 130, "base_mult": 5.2, "requires_six": false,
-		"description": "5 Lá cùng Vũ khí, đủ Thức 1 đến 5\n(Ví dụ: 1⚔    2⚔    3⚔    4⚔    5⚔)",
+		"description": "5 Lá cùng Vũ khí, đủ Thức 1 đến 5\n(Ví dụ: 1🗡    2🗡    3🗡    4🗡    5🗡)",
 	},
 	"luc_dao_thien_nguyen": {
 		"name": "Lục Đạo Thiên Nguyên", "group": GROUP_LINH_KHI,
 		"base_points": 250, "base_mult": 8.0, "requires_six": true,
-		"description": "6 Lá cùng Vũ khí\n(Ví dụ: 6 lá đều ⚔)",
+		"description": "6 Lá cùng Vũ khí\n(Ví dụ: 6 lá đều 🗡)",
 	},
 	"luc_nguyen_thon_thien": {
 		"name": "Lục Nguyên Thôn Thiên", "group": GROUP_LINH_KHI,

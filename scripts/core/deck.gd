@@ -26,7 +26,7 @@ const MAX_DECK_SIZE := 25
 const MAX_THAN_THONG := 2
 const STAR_BONUS_PER_TIER := 10  # Mỗi sao cộng +10 Công kích (0★=+0, 1★=+10, 2★=+20, 3★=+30, 4★=+40, 5★=+50)
 
-const SUIT_SYMBOLS := ["⚔", "✊", "✦"]
+const SUIT_SYMBOLS := ["🗡", "✊", "✦"]
 const SUIT_NAMES := ["Kiếm", "Quyền", "Ám Khí"]
 const SUIT_KEYS := ["kiem", "quyen", "am_khi"]
 ## Màu mực trung tính thấp cho 3 vũ khí (không trùng 5 tier Trắng/Xanh lá/Tím/Vàng/7 màu).

@@ -84,15 +84,18 @@ func set_bus_slider(bus_name: String, slider01: float) -> void:
 
 
 func play_sfx(sfx_name: String, bus_name: String = "SFX",
-		volume_db: float = -8.0) -> void:
+		volume_db: float = -8.0, pitch_override: float = -1.0) -> void:
 	if _players.is_empty() or not _streams.has(sfx_name):
 		return
 	var player := _players[_cursor]
 	_cursor = (_cursor + 1) % _players.size()
 	player.stream = _streams[sfx_name]
 	player.bus = bus_name
-	player.volume_db = volume_db + randf_range(-1.5, 1.5)
-	player.pitch_scale = randf_range(0.94, 1.06)
+	player.volume_db = volume_db + randf_range(-1.2, 1.2)
+	if pitch_override > 0.0:
+		player.pitch_scale = clampf(pitch_override * randf_range(0.95, 1.05), 0.65, 1.85)
+	else:
+		player.pitch_scale = randf_range(0.94, 1.06)
 	player.play()
 
 
@@ -135,21 +138,7 @@ func set_music_intensity(intensity: float, fade_seconds: float = 1.2) -> void:
 # every stream with licensed/original assets without touching call sites.
 
 func _build_streams() -> void:
-	_streams["ui_hover"] = _tone(880.0, 0.05, 0.18, "sine")
-	_streams["ui_click"] = _tone(620.0, 0.08, 0.30, "triangle")
-	_streams["card_select"] = _tone(740.0, 0.07, 0.28, "triangle")
-	_streams["card_flip"] = _noise_burst(0.12, 0.22)
-	_streams["slash"] = _noise_burst(0.18, 0.42)
-	_streams["hit"] = _tone(150.0, 0.16, 0.55, "sine")
-	_streams["crit"] = _tone(1180.0, 0.22, 0.45, "saw_soft")
-	_streams["shield"] = _tone(520.0, 0.20, 0.35, "sine")
-	_streams["coin"] = _tone(1320.0, 0.14, 0.32, "sine")
-	_streams["heal"] = _tone(660.0, 0.35, 0.30, "sine")
-	_streams["hoa"] = _noise_burst(0.30, 0.36)
-	_streams["bang"] = _tone(1560.0, 0.25, 0.28, "sine")
-	_streams["loi"] = _noise_burst(0.22, 0.45)
-	_streams["tam_hop"] = _tone(990.0, 0.45, 0.42, "triangle")
-	_streams["reward"] = _tone(880.0, 0.40, 0.36, "triangle")
+	_streams = PRWuxiaSfxSynth.build_all()
 	_streams["music_base"] = _music_loop(false)
 	_streams["music_combat"] = _music_loop(true)
 	_streams["ambience"] = _ambience_loop()

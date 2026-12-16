@@ -62,6 +62,7 @@ var _than_vat_label: Label
 var _linh_hon_label: Label
 var _mastery_exp_bar: ProgressBar
 var _mastery_exp_text: Label
+var _mastery_level_badge: Label
 var _mastery_level_icons: HBoxContainer
 var _mastery_button: Button
 var _mastery_btn_icons: HBoxContainer
@@ -83,6 +84,10 @@ var _enemy_hp: ProgressBar
 var _enemy_hp_text: Label
 var _enemy_shield_label: Label
 var _intent_label: Label
+var _intent_button: Button
+var _intent_detail_title := ""
+var _intent_detail_body := ""
+var _map_button: Button
 var _preview_box: HBoxContainer
 var _hand_box: HBoxContainer
 var _draw_button: Button
@@ -266,6 +271,7 @@ func _load_ui_textures() -> void:
 		"btn_star": "res://assets/art/ui/buttons/btn_star.png",
 		"btn_thang_tien_green": "res://assets/art/ui/buttons/btn_thang_tien_green.png",
 		"hero_chibi": "res://assets/art/characters/hero_chibi_swordsman.png",
+		"hero_avatar_logo": "res://assets/art/ui/hud/hero_avatar_logo.png",
 		"hud_hero_bar": "res://assets/art/ui/hud/hero_hud_avatar_bar_empty.png",
 	}
 	for key in ui_paths.keys():
@@ -377,48 +383,99 @@ func _build_ui() -> void:
 
 	var hud_root := Control.new()
 	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(hud_root, 14, 6, 380, 150)
-	if _ui_textures.has("hud_hero_bar"):
-		var hud_bg := _icon_rect(_ui_textures["hud_hero_bar"], Vector2(380, 150))
-		hud_bg.position = Vector2.ZERO
-		hud_root.add_child(hud_bg)
+	_place(hud_root, 12, 8, 420, 122)
 
-	# Thanh HP người chơi nằm TRÊN ống EXP trong khung HUD góc trái trên.
+	# Nền tròn tối lọt lòng Avatar (trái) & Level kinh nghiệm (phải) đặt DƯỚI khung HUD.
+	var av_bg := Panel.new()
+	av_bg.position = Vector2(20, 21)
+	av_bg.size = Vector2(84, 84)
+	av_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var av_st := StyleBoxFlat.new()
+	av_st.bg_color = Color(0.08, 0.12, 0.14, 0.94)
+	av_st.set_corner_radius_all(42)
+	av_bg.add_theme_stylebox_override("panel", av_st)
+	hud_root.add_child(av_bg)
+	if _ui_textures.has("hero_avatar_logo"):
+		var av_pic := _icon_rect(_ui_textures["hero_avatar_logo"], Vector2(82, 82))
+		av_pic.position = Vector2(21, 22)
+		hud_root.add_child(av_pic)
+	elif _ui_textures.has("hero_chibi"):
+		var av_pic := _icon_rect(_ui_textures["hero_chibi"], Vector2(68, 68))
+		av_pic.position = Vector2(28, 29)
+		hud_root.add_child(av_pic)
+
+	var lv_bg := Panel.new()
+	lv_bg.position = Vector2(368, 41)
+	lv_bg.size = Vector2(44, 44)
+	lv_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lv_st := StyleBoxFlat.new()
+	lv_st.bg_color = Color(0.09, 0.11, 0.15, 0.96)
+	lv_st.set_corner_radius_all(22)
+	lv_bg.add_theme_stylebox_override("panel", lv_st)
+	hud_root.add_child(lv_bg)
+
+	# Thanh HP người chơi nằm TRÊN ống EXP, lọt khít rãnh trên của khung HUD 002 (1).
 	_player_hp = ProgressBar.new()
-	_player_hp.position = Vector2(181, 44)
-	_player_hp.size = Vector2(162, 17)
+	_player_hp.position = Vector2(110, 29)
+	_player_hp.size = Vector2(254, 28)
 	_player_hp.show_percentage = false
 	_player_hp.add_theme_stylebox_override("background", hp_bg)
 	_player_hp.add_theme_stylebox_override("fill", player_hp_fill)
 	hud_root.add_child(_player_hp)
-	_player_hp_text = _label("", 12, Color(1, 1, 1))
-	_player_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_player_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_player_hp_text.position = Vector2(181, 43)
-	_player_hp_text.size = Vector2(162, 18)
-	_player_hp_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud_root.add_child(_player_hp_text)
 
-	# Thanh EXP Tinh Thông nằm ngay DƯỚI ống HP trong khung HUD.
+	# Thanh EXP Tinh Thông nằm DƯỚI ống HP, lọt khít rãnh dưới của khung HUD 002 (1).
 	_mastery_exp_bar = ProgressBar.new()
-	_mastery_exp_bar.position = Vector2(181, 64)
-	_mastery_exp_bar.size = Vector2(154, 16)
+	_mastery_exp_bar.position = Vector2(113, 68)
+	_mastery_exp_bar.size = Vector2(250, 24)
 	_mastery_exp_bar.show_percentage = false
 	_attach_hover_tooltip(_mastery_exp_bar, "✦ Tinh Thông Võ Học",
 		"Đầy ống EXP chọn 1 lá bài thăng tiến (tối đa cấp 10).", "Kinh nghiệm nâng cấp", "", "right")
 	_mastery_exp_bar.add_theme_stylebox_override("background", exp_bg)
 	_mastery_exp_bar.add_theme_stylebox_override("fill", exp_fill)
 	hud_root.add_child(_mastery_exp_bar)
-	_mastery_exp_text = _label("Cấp 0 · 0/100", 11, Color(0.98, 0.98, 0.96))
+
+	# Khung HUD đồng-trúc đè lên trên mép thanh HP/EXP & 2 vòng tròn để che gọn góc vuông.
+	if _ui_textures.has("hud_hero_bar"):
+		var hud_bg := _icon_rect(_ui_textures["hud_hero_bar"], Vector2(420, 122))
+		hud_bg.position = Vector2.ZERO
+		hud_root.add_child(hud_bg)
+
+	_player_hp_text = _label("", 13, Color(1, 1, 1))
+	_player_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_player_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_player_hp_text.position = Vector2(110, 29)
+	_player_hp_text.size = Vector2(254, 27)
+	_player_hp_text.add_theme_constant_override("outline_size", 3)
+	_player_hp_text.add_theme_color_override("font_outline_color", Color(0.04, 0.08, 0.06, 0.92))
+	_player_hp_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_root.add_child(_player_hp_text)
+
+	_mastery_exp_text = _label("0 / 100", 12, Color(0.98, 0.98, 0.96))
 	_mastery_exp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_mastery_exp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_mastery_exp_text.position = Vector2(181, 63)
-	_mastery_exp_text.size = Vector2(154, 17)
+	_mastery_exp_text.position = Vector2(113, 68)
+	_mastery_exp_text.size = Vector2(250, 23)
+	_mastery_exp_text.add_theme_constant_override("outline_size", 3)
+	_mastery_exp_text.add_theme_color_override("font_outline_color", Color(0.05, 0.08, 0.14, 0.92))
 	_mastery_exp_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_root.add_child(_mastery_exp_text)
 
-	# Giáp + dấu + lớn Thăng tiến đặt thẳng hàng theo cùng 1 trục dọc x = 400 bên phải cụm HUD.
-	_player_shield_label = _place(_label("", 20), 400, 40, 120, 26)
+	# Ô tròn bên phải của khung HUD: hiển thị trực tiếp Level Tinh Thông Võ Học.
+	_mastery_level_badge = _label("0", 19, Color(1.0, 0.90, 0.48))
+	_mastery_level_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mastery_level_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_mastery_level_badge.position = Vector2(368, 41)
+	_mastery_level_badge.size = Vector2(44, 44)
+	_mastery_level_badge.add_theme_constant_override("outline_size", 4)
+	_mastery_level_badge.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.02, 0.95))
+	_mastery_level_badge.mouse_filter = Control.MOUSE_FILTER_PASS
+	_attach_hover_tooltip(_mastery_level_badge, "✦ Cấp Tinh Thông Võ Học",
+		"Cấp hiện tại của nhân vật (tối đa cấp 10). Mỗi cấp mở khóa điểm Thăng Tiến nâng cấp lá bài.",
+		"Cấp độ kinh nghiệm", "", "right")
+	hud_root.add_child(_mastery_level_badge)
+
+	# Giáp + dấu + lớn Thăng tiến đặt thẳng hàng theo cùng 1 trục dọc x = 442 bên phải cụm HUD.
+	_player_shield_label = _place(_label("", 20), 442, 34, 120, 26)
 	_mastery_level_icons = HBoxContainer.new()  # Giữ ref ẩn (không vẽ dấu + thừa khi chưa lên cấp)
 	_mastery_level_icons.visible = false
 	_mastery_button = Button.new()
@@ -444,7 +501,7 @@ func _build_ui() -> void:
 	mbtn_hbox.add_child(_mastery_btn_icons)
 	mbtn_hbox.add_child(_mastery_btn_label)
 	_mastery_button.add_child(mbtn_hbox)
-	_place(_mastery_button, 400, 66, 92, 34)
+	_place(_mastery_button, 442, 62, 92, 34)
 
 	# Dòng 2 góc trái trên: Vàng | Thần vật | Linh hồn (icon + số, tách bạch rõ ràng với ô vật phẩm).
 	_resource_box = HBoxContainer.new()
@@ -490,29 +547,26 @@ func _build_ui() -> void:
 	lh_box.add_child(_linh_hon_label)
 	_attach_hover_tooltip(lh_box, "Linh hồn", "Tài nguyên vĩnh viễn nâng cấp ngoài game kiểu roguelite.", "Tài nguyên ngoài trận", "", "bottom")
 	_resource_box.add_child(lh_box)
-	_place(_resource_box, 174, 108, 420, 32)
+	_place(_resource_box, 126, 128, 420, 32)
 
 	# Dòng 3 góc trái trên: ô vật phẩm sử dụng đặt gọn bên dưới cụm Avatar + HUD.
 	_consumable_box = HBoxContainer.new()
 	_consumable_box.add_theme_constant_override("separation", 10)
 	_place(_consumable_box, 24, 162, 300, 66)
 
-	# Hàng trên giữa & phải: icon Bản đồ + tên Ải, lượt, bánh răng, dấu ? Võ Học Toàn Thư.
-	var stage_box := HBoxContainer.new()
-	stage_box.add_theme_constant_override("separation", 10)
-	stage_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	var map_icon_button := _button("🗺", "Bản đồ Màn 1 (9 nút): bấm để xem và chọn tuyến đường.", 26)
-	map_icon_button.custom_minimum_size = Vector2(52, 44)
-	map_icon_button.pressed.connect(func() -> void:
+	# Hàng trên: Bản đồ gọn (1 icon + "Ải 1"), Máu quái kéo dài ở giữa trên (chia 4 vạch 25% + ghi tên quái vào ống máu), Lượt.
+	_map_button = _button("🗺 Ải 1", "Bản đồ Màn 1 (9 nút): bấm để xem và chọn tuyến đường.", 20)
+	_map_button.custom_minimum_size = Vector2(124, 42)
+	_place(_map_button, 488, 20, 124, 42)
+	_map_button.pressed.connect(func() -> void:
 		_refresh_map()
 		_map_panel.visible = not _map_panel.visible)
-	stage_box.add_child(map_icon_button)
-	_map_label = _label("", 26)
-	_map_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	stage_box.add_child(_map_label)
-	_place(stage_box, 660, 20, 620, 48)
+	_map_label = _label("", 18)
+	_map_label.visible = false
 
-	_turn_label = _place(_label("", 26), 1370, 22, 150, 44)
+	_turn_label = _place(_label("", 22, Color(0.95, 0.96, 0.90)), 1426, 22, 120, 40)
+	_turn_label.add_theme_constant_override("outline_size", 3)
+	_turn_label.add_theme_color_override("font_outline_color", Color(0.03, 0.08, 0.07, 0.95))
 	# Thứ tự 3 nút góc phải trên: Hợp Chiêu - ? - ⚙, dàn chính xác N1560 đến mép phải P1860 (300px = bằng Bảng Hợp Chiêu).
 	_combo_toggle_button = _button("📜 Hợp Chiêu", "Bật / tắt hiển thị Bảng Hợp Chiêu.", 17)
 	_combo_toggle_button.custom_minimum_size = Vector2(188, 46)
@@ -578,14 +632,13 @@ func _build_ui() -> void:
 	_stone_count_label.size = Vector2(168, 22)
 	stone_container.add_child(_stone_count_label)
 
-	# Nhân vật người chơi: Model Mèo Kiếm Sĩ Rừng Trúc Chibi (đội Nón Lá, tự đổi vũ khí Kiếm/Quyền/Ám Khí theo chiêu).
+	# Nhân vật người chơi: Model Mèo Kiếm Sĩ Rừng Trúc Chibi (tạm ẩn tên nhân vật phía trên đầu).
 	_cat_label = _place(_label("", 34), 340, 324, 250, 242)
 	_cat_label.clip_contents = false
 	_hero_view = PRChibiCatHero.new()
 	_hero_view.position = Vector2.ZERO
 	_hero_view.size = Vector2(250, 242)
 	_cat_label.add_child(_hero_view)
-	_place(_label(state.player_name, 24, Color(0.92, 0.98, 0.94)), 380, 294, 220, 30)
 
 	# Quái / Boss Chibi đứng trên mặt đất bên phải đối diện Mèo Kiếm Sĩ (port 1:1 từ HTML Workbench).
 	_enemy_label = _place(_label("", 34), 1100, 336, 320, 250)
@@ -595,25 +648,60 @@ func _build_ui() -> void:
 	_boss_view.position = Vector2.ZERO
 	_boss_view.size = Vector2(320, 250)
 	_enemy_label.add_child(_boss_view)
-	_enemy_name = _place(_label("", 26, Color(0.98, 0.94, 0.86)), 1080, 254, 360, 34)
+	_enemy_name = _label("", 22, Color(0.98, 0.94, 0.86))
+	_enemy_name.visible = false
+
+	# Thanh máu quái dời thẳng lên trên cùng giữa (vị trí bản đồ cũ), kéo dài 680px, chia 4 đoạn 25% bằng vạch mờ & ghi tên quái vào trong.
 	_enemy_hp = ProgressBar.new()
-	_enemy_hp.custom_minimum_size = Vector2(360, 25)
+	_enemy_hp.custom_minimum_size = Vector2(680, 36)
 	_enemy_hp.show_percentage = false
 	_enemy_hp.add_theme_stylebox_override("background", hp_bg.duplicate())
 	_enemy_hp.add_theme_stylebox_override("fill", enemy_hp_fill)
-	_place(_enemy_hp, 1080, 294, 360, 25)
-	_enemy_hp_text = _place(_label("", 16, Color(1, 1, 1)), 1080, 295, 360, 23)
+	_place(_enemy_hp, 634, 23, 680, 36)
+	for q_i in [1, 2, 3]:
+		var tick := ColorRect.new()
+		tick.color = Color(1.0, 1.0, 1.0, 0.34)
+		tick.position = Vector2(680.0 * 0.25 * float(q_i) - 1.0, 2.0)
+		tick.size = Vector2(2.0, 32.0)
+		tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_enemy_hp.add_child(tick)
+	_enemy_hp_text = _place(_label("", 18, Color(1, 1, 1)), 634, 23, 680, 36)
 	_enemy_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_enemy_hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_enemy_shield_label = _place(_label("", 22, Color(0.75, 0.92, 1.0)), 1448, 292, 104, 28)
-	_intent_label = _place(_label("", 20, Color(1.0, 0.86, 0.62)), 1080, 322, 460, 52)
+	_enemy_hp_text.add_theme_constant_override("outline_size", 3)
+	_enemy_hp_text.add_theme_color_override("font_outline_color", Color(0.06, 0.02, 0.02, 0.92))
+	_enemy_hp_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_enemy_shield_label = _place(_label("", 22, Color(0.75, 0.92, 1.0)), 1322, 26, 98, 30)
+	_enemy_shield_label.add_theme_constant_override("outline_size", 3)
+	_enemy_shield_label.add_theme_color_override("font_outline_color", Color(0.03, 0.08, 0.12, 0.92))
+
+	# Đòn sắp tới gọn trên đầu quái (vd: "⚔ 64"); rê chuột hoặc bấm vào hiện tooltip thông tin đầy đủ.
+	_intent_button = Button.new()
+	_intent_button.flat = true
+	_intent_button.focus_mode = Control.FOCUS_NONE
+	_intent_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_place(_intent_button, 1140, 290, 240, 44)
+	_intent_label = _label("", 26, Color(1.0, 0.86, 0.54))
+	_intent_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_intent_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intent_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_intent_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_intent_label.add_theme_constant_override("outline_size", 5)
+	_intent_label.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.95))
+	_intent_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_intent_button.add_child(_intent_label)
+	var show_intent_tip := func() -> void:
+		if _intent_detail_body != "":
+			_show_unified_tooltip(_intent_detail_title, "Ý định kẻ địch lượt này", "", _intent_detail_body, _intent_button, "left", null, Color(1.0, 0.72, 0.42))
+	_intent_button.mouse_entered.connect(show_intent_tip)
+	_intent_button.mouse_exited.connect(_hide_combo_tooltip)
+	_intent_button.pressed.connect(show_intent_tip)
 
 	_build_combo_table()
 	_preview_box = HBoxContainer.new()
 	_preview_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	_preview_box.add_theme_constant_override("separation", 16)
-	_place(_preview_box, 420, 548, 1040, 58)
+	_preview_box.add_theme_constant_override("separation", 18)
+	_place(_preview_box, 380, 532, 1120, 84)
 
 	# Tay bài giữa dưới (thẳng hàng 234x358 hạ thấp 30px; xòe quạt 254x388 đè 20% kiểu cầm bài thật).
 	_hand_box = HBoxContainer.new()
@@ -1237,8 +1325,10 @@ func _build_settings_panel() -> void:
 func _refresh() -> void:
 	_mastery_exp_bar.max_value = state.current_exp_requirement()
 	_mastery_exp_bar.value = state.mastery_exp
-	_mastery_exp_text.text = "Cấp %d · %d/%d" % [
-		state.mastery_level, state.mastery_exp, state.current_exp_requirement()]
+	_mastery_exp_text.text = "%d / %d" % [
+		state.mastery_exp, state.current_exp_requirement()]
+	if is_instance_valid(_mastery_level_badge):
+		_mastery_level_badge.text = "%d" % state.mastery_level
 	# Dấu + lớn trên trục dọc icon Giáp CHỈ hiện khi đã lên cấp có điểm Thăng tiến (chưa lên thì ẩn hoàn toàn).
 	_mastery_button.visible = state.pending_mastery_points > 0
 	_mastery_button.modulate = Color(1.0, 1.0, 1.0, 1.0) if _is_outside_combat() else Color(0.82, 0.92, 0.82, 0.92)
@@ -1253,7 +1343,8 @@ func _refresh() -> void:
 	_gold_label.text = "%d" % state.gold if _ui_textures.has("res_gold") else "🪙 %d" % state.gold
 	_than_vat_label.text = "%d" % state.than_vat if _ui_textures.has("res_than_vat") else "💎 %d" % state.than_vat
 	_linh_hon_label.text = "%d" % state.linh_hon if _ui_textures.has("res_linh_hon") else "🔮 %d" % state.linh_hon
-	_map_label.text = "Ải %d - Rừng rậm u mê" % (state.map_column + 1)
+	if is_instance_valid(_map_button):
+		_map_button.text = "🗺 Ải %d" % (state.map_column + 1)
 	_turn_label.text = "Lượt %d" % state.turn_number
 	_player_hp.max_value = state.max_hp
 	_player_hp.value = state.hp
@@ -1263,22 +1354,41 @@ func _refresh() -> void:
 	if p_shield > 0:
 		_player_shield_label.text = "🛡 %d" % p_shield
 		_player_shield_label.tooltip_text = "Giáp = tổng Công lá giữ lại ×%.0f (tồn tại 1 lượt)." % state.shield_multiplier
-	_enemy_name.text = String(state.enemy.get("name", ""))
+	var e_name := String(state.enemy.get("name", ""))
+	_enemy_name.text = e_name
 	_enemy_hp.max_value = int(state.enemy.get("max_hp", 1))
 	_enemy_hp.value = state.enemy_hp
-	_enemy_hp_text.text = "%d / %d" % [state.enemy_hp, int(state.enemy.get("max_hp", 1))]
+	_enemy_hp_text.text = "%s  ·  %d / %d" % [e_name, state.enemy_hp, int(state.enemy.get("max_hp", 1))]
 	var e_shield := PRStatusEffects.shield_total(state.enemy_shield_layers)
 	_enemy_shield_label.visible = e_shield > 0
 	if e_shield > 0:
 		_enemy_shield_label.text = "🛡 %d" % e_shield
 	var intent: Array = state.enemy.get("intent", [])
 	if not intent.is_empty():
-		var intent_txt := PREnemies.intent_label(
-			intent[state.enemy_intent_index % intent.size()])
+		var cur_step: Dictionary = intent[state.enemy_intent_index % intent.size()]
+		var full_intent := PREnemies.intent_label(cur_step)
+		var kind := String(cur_step.get("kind", "attack"))
+		var amt := int(cur_step.get("amount", 0))
+		var short_txt := ""
+		if kind == "attack":
+			short_txt = "⚔ %d" % amt
+			_intent_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.48))
+		elif kind == "shield":
+			short_txt = "🛡 +%d" % amt
+			_intent_label.add_theme_color_override("font_color", Color(0.62, 0.90, 1.0))
+		elif kind == "heal":
+			short_txt = "💚 +%d" % amt
+			_intent_label.add_theme_color_override("font_color", Color(0.56, 0.96, 0.64))
+		else:
+			short_txt = "✦ %d" % amt
+			_intent_label.add_theme_color_override("font_color", Color(0.95, 0.82, 1.0))
 		if state.boss_locked_combo_id != "":
 			var locked_name := String(PRComboData.get_combo(state.boss_locked_combo_id).get("name", state.boss_locked_combo_id))
-			intent_txt += "\n🔒 Khóa lượt này: %s" % locked_name
-		_intent_label.text = intent_txt
+			short_txt += "  🔒"
+			full_intent += "\n🔒 Khóa lượt này: %s" % locked_name
+		_intent_label.text = short_txt
+		_intent_detail_title = e_name
+		_intent_detail_body = full_intent
 	_draw_button.text = "▭+%d" % state.draw_pile.size()
 	_discard_button.text = "▭✕%d" % state.discard_pile.size()
 	_redraw_label.text = "Đổi bài\n%d/%d" % [state.redraws_left, state.redraw_cap]
@@ -1452,26 +1562,31 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 	var icon_font := int(round((42.0 if _fan_hand_layout else 38.0) * sz_scale))
 	var base_corner_x := (30.0 if _fan_hand_layout else 26.0) * sz_scale
 	var base_corner_y := (42.0 if _fan_hand_layout else 38.0) * sz_scale
-	var corner_x := base_corner_x - 15.0 * sz_scale
+	var corner_x := base_corner_x - 5.0 * sz_scale
 	var corner_y := base_corner_y - 15.0 * sz_scale
 	if rank_val != 0:
+		var num_w := 42.0 * sz_scale
+		var num_h := 56.0 * sz_scale
 		var num_lbl := _label(str(rank_val), num_font, suit_ink)
-		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		num_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		num_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		num_lbl.position = Vector2(corner_x, corner_y)
-		num_lbl.size = Vector2(64.0 * sz_scale, 60.0 * sz_scale)
+		num_lbl.size = Vector2(num_w, num_h)
 		num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_root.add_child(num_lbl)
 		var suit_tex_key := "suit_%d" % suit_val
+		var suit_shrink := 0.90 if suit_val == 2 else 1.0
 		if _ui_textures.has(suit_tex_key):
-			var ic_sz := (40.0 if _fan_hand_layout else 36.0) * sz_scale
+			var ic_sz := (40.0 if _fan_hand_layout else 36.0) * sz_scale * 0.85 * suit_shrink
 			var suit_rect := _icon_rect(_ui_textures[suit_tex_key], Vector2(ic_sz, ic_sz))
-			suit_rect.position = Vector2(corner_x + (64.0 * sz_scale - ic_sz) * 0.5, corner_y + (56.0 if _fan_hand_layout else 50.0) * sz_scale)
+			suit_rect.position = Vector2(corner_x + num_w - 4.0 * sz_scale, corner_y + (num_h - ic_sz) * 0.5 + 2.0 * sz_scale)
 			card_root.add_child(suit_rect)
 		else:
 			var icon_lbl := _label(weapon_sym, icon_font, suit_ink)
-			icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			icon_lbl.position = Vector2(corner_x, corner_y + (56.0 if _fan_hand_layout else 50.0) * sz_scale)
-			icon_lbl.size = Vector2(64.0 * sz_scale, 50.0 * sz_scale)
+			icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			icon_lbl.position = Vector2(corner_x + num_w - 4.0 * sz_scale, corner_y)
+			icon_lbl.size = Vector2(44.0 * sz_scale, num_h)
 			icon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card_root.add_child(icon_lbl)
 
@@ -1577,11 +1692,11 @@ func _build_card_slot(i: int, card: Dictionary, is_sel: bool,
 ## Bố trí icon trong lòng lá bài theo chuẩn lá bài tây (Thức 1..5) và icon cực to ở giữa cho Thần Thông.
 func _add_card_center_pips(card_root: Control, rank_val: int, suit_val: int,
 		suit_ink: Color, card_size: Vector2, wild_power: int = 10) -> void:
-	# Vùng an toàn ở lòng giữa lá bài (né khung sao trên, góc số trái trên và viền dưới).
+	# Vùng an toàn căn chính giữa tâm dọc (0.25..0.75 -> tâm đúng 0.50) của lá bài.
 	var area_x := card_size.x * 0.19
-	var area_y := card_size.y * 0.34
+	var area_y := card_size.y * 0.25
 	var area_w := card_size.x * 0.62
-	var area_h := card_size.y * 0.48
+	var area_h := card_size.y * 0.50
 
 	if rank_val == 0:
 		# Riêng lá Thần Thông Ultimate: hiển thị thẳng tổng Công (10, 30...) cỡ cực lớn ngay chính giữa vòng Bát Quái.
@@ -1598,16 +1713,18 @@ func _add_card_center_pips(card_root: Control, rank_val: int, suit_val: int,
 		card_root.add_child(big_num)
 		return
 
-	# Tọa độ chuẩn hóa (0..1) bên trong lòng giữa theo đúng bố cục bài tây 1..5.
+	# Tọa độ chuẩn hóa (0..1) bên trong lòng giữa (tâm 0.50, 0.50) theo chuẩn bài tây 1..5 (3 xếp chéo như 5).
 	var layouts := {
 		1: [Vector2(0.50, 0.50)],
 		2: [Vector2(0.50, 0.22), Vector2(0.50, 0.78)],
-		3: [Vector2(0.50, 0.14), Vector2(0.50, 0.50), Vector2(0.50, 0.86)],
+		3: [Vector2(0.78, 0.16), Vector2(0.50, 0.50), Vector2(0.22, 0.84)],
 		4: [Vector2(0.24, 0.22), Vector2(0.76, 0.22), Vector2(0.24, 0.78), Vector2(0.76, 0.78)],
 		5: [Vector2(0.22, 0.16), Vector2(0.78, 0.16), Vector2(0.50, 0.50), Vector2(0.22, 0.84), Vector2(0.78, 0.84)],
 	}
 	var pts: Array = layouts.get(clampi(rank_val, 1, 5), [Vector2(0.50, 0.50)])
-	var pip_sz := 86.0 if rank_val == 1 else (56.0 if rank_val == 2 else (50.0 if rank_val <= 4 else 46.0))
+	var pip_sz := (86.0 if rank_val == 1 else (56.0 if rank_val == 2 else (50.0 if rank_val <= 4 else 46.0))) * 0.85
+	if suit_val == 2:
+		pip_sz *= 0.90
 	if _fan_hand_layout:
 		pip_sz *= 1.08
 
@@ -2188,15 +2305,15 @@ func _refresh_center_preview_icons(eval_indices: Array[int], preview: Dictionary
 			var gtex_key := "group_" + grp
 			var badge: Control
 			if _ui_textures.has(gtex_key):
-				# Không khung viền hình chữ nhật — hiển thị trực tiếp icon combo sạch sẽ!
-				var gtr := _icon_rect(_ui_textures[gtex_key], Vector2(52, 52))
-				gtr.pivot_offset = Vector2(26, 26)
+				# Không khung viền hình chữ nhật — hiển thị trực tiếp icon combo cỡ lớn (+50% -> 78x78)!
+				var gtr := _icon_rect(_ui_textures[gtex_key], Vector2(78, 78))
+				gtr.pivot_offset = Vector2(39, 39)
 				gtr.mouse_filter = Control.MOUSE_FILTER_STOP
 				badge = gtr
 			else:
-				var sym_lbl := _label(String(ginfo["symbol"]), 32, ginfo["color"])
-				sym_lbl.custom_minimum_size = Vector2(46, 46)
-				sym_lbl.pivot_offset = Vector2(23, 23)
+				var sym_lbl := _label(String(ginfo["symbol"]), 46, ginfo["color"])
+				sym_lbl.custom_minimum_size = Vector2(70, 70)
+				sym_lbl.pivot_offset = Vector2(35, 35)
 				sym_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 				sym_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				sym_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -3189,9 +3306,10 @@ func _sync_combat_bars() -> void:
 	_player_shield_label.text = "🛡 %d" % p_shield if p_shield > 0 else ""
 	_player_shield_label.visible = p_shield > 0
 	var e_max := int(state.enemy.get("max_hp", 1))
+	var e_name := String(state.enemy.get("name", ""))
 	_enemy_hp.max_value = e_max
 	_enemy_hp.value = state.enemy_hp
-	_enemy_hp_text.text = "%d / %d" % [state.enemy_hp, e_max]
+	_enemy_hp_text.text = "%s  ·  %d / %d" % [e_name, state.enemy_hp, e_max]
 	var e_shield := PRStatusEffects.shield_total(state.enemy_shield_layers)
 	_enemy_shield_label.text = "🛡 %d" % e_shield if e_shield > 0 else ""
 	_enemy_shield_label.visible = e_shield > 0
@@ -3298,7 +3416,7 @@ func _play_per_combo_attack_sequence(result: Dictionary, played_indices: Array[i
 			vis_state["shield"] = cur_shield
 			_enemy_hp.max_value = e_max
 			_enemy_hp.value = cur_hp
-			_enemy_hp_text.text = "%d / %d" % [cur_hp, e_max]
+			_enemy_hp_text.text = "%s  ·  %d / %d" % [String(state.enemy.get("name", "")), cur_hp, e_max]
 			_enemy_shield_label.text = "🛡 %d" % cur_shield if cur_shield > 0 else ""
 			_enemy_shield_label.visible = cur_shield > 0
 		await Fx.play_wuxia_skill_and_wait(String(line.get("id", "don_kich")), dom_suit, hero_origin, boss_center, _bamboo_bg, line_crit, on_hit_sync)
@@ -3465,6 +3583,7 @@ func _on_play_pressed() -> void:
 		guard_tw.tween_property(_cat_label, "position:x", cat_base.x, 0.18) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		AudioMan.play_sfx("shield")
+		Fx.play_wuxia_skill_by_id("defend_shield_cast", player_hit_pos, enemy_hit_pos)
 		_status_label.text = "🛡 Thủ! Nhận +%d Giáp (1 lượt)." % int(result.get("shield_gain", 0))
 		await guard_tw.finished
 
@@ -3472,6 +3591,7 @@ func _on_play_pressed() -> void:
 		Fx.burst(player_hit_pos, "shield", 26 if is_defend else 20)
 	if int(result.get("heal_from_cards", 0)) > 0:
 		Fx.burst(player_hit_pos, "heal", 20)
+		Fx.play_wuxia_skill_by_id("heal_lotus_bloom", player_hit_pos, enemy_hit_pos)
 	_sync_combat_bars()
 
 	# Nếu quái đã gục -> chờ ngắn cho thấy rõ chiến thắng rồi mở thưởng.
@@ -3514,6 +3634,8 @@ func _on_play_pressed() -> void:
 
 		var absorbed := int(enemy_action.get("shield_absorbed", 0))
 		var dmg_taken := int(enemy_action.get("damage_to_player", 0))
+		var is_boss_enemy := String(state.enemy.get("tier", "monster")) == "boss"
+		Fx.play_wuxia_skill_by_id("boss_heavy_slam" if is_boss_enemy else "enemy_claw_strike", enemy_hit_pos, player_hit_pos)
 		if absorbed > 0:
 			Fx.shield_block(player_hit_pos, absorbed)
 			AudioMan.play_sfx("shield")

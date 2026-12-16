@@ -1,0 +1,7514 @@
+{
+  "schema": "vfx_timeline_v1",
+  "version": "1.4",
+  "palettes": {
+    "jade": {
+      "preset": "jade",
+      "core": "#ecfdf5",
+      "edge": "#10b981",
+      "accent": "#34d399",
+      "blend": "dualtone"
+    },
+    "thunder": {
+      "preset": "thunder",
+      "core": "#f0f9ff",
+      "edge": "#38bdf8",
+      "accent": "#a855f7",
+      "blend": "chromatic"
+    },
+    "crimson": {
+      "preset": "crimson",
+      "core": "#fff1f2",
+      "edge": "#f43f5e",
+      "accent": "#fb923c",
+      "blend": "dualtone"
+    },
+    "lotus": {
+      "preset": "lotus",
+      "core": "#fefce8",
+      "edge": "#f59e0b",
+      "accent": "#f472b6",
+      "blend": "dualtone"
+    },
+    "abyss": {
+      "preset": "abyss",
+      "core": "#f5f3ff",
+      "edge": "#8b5cf6",
+      "accent": "#22d3ee",
+      "blend": "dualtone"
+    },
+    "platinum": {
+      "preset": "platinum",
+      "core": "#ffffff",
+      "edge": "#94a3b8",
+      "accent": "#38bdf8",
+      "blend": "dualtone"
+    },
+    "frost": {
+      "preset": "frost",
+      "core": "#f0fdfa",
+      "edge": "#06b6d4",
+      "accent": "#93c5fd",
+      "blend": "dualtone"
+    },
+    "ink": {
+      "preset": "ink",
+      "core": "#f8fafc",
+      "edge": "#64748b",
+      "accent": "#10b981",
+      "blend": "dualtone"
+    },
+    "gold": {
+      "preset": "gold",
+      "core": "#fef9c3",
+      "edge": "#eab308",
+      "accent": "#fb7185",
+      "blend": "dualtone"
+    }
+  },
+  "domains": {
+    "normal": {
+      "label": "",
+      "skyTop": "#040d14",
+      "skyMid": "#0a222c",
+      "skyBot": "#12383c",
+      "moonCore": "#fef9c3",
+      "moonGlow": "rgba(186, 230, 253, 0.36)",
+      "farMount": "#071b22",
+      "mist": "rgba(52, 211, 153, 0.14)",
+      "bambooFar": "#06191d",
+      "bambooMid": "#0b2e2a",
+      "bambooMidEdge": "#14532d",
+      "bambooFg": "#031012",
+      "groundTop": "#0a2520",
+      "groundBot": "#02090a",
+      "leafColor": "#34d399"
+    },
+    "sword_domain": {
+      "label": "⚔️ Lãnh Địa: Thanh Long Kiếm Vực",
+      "skyTop": "#021614",
+      "skyMid": "#06312c",
+      "skyBot": "#0d4a40",
+      "moonCore": "#d1fae5",
+      "moonGlow": "rgba(16, 185, 129, 0.55)",
+      "farMount": "#04201c",
+      "mist": "rgba(16, 185, 129, 0.25)",
+      "bambooFar": "#031b17",
+      "bambooMid": "#07342c",
+      "bambooMidEdge": "#10b981",
+      "bambooFg": "#02100d",
+      "groundTop": "#062e26",
+      "groundBot": "#010b09",
+      "leafColor": "#34d399"
+    },
+    "fist_domain": {
+      "label": "⚡ Lãnh Địa: Lôi Ngục Phá Thiên",
+      "skyTop": "#0a041a",
+      "skyMid": "#1b0d3b",
+      "skyBot": "#2c1654",
+      "moonCore": "#fef08a",
+      "moonGlow": "rgba(250, 204, 21, 0.5)",
+      "farMount": "#120929",
+      "mist": "rgba(168, 85, 247, 0.24)",
+      "bambooFar": "#100824",
+      "bambooMid": "#1e1040",
+      "bambooMidEdge": "#a855f7",
+      "bambooFg": "#090316",
+      "groundTop": "#1c0e38",
+      "groundBot": "#060210",
+      "leafColor": "#facc15"
+    },
+    "hidden_domain": {
+      "label": "🌌 Lãnh Địa: Hư Không Vô Tận",
+      "skyTop": "#02030e",
+      "skyMid": "#090d29",
+      "skyBot": "#151a45",
+      "moonCore": "#e0f2fe",
+      "moonGlow": "rgba(56, 189, 248, 0.48)",
+      "farMount": "#05071c",
+      "mist": "rgba(139, 92, 246, 0.22)",
+      "bambooFar": "#040617",
+      "bambooMid": "#0c1030",
+      "bambooMidEdge": "#6366f1",
+      "bambooFg": "#02030d",
+      "groundTop": "#0a0f2b",
+      "groundBot": "#010208",
+      "leafColor": "#38bdf8"
+    },
+    "blade_domain": {
+      "label": "🌑 Lãnh Địa: Huyết Nguyệt Nhật Thực",
+      "skyTop": "#160206",
+      "skyMid": "#330510",
+      "skyBot": "#520a19",
+      "moonCore": "#040103",
+      "moonGlow": "rgba(244, 63, 94, 0.72)",
+      "farMount": "#20040b",
+      "mist": "rgba(244, 63, 94, 0.28)",
+      "bambooFar": "#1a0308",
+      "bambooMid": "#2f0711",
+      "bambooMidEdge": "#f43f5e",
+      "bambooFg": "#110105",
+      "groundTop": "#2b060f",
+      "groundBot": "#090103",
+      "leafColor": "#fb7185"
+    },
+    "spell_domain": {
+      "label": "☯️ Lãnh Địa: Thái Cực Cửu Thiên Vực",
+      "skyTop": "#140f03",
+      "skyMid": "#2e2107",
+      "skyBot": "#47330c",
+      "moonCore": "#fef9c3",
+      "moonGlow": "rgba(250, 204, 21, 0.62)",
+      "farMount": "#211705",
+      "mist": "rgba(245, 158, 11, 0.24)",
+      "bambooFar": "#1b1304",
+      "bambooMid": "#302309",
+      "bambooMidEdge": "#eab308",
+      "bambooFg": "#120c02",
+      "groundTop": "#291e07",
+      "groundBot": "#0a0701",
+      "leafColor": "#fde047"
+    },
+    "boss_domain": {
+      "label": "👹 Lãnh Địa: Ma Vực Trầm Luân",
+      "skyTop": "#120307",
+      "skyMid": "#290814",
+      "skyBot": "#3b0d1f",
+      "moonCore": "#fca5a5",
+      "moonGlow": "rgba(239, 68, 68, 0.55)",
+      "farMount": "#1c050d",
+      "mist": "rgba(239, 68, 68, 0.24)",
+      "bambooFar": "#17040a",
+      "bambooMid": "#2b0914",
+      "bambooMidEdge": "#dc2626",
+      "bambooFg": "#0e0206",
+      "groundTop": "#240710",
+      "groundBot": "#080104",
+      "leafColor": "#f87171"
+    }
+  },
+  "skills": [
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "new_buddha_palm_ult",
+      "name": "🙏 Thiên Thủ Thần Chưởng (Giáng Thế)",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 3,
+      "duration": 3.85,
+      "domain": "spell_domain",
+      "filterTag": "new_vfx",
+      "palette": {
+        "preset": "gold",
+        "core": "#fef9c3",
+        "edge": "#eab308",
+        "accent": "#fb7185",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 34
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 1.4,
+          "duration": 0.75
+        },
+        {
+          "t": 0,
+          "type": "bagua_array",
+          "at": "boss",
+          "radius": 340,
+          "duration": 2.3
+        },
+        {
+          "t": 0.15,
+          "type": "pentagram_array",
+          "at": "boss",
+          "radius": 300,
+          "flat": true,
+          "spin_dir": -1,
+          "duration": 2.1
+        },
+        {
+          "t": 0.55,
+          "type": "buddha_palm",
+          "at": "boss",
+          "size": 330,
+          "duration": 2.25
+        },
+        {
+          "t": 1.5,
+          "type": "hit_stop",
+          "duration": 0.08,
+          "impact_frame": true,
+          "chromatic": 1.15
+        },
+        {
+          "t": 1.5,
+          "type": "screen_flash",
+          "alpha": 0.88
+        },
+        {
+          "t": 1.5,
+          "type": "ground_fissure",
+          "at": "boss",
+          "length": 780,
+          "duration": 1.5
+        },
+        {
+          "t": 1.5,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 820,
+          "duration": 0.8
+        },
+        {
+          "t": 1.5,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "THIÊN THỦ",
+          "size": 265,
+          "duration": 0.72
+        },
+        {
+          "t": 1.5,
+          "type": "sparks",
+          "at": "boss",
+          "count": 200,
+          "speed": 2
+        },
+        {
+          "t": 1.5,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.5,
+          "dir_right": true
+        },
+        {
+          "t": 1.5,
+          "type": "boss_hit",
+          "power": 4.4,
+          "scars": 3
+        },
+        {
+          "t": 2.22,
+          "type": "camera_action",
+          "zoom": 1.05,
+          "roll": -0.03,
+          "speedlines": 1,
+          "at": "boss"
+        },
+        {
+          "t": 2.22,
+          "type": "hit_stop",
+          "duration": 0.09,
+          "impact_frame": true,
+          "chromatic": 1.3
+        },
+        {
+          "t": 2.22,
+          "type": "screen_flash",
+          "alpha": 0.94
+        },
+        {
+          "t": 2.22,
+          "type": "sky_pillar",
+          "at": "boss",
+          "width": 270,
+          "duration": 1.25
+        },
+        {
+          "t": 2.22,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 42,
+          "max_r": 680,
+          "boost": 1.6,
+          "duration": 1.25
+        },
+        {
+          "t": 2.22,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 48,
+          "dir_right": true,
+          "duration": 1.25
+        },
+        {
+          "t": 2.22,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "THÔN THIÊN",
+          "size": 230,
+          "duration": 0.78
+        },
+        {
+          "t": 2.22,
+          "type": "sparks",
+          "at": "boss",
+          "count": 260,
+          "speed": 2.35
+        },
+        {
+          "t": 2.22,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 5.2,
+          "dir_right": true
+        },
+        {
+          "t": 2.22,
+          "type": "boss_hit",
+          "power": 6.4,
+          "is_finisher": true,
+          "scars": 5
+        },
+        {
+          "t": 3.65,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "new_pentagram_seal",
+      "name": "⭐ Thái Cực Ngũ Mang Phong Ma Trận",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 3,
+      "duration": 3.65,
+      "domain": "spell_domain",
+      "filterTag": "new_vfx",
+      "palette": {
+        "preset": "lotus",
+        "core": "#fefce8",
+        "edge": "#f59e0b",
+        "accent": "#f472b6",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 30
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "sword_scale": 2.3,
+          "hand_tear": 1.1,
+          "duration": 0.8
+        },
+        {
+          "t": 0,
+          "type": "bagua_array",
+          "at": "boss",
+          "radius": 330,
+          "duration": 2.4
+        },
+        {
+          "t": 0.2,
+          "type": "pentagram_array",
+          "at": "boss",
+          "radius": 280,
+          "flat": false,
+          "spin_dir": 1,
+          "duration": 2.2
+        },
+        {
+          "t": 0.35,
+          "type": "talisman_seal",
+          "from": "hero",
+          "to": "boss",
+          "count": 9,
+          "duration": 1.55
+        },
+        {
+          "t": 0.45,
+          "type": "boss_hit",
+          "power": 2,
+          "scars": 1
+        },
+        {
+          "t": 1.55,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.1
+        },
+        {
+          "t": 1.55,
+          "type": "screen_flash",
+          "alpha": 0.82
+        },
+        {
+          "t": 1.55,
+          "type": "sky_pillar",
+          "at": "boss",
+          "width": 225,
+          "duration": 1.15
+        },
+        {
+          "t": 1.55,
+          "type": "blackhole_warp",
+          "at": "boss",
+          "strength": 1.3,
+          "spin_speed": 16,
+          "duration": 0.65
+        },
+        {
+          "t": 1.55,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "THÁI CỰC",
+          "size": 245,
+          "duration": 0.65
+        },
+        {
+          "t": 1.55,
+          "type": "sparks",
+          "at": "boss",
+          "count": 185,
+          "speed": 1.95
+        },
+        {
+          "t": 1.55,
+          "type": "boss_hit",
+          "power": 4.1,
+          "scars": 3
+        },
+        {
+          "t": 2.25,
+          "type": "hit_stop",
+          "duration": 0.085,
+          "impact_frame": true,
+          "chromatic": 1.25
+        },
+        {
+          "t": 2.25,
+          "type": "screen_flash",
+          "alpha": 0.92
+        },
+        {
+          "t": 2.25,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.55,
+          "spin_speed": 7,
+          "fade_rate": 0.95
+        },
+        {
+          "t": 2.25,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 40,
+          "max_r": 650,
+          "boost": 1.55,
+          "duration": 1.2
+        },
+        {
+          "t": 2.25,
+          "type": "ground_fissure",
+          "at": "boss",
+          "length": 720,
+          "duration": 1.2
+        },
+        {
+          "t": 2.25,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "PHONG MA",
+          "size": 230,
+          "duration": 0.72
+        },
+        {
+          "t": 2.25,
+          "type": "sparks",
+          "at": "boss",
+          "count": 250,
+          "speed": 2.3
+        },
+        {
+          "t": 2.25,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.8,
+          "dir_right": true
+        },
+        {
+          "t": 2.25,
+          "type": "boss_hit",
+          "power": 5.9,
+          "is_finisher": true,
+          "scars": 5
+        },
+        {
+          "t": 3.45,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "new_blood_eclipse_fissure",
+      "name": "🌑 Huyết Nguyệt Liệt Địa Trảm",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 3,
+      "duration": 3.55,
+      "domain": "blade_domain",
+      "filterTag": "new_vfx",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 32
+        },
+        {
+          "t": 0,
+          "type": "camera_action",
+          "zoom": 1.12,
+          "roll": -0.025
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "sword_scale": 3,
+          "hand_tear": 1.5,
+          "duration": 0.7
+        },
+        {
+          "t": 0.7,
+          "type": "camera_action",
+          "zoom": 0.96,
+          "speedlines": 0.9,
+          "at": "boss"
+        },
+        {
+          "t": 0.7,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 140,
+          "afterimage": true,
+          "duration": 0.4
+        },
+        {
+          "t": 0.7,
+          "type": "ink_slash",
+          "at": "boss",
+          "angle": 1.52,
+          "length": 680,
+          "width": 90,
+          "duration": 0.9
+        },
+        {
+          "t": 0.76,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.15
+        },
+        {
+          "t": 0.76,
+          "type": "screen_flash",
+          "alpha": 0.85
+        },
+        {
+          "t": 0.76,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": 1.52,
+          "strength": 1.5,
+          "fade_rate": 1.15
+        },
+        {
+          "t": 0.76,
+          "type": "ground_fissure",
+          "at": "boss",
+          "length": 820,
+          "duration": 1.45
+        },
+        {
+          "t": 0.76,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 780,
+          "duration": 0.75
+        },
+        {
+          "t": 0.76,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "LIỆT ĐỊA",
+          "size": 255,
+          "duration": 0.68
+        },
+        {
+          "t": 0.76,
+          "type": "sparks",
+          "at": "boss",
+          "count": 195,
+          "speed": 2
+        },
+        {
+          "t": 0.76,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.4,
+          "dir_right": true
+        },
+        {
+          "t": 0.76,
+          "type": "boss_hit",
+          "power": 4.3,
+          "scars": 3
+        },
+        {
+          "t": 1.56,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 165,
+          "afterimage": true,
+          "duration": 0.35
+        },
+        {
+          "t": 1.56,
+          "type": "ink_slash",
+          "at": "boss",
+          "angle": -0.15,
+          "length": 740,
+          "width": 96,
+          "duration": 0.95
+        },
+        {
+          "t": 1.62,
+          "type": "hit_stop",
+          "duration": 0.09,
+          "impact_frame": true,
+          "chromatic": 1.3
+        },
+        {
+          "t": 1.62,
+          "type": "screen_flash",
+          "alpha": 0.94
+        },
+        {
+          "t": 1.62,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 42,
+          "max_r": 680,
+          "boost": 1.6,
+          "duration": 1.25
+        },
+        {
+          "t": 1.62,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.6,
+          "spin_speed": 7.2,
+          "fade_rate": 0.95
+        },
+        {
+          "t": 1.62,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 48,
+          "dir_right": true,
+          "duration": 1.25
+        },
+        {
+          "t": 1.62,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "NHẬT THỰC",
+          "size": 235,
+          "duration": 0.8
+        },
+        {
+          "t": 1.62,
+          "type": "sparks",
+          "at": "boss",
+          "count": 260,
+          "speed": 2.35
+        },
+        {
+          "t": 1.62,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 5.2,
+          "dir_right": true
+        },
+        {
+          "t": 1.62,
+          "type": "boss_hit",
+          "power": 6.2,
+          "is_finisher": true,
+          "scars": 5
+        },
+        {
+          "t": 3.35,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "new_ink_kanji_slash",
+      "name": "🖌️ Mặc Kiếm: Trảm Tự Quyết",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 3,
+      "duration": 3.15,
+      "domain": "blade_domain",
+      "filterTag": "new_vfx",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 28
+        },
+        {
+          "t": 0,
+          "type": "camera_action",
+          "zoom": 1.1,
+          "roll": -0.02
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "sword_scale": 2.5,
+          "hand_tear": 1,
+          "duration": 0.65
+        },
+        {
+          "t": 0.65,
+          "type": "camera_action",
+          "zoom": 1,
+          "speedlines": 0.85,
+          "at": "boss"
+        },
+        {
+          "t": 0.65,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 110,
+          "afterimage": true,
+          "duration": 0.4
+        },
+        {
+          "t": 0.65,
+          "type": "ink_brush_slash",
+          "at": "boss",
+          "angle": -0.45,
+          "length": 620,
+          "width": 78,
+          "duration": 0.9
+        },
+        {
+          "t": 0.72,
+          "type": "hit_stop",
+          "duration": 0.065,
+          "impact_frame": true,
+          "chromatic": 1
+        },
+        {
+          "t": 0.72,
+          "type": "screen_flash",
+          "alpha": 0.72
+        },
+        {
+          "t": 0.72,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": -0.45,
+          "strength": 1.25,
+          "fade_rate": 1.3
+        },
+        {
+          "t": 0.72,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 680,
+          "duration": 0.72
+        },
+        {
+          "t": 0.72,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "TRẢM",
+          "size": 270,
+          "duration": 0.65
+        },
+        {
+          "t": 0.72,
+          "type": "sparks",
+          "at": "boss",
+          "count": 140,
+          "speed": 1.7
+        },
+        {
+          "t": 0.72,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 3,
+          "dir_right": true
+        },
+        {
+          "t": 0.72,
+          "type": "boss_hit",
+          "power": 3.8,
+          "scars": 3
+        },
+        {
+          "t": 1.48,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 145,
+          "afterimage": true,
+          "duration": 0.35
+        },
+        {
+          "t": 1.48,
+          "type": "ink_brush_slash",
+          "at": "boss",
+          "angle": 0.42,
+          "length": 690,
+          "width": 92,
+          "duration": 0.95
+        },
+        {
+          "t": 1.54,
+          "type": "hit_stop",
+          "duration": 0.08,
+          "impact_frame": true,
+          "chromatic": 1.2
+        },
+        {
+          "t": 1.54,
+          "type": "screen_flash",
+          "alpha": 0.9
+        },
+        {
+          "t": 1.54,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 36,
+          "max_r": 620,
+          "boost": 1.45,
+          "duration": 1.15
+        },
+        {
+          "t": 1.54,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.4,
+          "spin_speed": 6.5,
+          "fade_rate": 1.05
+        },
+        {
+          "t": 1.54,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 38,
+          "dir_right": true,
+          "duration": 1.15
+        },
+        {
+          "t": 1.54,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "TUYỆT MẶC",
+          "size": 225,
+          "duration": 0.75
+        },
+        {
+          "t": 1.54,
+          "type": "sparks",
+          "at": "boss",
+          "count": 220,
+          "speed": 2.1
+        },
+        {
+          "t": 1.54,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.2,
+          "dir_right": true
+        },
+        {
+          "t": 1.54,
+          "type": "boss_hit",
+          "power": 5.2,
+          "is_finisher": true,
+          "scars": 4
+        },
+        {
+          "t": 2.95,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "new_bagua_impale",
+      "name": "☯️ Bát Quái Vạn Kiếm Trận",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 3,
+      "duration": 3.35,
+      "domain": "spell_domain",
+      "filterTag": "new_vfx",
+      "palette": {
+        "preset": "gold",
+        "core": "#fef9c3",
+        "edge": "#eab308",
+        "accent": "#fb7185",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 26
+        },
+        {
+          "t": 0,
+          "type": "bagua_array",
+          "at": "boss",
+          "radius": 330,
+          "duration": 2.6
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "sword_scale": 2.2,
+          "duration": 0.6
+        },
+        {
+          "t": 0.55,
+          "type": "ground_impale",
+          "at": "boss",
+          "count": 11,
+          "duration": 1.5
+        },
+        {
+          "t": 0.65,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 360,
+          "lw": 10
+        },
+        {
+          "t": 0.65,
+          "type": "boss_hit",
+          "power": 2.2,
+          "scars": 2
+        },
+        {
+          "t": 1.38,
+          "type": "giant_sky_sword",
+          "at": "boss",
+          "height": 780,
+          "width": 120,
+          "duration": 1.55
+        },
+        {
+          "t": 1.62,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.05
+        },
+        {
+          "t": 1.62,
+          "type": "screen_flash",
+          "alpha": 0.8
+        },
+        {
+          "t": 1.62,
+          "type": "ground_fissure",
+          "at": "boss",
+          "length": 740,
+          "duration": 1.35
+        },
+        {
+          "t": 1.62,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 740,
+          "duration": 0.75
+        },
+        {
+          "t": 1.62,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "THIÊN KIẾM",
+          "size": 225,
+          "duration": 0.6
+        },
+        {
+          "t": 1.62,
+          "type": "sparks",
+          "at": "boss",
+          "count": 185,
+          "speed": 1.95
+        },
+        {
+          "t": 1.62,
+          "type": "boss_hit",
+          "power": 4.1,
+          "scars": 3
+        },
+        {
+          "t": 2.22,
+          "type": "hit_stop",
+          "duration": 0.085,
+          "impact_frame": true,
+          "chromatic": 1.25
+        },
+        {
+          "t": 2.22,
+          "type": "screen_flash",
+          "alpha": 0.92
+        },
+        {
+          "t": 2.22,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 38,
+          "max_r": 640,
+          "boost": 1.5,
+          "duration": 1.15
+        },
+        {
+          "t": 2.22,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": 0.28,
+          "strength": 1.4,
+          "fade_rate": 1.05
+        },
+        {
+          "t": 2.22,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 42,
+          "dir_right": true,
+          "duration": 1.15
+        },
+        {
+          "t": 2.22,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "VẠN KIẾM",
+          "size": 235,
+          "duration": 0.72
+        },
+        {
+          "t": 2.22,
+          "type": "sparks",
+          "at": "boss",
+          "count": 240,
+          "speed": 2.2
+        },
+        {
+          "t": 2.22,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.4,
+          "dir_right": true
+        },
+        {
+          "t": 2.22,
+          "type": "boss_hit",
+          "power": 5.5,
+          "is_finisher": true,
+          "scars": 4
+        },
+        {
+          "t": 3.15,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "new_time_freeze_cut",
+      "name": "⏳ Thời Không Ngưng Kết Trảm",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 3,
+      "duration": 3.55,
+      "domain": "hidden_domain",
+      "filterTag": "new_vfx",
+      "palette": {
+        "preset": "frost",
+        "core": "#f0fdfa",
+        "edge": "#06b6d4",
+        "accent": "#93c5fd",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 30
+        },
+        {
+          "t": 0,
+          "type": "time_freeze",
+          "at": "hero",
+          "duration": 1.55
+        },
+        {
+          "t": 0.15,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "ĐỊNH",
+          "size": 230,
+          "duration": 0.55
+        },
+        {
+          "t": 0.35,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 120,
+          "afterimage": true,
+          "duration": 0.25
+        },
+        {
+          "t": 0.35,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.45,
+          "width": 42,
+          "duration": 1.35
+        },
+        {
+          "t": 0.65,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0.55,
+          "width": 48,
+          "duration": 1.15
+        },
+        {
+          "t": 0.95,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.1,
+          "width": 58,
+          "is_canyon": true,
+          "duration": 1
+        },
+        {
+          "t": 1.55,
+          "type": "hit_stop",
+          "duration": 0.07,
+          "impact_frame": true,
+          "chromatic": 1.05
+        },
+        {
+          "t": 1.55,
+          "type": "screen_flash",
+          "alpha": 0.8
+        },
+        {
+          "t": 1.55,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": -0.22,
+          "strength": 1.45,
+          "fade_rate": 1.1
+        },
+        {
+          "t": 1.55,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 36,
+          "max_r": 600,
+          "boost": 0.45,
+          "duration": 1.25
+        },
+        {
+          "t": 1.55,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 720,
+          "duration": 0.72
+        },
+        {
+          "t": 1.55,
+          "type": "sparks",
+          "at": "boss",
+          "count": 160,
+          "speed": 1.8
+        },
+        {
+          "t": 1.55,
+          "type": "boss_hit",
+          "power": 3.9,
+          "scars": 3
+        },
+        {
+          "t": 2.15,
+          "type": "hit_stop",
+          "duration": 0.085,
+          "impact_frame": true,
+          "chromatic": 1.25
+        },
+        {
+          "t": 2.15,
+          "type": "screen_flash",
+          "alpha": 0.92
+        },
+        {
+          "t": 2.15,
+          "type": "boost_shatter",
+          "boost": 2.1,
+          "duration": 1.2
+        },
+        {
+          "t": 2.15,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.55,
+          "spin_speed": 7,
+          "fade_rate": 0.95
+        },
+        {
+          "t": 2.15,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 44,
+          "dir_right": true,
+          "duration": 1.2
+        },
+        {
+          "t": 2.15,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "TOÁI KHÔNG",
+          "size": 235,
+          "duration": 0.75
+        },
+        {
+          "t": 2.15,
+          "type": "sparks",
+          "at": "boss",
+          "count": 240,
+          "speed": 2.2
+        },
+        {
+          "t": 2.15,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.5,
+          "dir_right": true
+        },
+        {
+          "t": 2.15,
+          "type": "boss_hit",
+          "power": 5.5,
+          "is_finisher": true,
+          "scars": 5
+        },
+        {
+          "t": 3.35,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "new_sky_pillar_wrath",
+      "name": "⚡ Thiên Phạt Cửu Tiêu Trụ",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 3,
+      "duration": 3.65,
+      "domain": "fist_domain",
+      "filterTag": "new_vfx",
+      "palette": {
+        "preset": "thunder",
+        "core": "#f0f9ff",
+        "edge": "#38bdf8",
+        "accent": "#a855f7",
+        "blend": "chromatic"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 26
+        },
+        {
+          "t": 0,
+          "type": "bagua_array",
+          "at": "boss",
+          "radius": 320,
+          "duration": 2.5
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 1.4,
+          "duration": 0.62
+        },
+        {
+          "t": 0,
+          "type": "lightning_gather",
+          "at": "hero",
+          "count": 16,
+          "radius": 340,
+          "duration": 0.62
+        },
+        {
+          "t": 0.62,
+          "type": "sky_pillar_barrage",
+          "at": "boss",
+          "count": 14,
+          "spread_x": 720,
+          "duration": 1.45
+        },
+        {
+          "t": 0.68,
+          "type": "lightning_bolt",
+          "from": "boss_sky",
+          "to": "boss",
+          "count": 5,
+          "jitter": 52,
+          "width": 5,
+          "duration": 0.55
+        },
+        {
+          "t": 0.72,
+          "type": "boss_hit",
+          "power": 2,
+          "scars": 1
+        },
+        {
+          "t": 1.02,
+          "type": "boss_hit",
+          "power": 2.2,
+          "scars": 1
+        },
+        {
+          "t": 1.32,
+          "type": "lightning_bolt",
+          "from": "boss_sky",
+          "to": "boss",
+          "count": 6,
+          "jitter": 56,
+          "width": 6,
+          "duration": 0.55
+        },
+        {
+          "t": 1.35,
+          "type": "boss_hit",
+          "power": 2.5,
+          "scars": 2
+        },
+        {
+          "t": 1.65,
+          "type": "boss_hit",
+          "power": 2.8,
+          "scars": 2
+        },
+        {
+          "t": 1.92,
+          "type": "hit_stop",
+          "duration": 0.07,
+          "impact_frame": true,
+          "chromatic": 1.05
+        },
+        {
+          "t": 1.92,
+          "type": "screen_flash",
+          "alpha": 0.82
+        },
+        {
+          "t": 1.92,
+          "type": "sky_pillar",
+          "at": "boss",
+          "x_offset": -110,
+          "width": 145,
+          "duration": 0.9
+        },
+        {
+          "t": 1.92,
+          "type": "sky_pillar",
+          "at": "boss",
+          "x_offset": 110,
+          "width": 145,
+          "duration": 0.9
+        },
+        {
+          "t": 1.92,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": 1.54,
+          "strength": 1.35,
+          "fade_rate": 1.15
+        },
+        {
+          "t": 1.92,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 780,
+          "duration": 0.78
+        },
+        {
+          "t": 1.92,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "THIÊN PHẠT",
+          "size": 235,
+          "duration": 0.6
+        },
+        {
+          "t": 1.92,
+          "type": "sparks",
+          "at": "boss",
+          "count": 185,
+          "speed": 1.95
+        },
+        {
+          "t": 1.92,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4,
+          "dir_right": false
+        },
+        {
+          "t": 1.92,
+          "type": "boss_hit",
+          "power": 4.1,
+          "scars": 3
+        },
+        {
+          "t": 2.52,
+          "type": "hit_stop",
+          "duration": 0.085,
+          "impact_frame": true,
+          "chromatic": 1.25
+        },
+        {
+          "t": 2.52,
+          "type": "screen_flash",
+          "alpha": 0.92
+        },
+        {
+          "t": 2.52,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 40,
+          "max_r": 670,
+          "boost": 1.6,
+          "duration": 1.1
+        },
+        {
+          "t": 2.52,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.5,
+          "spin_speed": 6.8,
+          "fade_rate": 1
+        },
+        {
+          "t": 2.52,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 46,
+          "duration": 1.1
+        },
+        {
+          "t": 2.52,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "CỬU TIÊU",
+          "size": 250,
+          "duration": 0.75
+        },
+        {
+          "t": 2.52,
+          "type": "sparks",
+          "at": "boss",
+          "count": 250,
+          "speed": 2.25
+        },
+        {
+          "t": 2.52,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.8,
+          "dir_right": true
+        },
+        {
+          "t": 2.52,
+          "type": "boss_hit",
+          "power": 5.7,
+          "is_finisher": true,
+          "scars": 4
+        },
+        {
+          "t": 3.45,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "new_spirit_dragon_fist",
+      "name": "🐉 Thanh Long Trúc Lâm Quyền",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 3,
+      "duration": 3.85,
+      "domain": "sword_domain",
+      "filterTag": "new_vfx",
+      "palette": {
+        "preset": "jade",
+        "core": "#ecfdf5",
+        "edge": "#10b981",
+        "accent": "#34d399",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 28
+        },
+        {
+          "t": 0,
+          "type": "bamboo_vortex",
+          "at": "boss",
+          "duration": 1.2
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 1.25,
+          "duration": 0.5
+        },
+        {
+          "t": 0.5,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 120,
+          "afterimage": true,
+          "duration": 0.45
+        },
+        {
+          "t": 0.5,
+          "type": "dragon_surge",
+          "from": "hero",
+          "to": "boss",
+          "scale": 1.15,
+          "duration": 0.75
+        },
+        {
+          "t": 1.02,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 340,
+          "lw": 11,
+          "color_slot": "edge"
+        },
+        {
+          "t": 1.02,
+          "type": "sparks",
+          "at": "boss",
+          "count": 110,
+          "speed": 1.6
+        },
+        {
+          "t": 1.02,
+          "type": "boss_hit",
+          "power": 2.8,
+          "scars": 2
+        },
+        {
+          "t": 1.18,
+          "type": "camera_action",
+          "zoom": 0.84,
+          "roll": -0.02
+        },
+        {
+          "t": 1.18,
+          "type": "dragon_surge",
+          "from": "boss_sky",
+          "to": "boss",
+          "scale": 2.45,
+          "arc_amp": 42,
+          "duration": 0.68
+        },
+        {
+          "t": 1.76,
+          "type": "camera_action",
+          "zoom": 1.02,
+          "speedlines": 0.95,
+          "at": "boss"
+        },
+        {
+          "t": 1.76,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.1
+        },
+        {
+          "t": 1.76,
+          "type": "screen_flash",
+          "alpha": 0.85
+        },
+        {
+          "t": 1.76,
+          "type": "dragon_scatter",
+          "at": "boss",
+          "count": 10,
+          "radius": 520,
+          "duration": 1.05
+        },
+        {
+          "t": 1.76,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.45,
+          "spin_speed": 6.5,
+          "fade_rate": 1.05
+        },
+        {
+          "t": 1.76,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 780,
+          "duration": 0.78
+        },
+        {
+          "t": 1.76,
+          "type": "ground_fissure",
+          "at": "boss",
+          "length": 680,
+          "duration": 1.15
+        },
+        {
+          "t": 1.76,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "THANH LONG",
+          "size": 230,
+          "duration": 0.62
+        },
+        {
+          "t": 1.76,
+          "type": "sparks",
+          "at": "boss",
+          "count": 195,
+          "speed": 2
+        },
+        {
+          "t": 1.76,
+          "type": "boss_hit",
+          "power": 4.3,
+          "scars": 3
+        },
+        {
+          "t": 2.48,
+          "type": "hit_stop",
+          "duration": 0.085,
+          "impact_frame": true,
+          "chromatic": 1.25
+        },
+        {
+          "t": 2.48,
+          "type": "screen_flash",
+          "alpha": 0.92
+        },
+        {
+          "t": 2.48,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 40,
+          "max_r": 680,
+          "boost": 1.6,
+          "duration": 1.2
+        },
+        {
+          "t": 2.48,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": -0.18,
+          "strength": 1.45,
+          "fade_rate": 1
+        },
+        {
+          "t": 2.48,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 46,
+          "dir_right": true,
+          "duration": 1.2
+        },
+        {
+          "t": 2.48,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 560,
+          "lw": 14,
+          "color_slot": "core"
+        },
+        {
+          "t": 2.48,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "CHẤN THIÊN",
+          "size": 240,
+          "duration": 0.75
+        },
+        {
+          "t": 2.48,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 5,
+          "dir_right": true
+        },
+        {
+          "t": 2.48,
+          "type": "sparks",
+          "at": "boss",
+          "count": 255,
+          "speed": 2.3
+        },
+        {
+          "t": 2.48,
+          "type": "boss_hit",
+          "power": 5.8,
+          "is_finisher": true,
+          "scars": 4
+        },
+        {
+          "t": 3.65,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "new_talisman_chains",
+      "name": "🧿 Thập Tự Phù Chú Tỏa Hồn",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 3,
+      "duration": 3.55,
+      "domain": "spell_domain",
+      "filterTag": "new_vfx",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 26
+        },
+        {
+          "t": 0,
+          "type": "spectral_chains",
+          "at": "boss",
+          "duration": 1.45
+        },
+        {
+          "t": 0.2,
+          "type": "talisman_seal",
+          "from": "hero",
+          "to": "boss",
+          "count": 8,
+          "duration": 1.15
+        },
+        {
+          "t": 0.35,
+          "type": "boss_hit",
+          "power": 1.6,
+          "scars": 1
+        },
+        {
+          "t": 1.15,
+          "type": "talisman_twist",
+          "at": "boss",
+          "mode": "small",
+          "count": 8,
+          "radius": 115,
+          "duration": 0.85
+        },
+        {
+          "t": 1.42,
+          "type": "hit_stop",
+          "duration": 0.065,
+          "impact_frame": true,
+          "chromatic": 1
+        },
+        {
+          "t": 1.42,
+          "type": "screen_flash",
+          "alpha": 0.75
+        },
+        {
+          "t": 1.42,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 680,
+          "duration": 0.72
+        },
+        {
+          "t": 1.42,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "TUYỆT",
+          "size": 235,
+          "duration": 0.58
+        },
+        {
+          "t": 1.42,
+          "type": "sparks",
+          "at": "boss",
+          "count": 165,
+          "speed": 1.85
+        },
+        {
+          "t": 1.42,
+          "type": "boss_hit",
+          "power": 3.8,
+          "scars": 3
+        },
+        {
+          "t": 2.05,
+          "type": "talisman_twist",
+          "at": "boss",
+          "mode": "giant",
+          "size": 255,
+          "duration": 1.25
+        },
+        {
+          "t": 2.25,
+          "type": "hit_stop",
+          "duration": 0.085,
+          "impact_frame": true,
+          "chromatic": 1.25
+        },
+        {
+          "t": 2.25,
+          "type": "screen_flash",
+          "alpha": 0.9
+        },
+        {
+          "t": 2.25,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.6,
+          "spin_speed": 7.2,
+          "fade_rate": 0.95
+        },
+        {
+          "t": 2.25,
+          "type": "blackhole_warp",
+          "at": "boss",
+          "strength": 1.35,
+          "spin_speed": 16,
+          "duration": 0.85
+        },
+        {
+          "t": 2.25,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 40,
+          "max_r": 640,
+          "boost": 1.55,
+          "duration": 1.15
+        },
+        {
+          "t": 2.25,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": 0.35,
+          "strength": 1.4,
+          "fade_rate": 1
+        },
+        {
+          "t": 2.25,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "PHONG DIỆT",
+          "size": 235,
+          "duration": 0.74
+        },
+        {
+          "t": 2.25,
+          "type": "sparks",
+          "at": "boss",
+          "count": 240,
+          "speed": 2.25
+        },
+        {
+          "t": 2.25,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.4,
+          "dir_right": true
+        },
+        {
+          "t": 2.25,
+          "type": "boss_hit",
+          "power": 5.5,
+          "is_finisher": true,
+          "scars": 4
+        },
+        {
+          "t": 3.35,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_0_v3",
+      "name": "⚔️ Kiếm 0 v3: Nhất Thiểm Tật Phong",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 0,
+      "duration": 0.65,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "jade",
+        "core": "#ecfdf5",
+        "edge": "#10b981",
+        "accent": "#34d399",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 95,
+          "sword_scale": 1.75,
+          "afterimage": true,
+          "duration": 0.28
+        },
+        {
+          "t": 0.04,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "length": 380,
+          "duration": 0.3
+        },
+        {
+          "t": 0.05,
+          "type": "ink_brush_slash",
+          "at": "boss",
+          "angle": -0.25,
+          "length": 420,
+          "width": 42,
+          "duration": 0.35
+        },
+        {
+          "t": 0.07,
+          "type": "sparks",
+          "at": "boss",
+          "count": 35,
+          "speed": 1.3
+        },
+        {
+          "t": 0.07,
+          "type": "boss_hit",
+          "power": 1.15,
+          "scars": 1
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_00_v3",
+      "name": "⚔️ Kiếm 00 v3: Song Long Đoạn Nguyệt",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": "00",
+      "duration": 1.1,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "frost",
+        "core": "#f0fdfa",
+        "edge": "#06b6d4",
+        "accent": "#93c5fd",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 75,
+          "sword_scale": 1.8,
+          "afterimage": true,
+          "duration": 0.28
+        },
+        {
+          "t": 0.05,
+          "type": "crescent",
+          "at": "boss",
+          "angle": -0.72,
+          "radius": 265,
+          "thickness": 40,
+          "duration": 0.3
+        },
+        {
+          "t": 0.07,
+          "type": "boss_hit",
+          "power": 1.25,
+          "scars": 1
+        },
+        {
+          "t": 0.44,
+          "type": "hero_pose",
+          "stance": "leap",
+          "dash_x": 115,
+          "dash_y": -25,
+          "sword_scale": 2,
+          "afterimage": true,
+          "duration": 0.32
+        },
+        {
+          "t": 0.48,
+          "type": "crescent",
+          "at": "boss",
+          "angle": 0.68,
+          "radius": 295,
+          "thickness": 46,
+          "duration": 0.34
+        },
+        {
+          "t": 0.5,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 230,
+          "lw": 8,
+          "color_slot": "accent"
+        },
+        {
+          "t": 0.5,
+          "type": "sparks",
+          "at": "boss",
+          "count": 55,
+          "speed": 1.45
+        },
+        {
+          "t": 0.5,
+          "type": "boss_hit",
+          "power": 1.75,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_1_v3",
+      "name": "⚔️ Kiếm 1 v3: Song Sắc Giao Thập Trảm (X → X)",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 1,
+      "duration": 1.95,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "platinum",
+        "core": "#ffffff",
+        "edge": "#94a3b8",
+        "accent": "#38bdf8",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 85,
+          "sword_scale": 1.9,
+          "afterimage": true,
+          "duration": 0.26
+        },
+        {
+          "t": 0.05,
+          "type": "crescent",
+          "at": "boss",
+          "angle": -0.68,
+          "radius": 290,
+          "thickness": 48,
+          "color_override": {
+            "core": "#e0f2fe",
+            "edge": "#06b6d4",
+            "accent": "#34d399"
+          },
+          "duration": 0.34
+        },
+        {
+          "t": 0.06,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.68,
+          "width": 36,
+          "color_override": {
+            "core": "#e0f2fe",
+            "edge": "#06b6d4",
+            "accent": "#34d399"
+          },
+          "duration": 0.65
+        },
+        {
+          "t": 0.07,
+          "type": "boss_hit",
+          "power": 1.5,
+          "scars": 1,
+          "scar_color": "#06b6d4"
+        },
+        {
+          "t": 0.22,
+          "type": "crescent",
+          "at": "boss",
+          "angle": 0.68,
+          "radius": 290,
+          "thickness": 48,
+          "color_override": {
+            "core": "#e0f2fe",
+            "edge": "#06b6d4",
+            "accent": "#34d399"
+          },
+          "duration": 0.34
+        },
+        {
+          "t": 0.23,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0.68,
+          "width": 36,
+          "color_override": {
+            "core": "#e0f2fe",
+            "edge": "#06b6d4",
+            "accent": "#34d399"
+          },
+          "duration": 0.65
+        },
+        {
+          "t": 0.24,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 250,
+          "lw": 9,
+          "color_override": "#06b6d4"
+        },
+        {
+          "t": 0.24,
+          "type": "sparks",
+          "at": "boss",
+          "count": 60,
+          "speed": 1.5,
+          "color_override": "#34d399"
+        },
+        {
+          "t": 0.24,
+          "type": "boss_hit",
+          "power": 1.8,
+          "scars": 1,
+          "scar_color": "#34d399"
+        },
+        {
+          "t": 0.78,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 130,
+          "sword_scale": 2.3,
+          "afterimage": true,
+          "duration": 0.28
+        },
+        {
+          "t": 0.82,
+          "type": "ink_brush_slash",
+          "at": "boss",
+          "angle": -0.22,
+          "length": 560,
+          "width": 64,
+          "color_override": {
+            "core": "#fef08a",
+            "edge": "#f43f5e",
+            "accent": "#fb923c"
+          },
+          "duration": 0.55
+        },
+        {
+          "t": 0.83,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.22,
+          "width": 46,
+          "color_override": {
+            "core": "#fef08a",
+            "edge": "#f43f5e",
+            "accent": "#fb923c"
+          },
+          "duration": 0.75
+        },
+        {
+          "t": 0.84,
+          "type": "boss_hit",
+          "power": 2.2,
+          "scars": 1,
+          "scar_color": "#f43f5e"
+        },
+        {
+          "t": 0.98,
+          "type": "ink_brush_slash",
+          "at": "boss",
+          "angle": 1.15,
+          "length": 560,
+          "width": 64,
+          "color_override": {
+            "core": "#fef08a",
+            "edge": "#f43f5e",
+            "accent": "#fb923c"
+          },
+          "duration": 0.55
+        },
+        {
+          "t": 0.99,
+          "type": "rift",
+          "at": "boss",
+          "angle": 1.15,
+          "width": 52,
+          "is_canyon": true,
+          "split_weight": 1.15,
+          "color_override": {
+            "core": "#fef08a",
+            "edge": "#f43f5e",
+            "accent": "#fb923c"
+          },
+          "duration": 0.8
+        },
+        {
+          "t": 1,
+          "type": "hit_stop",
+          "duration": 0.06,
+          "impact_frame": true,
+          "chromatic": 0.95
+        },
+        {
+          "t": 1,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 340,
+          "lw": 11,
+          "color_override": "#f43f5e"
+        },
+        {
+          "t": 1,
+          "type": "sparks",
+          "at": "boss",
+          "count": 120,
+          "speed": 1.85,
+          "color_override": "#facc15"
+        },
+        {
+          "t": 1,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 2.8,
+          "dir_right": true
+        },
+        {
+          "t": 1,
+          "type": "boss_hit",
+          "power": 3.5,
+          "is_finisher": true,
+          "scars": 2,
+          "scar_color": "#facc15"
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_2_v3",
+      "name": "⚔️ Kiếm 2 v3: Thiên La Địa Võng Caro (1-2-4-8-16)",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 2,
+      "duration": 3.15,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "thunder",
+        "core": "#f0f9ff",
+        "edge": "#38bdf8",
+        "accent": "#a855f7",
+        "blend": "chromatic"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "sword_scale": 2.5,
+          "hand_tear": 1.1,
+          "duration": 0.42
+        },
+        {
+          "t": 0.42,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 120,
+          "afterimage": true,
+          "duration": 1.65
+        },
+        {
+          "t": 0.42,
+          "type": "caro_grid_slash",
+          "at": "boss_center",
+          "counts": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "wave_delay": 0.34,
+          "box_w": 265,
+          "box_h": 245,
+          "duration": 2.35
+        },
+        {
+          "t": 2.25,
+          "type": "hit_stop",
+          "duration": 0.065,
+          "impact_frame": true,
+          "chromatic": 1.05
+        },
+        {
+          "t": 2.25,
+          "type": "screen_flash",
+          "alpha": 0.8
+        },
+        {
+          "t": 2.25,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 32,
+          "max_r": 560,
+          "boost": 1.38,
+          "duration": 0.9
+        },
+        {
+          "t": 2.25,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 720,
+          "duration": 0.72
+        },
+        {
+          "t": 2.25,
+          "type": "sparks",
+          "at": "boss",
+          "count": 185,
+          "speed": 1.9
+        },
+        {
+          "t": 2.25,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 3.6,
+          "dir_right": true
+        },
+        {
+          "t": 2.25,
+          "type": "boss_hit",
+          "power": 4.5,
+          "is_finisher": true,
+          "scars": 4
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_3_v3",
+      "name": "⚔️ Kiếm 3 v3: Cự Kiếm Lục Ảnh Phá Giới",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 3,
+      "duration": 4.35,
+      "domain": "sword_domain",
+      "filterTag": "sword",
+      "palette": {
+        "preset": "gold",
+        "core": "#fef9c3",
+        "edge": "#eab308",
+        "accent": "#fb7185",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 34
+        },
+        {
+          "t": 0,
+          "type": "camera_action",
+          "zoom": 0.86,
+          "roll": -0.02
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "duration": 0.72
+        },
+        {
+          "t": 0,
+          "type": "giant_overhead_cleave",
+          "duration": 2.45
+        },
+        {
+          "t": 0.72,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 115,
+          "afterimage": true,
+          "duration": 1.45
+        },
+        {
+          "t": 1.92,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.15
+        },
+        {
+          "t": 1.92,
+          "type": "screen_flash",
+          "alpha": 0.85
+        },
+        {
+          "t": 1.92,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.5,
+          "spin_speed": 6.8,
+          "fade_rate": 1.05
+        },
+        {
+          "t": 1.92,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 780,
+          "duration": 0.75
+        },
+        {
+          "t": 1.92,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "LỤC ĐẠO",
+          "size": 235,
+          "duration": 0.6
+        },
+        {
+          "t": 1.92,
+          "type": "sparks",
+          "at": "boss",
+          "count": 195,
+          "speed": 2
+        },
+        {
+          "t": 1.92,
+          "type": "boss_hit",
+          "power": 4.4,
+          "scars": 3
+        },
+        {
+          "t": 2.52,
+          "type": "camera_action",
+          "zoom": 1.06,
+          "roll": 0.035,
+          "speedlines": 1,
+          "at": "boss"
+        },
+        {
+          "t": 2.52,
+          "type": "hit_stop",
+          "duration": 0.095,
+          "impact_frame": true,
+          "chromatic": 1.35
+        },
+        {
+          "t": 2.52,
+          "type": "screen_flash",
+          "alpha": 0.95
+        },
+        {
+          "t": 2.52,
+          "type": "multi_dir_rip",
+          "at": "boss",
+          "dirs": 6,
+          "strength": 1.45,
+          "duration": 1.25
+        },
+        {
+          "t": 2.52,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 44,
+          "max_r": 700,
+          "boost": 1.65,
+          "duration": 1.25
+        },
+        {
+          "t": 2.52,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 48,
+          "dir_right": true,
+          "duration": 1.25
+        },
+        {
+          "t": 2.52,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "PHÁ GIỚI",
+          "size": 265,
+          "duration": 0.8
+        },
+        {
+          "t": 2.52,
+          "type": "sparks",
+          "at": "boss",
+          "count": 260,
+          "speed": 2.4
+        },
+        {
+          "t": 2.52,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 5.2,
+          "dir_right": true
+        },
+        {
+          "t": 2.52,
+          "type": "boss_hit",
+          "power": 6.5,
+          "is_finisher": true,
+          "scars": 6
+        },
+        {
+          "t": 4.15,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_0",
+      "name": "⚔️ Kiếm 0 (Cơ Bản 1)",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 0,
+      "duration": 0.65,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "platinum",
+        "core": "#ffffff",
+        "edge": "#94a3b8",
+        "accent": "#38bdf8",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 45,
+          "sword_scale": 1.4,
+          "duration": 0.3
+        },
+        {
+          "t": 0.05,
+          "type": "crescent",
+          "at": "boss",
+          "angle": -0.35,
+          "radius": 220,
+          "thickness": 32,
+          "duration": 0.28
+        },
+        {
+          "t": 0.08,
+          "type": "sparks",
+          "at": "boss",
+          "count": 24,
+          "speed": 1
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 1,
+          "scars": 1
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_00",
+      "name": "⚔️ Kiếm 00 (Cơ Bản 2)",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": "00",
+      "duration": 1.05,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "platinum",
+        "core": "#ffffff",
+        "edge": "#94a3b8",
+        "accent": "#38bdf8",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 50,
+          "sword_scale": 1.5,
+          "duration": 0.28
+        },
+        {
+          "t": 0.06,
+          "type": "crescent",
+          "at": "boss",
+          "angle": -0.42,
+          "radius": 235,
+          "thickness": 34,
+          "duration": 0.28
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 1.1,
+          "scars": 1
+        },
+        {
+          "t": 0.42,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 75,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 0.45,
+          "type": "crescent",
+          "at": "boss",
+          "angle": 0.38,
+          "radius": 255,
+          "thickness": 38,
+          "duration": 0.32
+        },
+        {
+          "t": 0.48,
+          "type": "sparks",
+          "at": "boss",
+          "count": 40,
+          "speed": 1.2
+        },
+        {
+          "t": 0.48,
+          "type": "boss_hit",
+          "power": 1.45,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_1",
+      "name": "⚔️ Kiếm 1: Ngự Kiếm Liên Hoàn",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 1,
+      "duration": 1.9,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "platinum",
+        "core": "#ffffff",
+        "edge": "#94a3b8",
+        "accent": "#38bdf8",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 65,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 0.06,
+          "type": "crescent",
+          "at": "boss",
+          "angle": -0.5,
+          "radius": 270,
+          "thickness": 46,
+          "duration": 0.32
+        },
+        {
+          "t": 0.08,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.5,
+          "width": 38,
+          "split_weight": 0.65,
+          "duration": 0.55
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 1.6,
+          "scars": 1
+        },
+        {
+          "t": 0.62,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 95,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 0.65,
+          "type": "crescent",
+          "at": "boss",
+          "angle": 0.48,
+          "radius": 310,
+          "thickness": 54,
+          "duration": 0.34
+        },
+        {
+          "t": 0.68,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0.48,
+          "width": 48,
+          "split_weight": 0.9,
+          "duration": 0.65
+        },
+        {
+          "t": 0.68,
+          "type": "boss_hit",
+          "power": 2.2,
+          "scars": 2
+        },
+        {
+          "t": 1.25,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 130,
+          "sword_scale": 2.2,
+          "afterimage": true,
+          "duration": 0.35
+        },
+        {
+          "t": 1.28,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.18,
+          "width": 68,
+          "is_canyon": true,
+          "split_weight": 1.25,
+          "duration": 0.85
+        },
+        {
+          "t": 1.28,
+          "type": "hit_stop",
+          "duration": 0.055,
+          "impact_frame": true,
+          "chromatic": 0.8
+        },
+        {
+          "t": 1.28,
+          "type": "sparks",
+          "at": "boss",
+          "count": 110,
+          "speed": 1.6
+        },
+        {
+          "t": 1.28,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 2.4,
+          "dir_right": true
+        },
+        {
+          "t": 1.28,
+          "type": "boss_hit",
+          "power": 3.2,
+          "is_finisher": true,
+          "scars": 3
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_canyon_burst",
+      "name": "⚔️ Kiếm 2: Tụ Lực Đoạn Không Trảm",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 2,
+      "duration": 2.9,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "platinum",
+        "core": "#ffffff",
+        "edge": "#94a3b8",
+        "accent": "#38bdf8",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "sword_scale": 2.65,
+          "hand_tear": 1.15,
+          "hand_lightning": 0.8,
+          "duration": 0.85
+        },
+        {
+          "t": 0.85,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 110,
+          "afterimage": true,
+          "duration": 0.4
+        },
+        {
+          "t": 0.85,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.28,
+          "width": 72,
+          "is_canyon": true,
+          "split_weight": 1.2,
+          "duration": 1.05
+        },
+        {
+          "t": 0.85,
+          "type": "bamboo_blast",
+          "at": "center",
+          "force": 1.8,
+          "dir_right": true
+        },
+        {
+          "t": 0.88,
+          "type": "crackle_chain",
+          "from": "hero",
+          "to": "boss",
+          "count": 18,
+          "duration": 1.02
+        },
+        {
+          "t": 1.92,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 28,
+          "max_r": 550,
+          "boost": 1.28,
+          "duration": 0.95
+        },
+        {
+          "t": 1.92,
+          "type": "sparks",
+          "at": "boss",
+          "count": 165,
+          "speed": 1.8
+        },
+        {
+          "t": 1.92,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 360,
+          "lw": 13
+        },
+        {
+          "t": 1.92,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 260,
+          "lw": 8,
+          "color_slot": "core"
+        },
+        {
+          "t": 1.92,
+          "type": "hit_stop",
+          "duration": 0.06,
+          "impact_frame": true,
+          "chromatic": 1
+        },
+        {
+          "t": 1.92,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 3,
+          "dir_right": false
+        },
+        {
+          "t": 1.92,
+          "type": "boss_hit",
+          "power": 3.9,
+          "is_finisher": true,
+          "scars": 3
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_3",
+      "name": "⚔️ Kiếm 3: Thanh Long Vô Cực Trảm",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 3,
+      "duration": 4.35,
+      "domain": "sword_domain",
+      "filterTag": "sword",
+      "palette": {
+        "preset": "jade",
+        "core": "#ecfdf5",
+        "edge": "#10b981",
+        "accent": "#34d399",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 32
+        },
+        {
+          "t": 0,
+          "type": "camera_action",
+          "zoom": 1.14,
+          "roll": -0.025
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "sword_scale": 3.1,
+          "hand_tear": 1.5,
+          "hand_lightning": 1.3,
+          "duration": 0.65
+        },
+        {
+          "t": 0.15,
+          "type": "ring",
+          "at": "hero",
+          "max_r": 260,
+          "lw": 9,
+          "color_slot": "edge"
+        },
+        {
+          "t": 0.65,
+          "type": "camera_action",
+          "zoom": 1,
+          "speedlines": 0.85,
+          "at": "boss"
+        },
+        {
+          "t": 0.65,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 130,
+          "sword_scale": 2.8,
+          "afterimage": true,
+          "duration": 0.18
+        },
+        {
+          "t": 0.65,
+          "type": "ink_brush_slash",
+          "at": "boss",
+          "angle": -0.58,
+          "length": 560,
+          "width": 64,
+          "duration": 0.45
+        },
+        {
+          "t": 0.65,
+          "type": "crescent",
+          "at": "boss",
+          "angle": -0.58,
+          "radius": 340,
+          "thickness": 56,
+          "duration": 0.28
+        },
+        {
+          "t": 0.66,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.58,
+          "width": 46,
+          "split_weight": 0.5,
+          "duration": 1.75
+        },
+        {
+          "t": 0.66,
+          "type": "sparks",
+          "at": "boss",
+          "count": 48,
+          "speed": 1.5
+        },
+        {
+          "t": 0.66,
+          "type": "boss_hit",
+          "power": 1.8,
+          "scars": 1
+        },
+        {
+          "t": 0.84,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 160,
+          "dash_y": -30,
+          "afterimage": true,
+          "duration": 0.16
+        },
+        {
+          "t": 0.84,
+          "type": "crescent",
+          "at": "boss",
+          "angle": 0.55,
+          "radius": 360,
+          "thickness": 58,
+          "duration": 0.28
+        },
+        {
+          "t": 0.85,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0.55,
+          "width": 50,
+          "split_weight": 0.6,
+          "duration": 1.6
+        },
+        {
+          "t": 0.85,
+          "type": "sparks",
+          "at": "boss",
+          "count": 55,
+          "speed": 1.6
+        },
+        {
+          "t": 0.85,
+          "type": "boss_hit",
+          "power": 2,
+          "scars": 1
+        },
+        {
+          "t": 1.02,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 90,
+          "dash_y": -55,
+          "afterimage": true,
+          "duration": 0.15
+        },
+        {
+          "t": 1.02,
+          "type": "ink_brush_slash",
+          "at": "boss",
+          "angle": -0.14,
+          "length": 620,
+          "width": 70,
+          "duration": 0.48
+        },
+        {
+          "t": 1.03,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.14,
+          "width": 56,
+          "is_canyon": true,
+          "duration": 1.45
+        },
+        {
+          "t": 1.03,
+          "type": "boss_hit",
+          "power": 2.2,
+          "scars": 2
+        },
+        {
+          "t": 1.18,
+          "type": "crescent",
+          "at": "boss",
+          "angle": 1.18,
+          "radius": 380,
+          "thickness": 62,
+          "duration": 0.26
+        },
+        {
+          "t": 1.19,
+          "type": "rift",
+          "at": "boss",
+          "angle": 1.18,
+          "width": 52,
+          "duration": 1.3
+        },
+        {
+          "t": 1.19,
+          "type": "boss_hit",
+          "power": 2.4,
+          "scars": 1
+        },
+        {
+          "t": 1.32,
+          "type": "crescent",
+          "at": "boss",
+          "angle": -1.12,
+          "radius": 390,
+          "thickness": 64,
+          "duration": 0.26
+        },
+        {
+          "t": 1.33,
+          "type": "rift",
+          "at": "boss",
+          "angle": -1.12,
+          "width": 54,
+          "duration": 1.15
+        },
+        {
+          "t": 1.33,
+          "type": "sparks",
+          "at": "boss",
+          "count": 70,
+          "speed": 1.8
+        },
+        {
+          "t": 1.33,
+          "type": "boss_hit",
+          "power": 2.6,
+          "scars": 2
+        },
+        {
+          "t": 1.45,
+          "type": "ink_brush_slash",
+          "at": "boss",
+          "angle": 0.24,
+          "length": 680,
+          "width": 82,
+          "duration": 0.55
+        },
+        {
+          "t": 1.46,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0.24,
+          "width": 66,
+          "is_canyon": true,
+          "split_weight": 0.9,
+          "duration": 1.05
+        },
+        {
+          "t": 1.46,
+          "type": "boss_hit",
+          "power": 3,
+          "scars": 2
+        },
+        {
+          "t": 1.65,
+          "type": "camera_action",
+          "zoom": 0.88,
+          "roll": 0.03
+        },
+        {
+          "t": 1.65,
+          "type": "hero_pose",
+          "stance": "charge",
+          "dash_x": 0,
+          "sword_scale": 1.2,
+          "duration": 0.7
+        },
+        {
+          "t": 1.68,
+          "type": "crackle_chain",
+          "from": "hero",
+          "to": "boss",
+          "count": 24,
+          "duration": 0.68
+        },
+        {
+          "t": 1.82,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 40,
+          "max_r": 640,
+          "boost": 0.3,
+          "duration": 1.5
+        },
+        {
+          "t": 1.82,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 420,
+          "lw": 10,
+          "color_slot": "core"
+        },
+        {
+          "t": 2.38,
+          "type": "camera_action",
+          "zoom": 1.04,
+          "speedlines": 0.95,
+          "at": "boss"
+        },
+        {
+          "t": 2.38,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.15
+        },
+        {
+          "t": 2.38,
+          "type": "screen_flash",
+          "alpha": 0.85
+        },
+        {
+          "t": 2.38,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": -0.22,
+          "strength": 1.55,
+          "fade_rate": 1.15
+        },
+        {
+          "t": 2.38,
+          "type": "boost_shatter",
+          "boost": 2,
+          "duration": 1.05
+        },
+        {
+          "t": 2.38,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 780,
+          "duration": 0.72
+        },
+        {
+          "t": 2.38,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "ĐOẠN",
+          "size": 235,
+          "duration": 0.56
+        },
+        {
+          "t": 2.38,
+          "type": "sparks",
+          "at": "boss",
+          "count": 185,
+          "speed": 2
+        },
+        {
+          "t": 2.38,
+          "type": "boss_hit",
+          "power": 4.2,
+          "scars": 3
+        },
+        {
+          "t": 2.98,
+          "type": "camera_action",
+          "zoom": 1.08,
+          "roll": -0.035,
+          "speedlines": 1,
+          "at": "boss"
+        },
+        {
+          "t": 2.98,
+          "type": "hit_stop",
+          "duration": 0.09,
+          "impact_frame": true,
+          "chromatic": 1.3
+        },
+        {
+          "t": 2.98,
+          "type": "screen_flash",
+          "alpha": 0.94
+        },
+        {
+          "t": 2.98,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.65,
+          "spin_speed": 7.4,
+          "fade_rate": 0.92
+        },
+        {
+          "t": 2.98,
+          "type": "sky_pillar",
+          "at": "boss",
+          "width": 245,
+          "duration": 1.05
+        },
+        {
+          "t": 2.98,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 48,
+          "dir_right": true,
+          "duration": 1.25
+        },
+        {
+          "t": 2.98,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "VÔ CỰC",
+          "size": 260,
+          "duration": 0.82
+        },
+        {
+          "t": 2.98,
+          "type": "sparks",
+          "at": "boss",
+          "count": 260,
+          "speed": 2.35
+        },
+        {
+          "t": 2.98,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 5,
+          "dir_right": true
+        },
+        {
+          "t": 2.98,
+          "type": "boss_hit",
+          "power": 6.2,
+          "is_finisher": true,
+          "scars": 5
+        },
+        {
+          "t": 4.15,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_0_v2",
+      "name": "⚔️ Kiếm 0 v2",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 0,
+      "duration": 0.65,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "platinum",
+        "core": "#ffffff",
+        "edge": "#94a3b8",
+        "accent": "#38bdf8",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 60,
+          "sword_scale": 1.5,
+          "duration": 0.3
+        },
+        {
+          "t": 0.05,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "length": 340,
+          "duration": 0.32
+        },
+        {
+          "t": 0.06,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0,
+          "width": 22,
+          "duration": 0.35
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 1.05,
+          "scars": 1
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_00_v2",
+      "name": "⚔️ Kiếm 00 v2",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": "00",
+      "duration": 1.08,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "platinum",
+        "core": "#ffffff",
+        "edge": "#94a3b8",
+        "accent": "#38bdf8",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 55,
+          "duration": 0.25
+        },
+        {
+          "t": 0.06,
+          "type": "crescent",
+          "at": "boss",
+          "angle": -0.78,
+          "radius": 240,
+          "thickness": 36,
+          "duration": 0.3
+        },
+        {
+          "t": 0.06,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.78,
+          "width": 26,
+          "duration": 0.4
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 1.2,
+          "scars": 1
+        },
+        {
+          "t": 0.42,
+          "type": "crescent",
+          "at": "boss",
+          "angle": 0.78,
+          "radius": 255,
+          "thickness": 40,
+          "duration": 0.32
+        },
+        {
+          "t": 0.42,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0.78,
+          "width": 32,
+          "duration": 0.45
+        },
+        {
+          "t": 0.45,
+          "type": "sparks",
+          "at": "boss",
+          "count": 48,
+          "speed": 1.3
+        },
+        {
+          "t": 0.45,
+          "type": "boss_hit",
+          "power": 1.55,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_1_v2",
+      "name": "⚔️ Kiếm 1 v2",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 1,
+      "duration": 1.95,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "thunder",
+        "core": "#f0f9ff",
+        "edge": "#38bdf8",
+        "accent": "#a855f7",
+        "blend": "chromatic"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "lightning_bolt",
+          "from": "hero",
+          "to": "boss",
+          "count": 3,
+          "jitter": 32,
+          "width": 4,
+          "duration": 0.25
+        },
+        {
+          "t": 0.06,
+          "type": "crescent",
+          "at": "boss",
+          "angle": -0.6,
+          "radius": 260,
+          "thickness": 42,
+          "duration": 0.28
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 1.4,
+          "scars": 1
+        },
+        {
+          "t": 0.42,
+          "type": "crescent",
+          "at": "boss",
+          "angle": 0.6,
+          "radius": 270,
+          "thickness": 44,
+          "duration": 0.28
+        },
+        {
+          "t": 0.44,
+          "type": "boss_hit",
+          "power": 1.6,
+          "scars": 1
+        },
+        {
+          "t": 0.8,
+          "type": "crescent",
+          "at": "boss",
+          "angle": -0.1,
+          "radius": 290,
+          "thickness": 48,
+          "duration": 0.3
+        },
+        {
+          "t": 0.82,
+          "type": "boss_hit",
+          "power": 1.9,
+          "scars": 1
+        },
+        {
+          "t": 1.22,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 120,
+          "afterimage": true,
+          "duration": 0.35
+        },
+        {
+          "t": 1.22,
+          "type": "lightning_bolt",
+          "from": "boss_sky",
+          "to": "boss",
+          "count": 5,
+          "jitter": 42,
+          "width": 6,
+          "duration": 0.45
+        },
+        {
+          "t": 1.25,
+          "type": "rift",
+          "at": "boss",
+          "angle": 1.52,
+          "width": 64,
+          "is_canyon": true,
+          "split_weight": 1.25,
+          "duration": 0.7
+        },
+        {
+          "t": 1.25,
+          "type": "hit_stop",
+          "duration": 0.055,
+          "impact_frame": true,
+          "chromatic": 0.8
+        },
+        {
+          "t": 1.25,
+          "type": "sparks",
+          "at": "boss",
+          "count": 120,
+          "speed": 1.7
+        },
+        {
+          "t": 1.25,
+          "type": "boss_hit",
+          "power": 3.4,
+          "is_finisher": true,
+          "scars": 3
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_2_v2",
+      "name": "⚔️ Kiếm 2 v2",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 2,
+      "duration": 2.95,
+      "domain": null,
+      "filterTag": "sword",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "sword_scale": 2.7,
+          "hand_tear": 1.2,
+          "hand_lightning": 1,
+          "duration": 0.75
+        },
+        {
+          "t": 0.75,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.32,
+          "width": 52,
+          "is_canyon": true,
+          "split_weight": 0.85,
+          "duration": 0.9
+        },
+        {
+          "t": 0.85,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.18,
+          "width": 52,
+          "is_canyon": true,
+          "duration": 0.85
+        },
+        {
+          "t": 0.95,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.05,
+          "width": 58,
+          "is_canyon": true,
+          "duration": 0.8
+        },
+        {
+          "t": 0.95,
+          "type": "crackle_chain",
+          "from": "hero",
+          "to": "boss",
+          "count": 16,
+          "duration": 0.8
+        },
+        {
+          "t": 1.45,
+          "type": "blackhole_warp",
+          "at": "boss",
+          "strength": 1,
+          "spin_speed": 14,
+          "duration": 0.6
+        },
+        {
+          "t": 1.95,
+          "type": "hit_stop",
+          "duration": 0.06,
+          "impact_frame": true,
+          "chromatic": 1
+        },
+        {
+          "t": 1.95,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 28,
+          "max_r": 560,
+          "boost": 1.3,
+          "duration": 0.95
+        },
+        {
+          "t": 1.95,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 32,
+          "dir_right": true,
+          "duration": 0.95
+        },
+        {
+          "t": 1.95,
+          "type": "sparks",
+          "at": "boss",
+          "count": 170,
+          "speed": 1.8
+        },
+        {
+          "t": 1.95,
+          "type": "boss_hit",
+          "power": 4.1,
+          "is_finisher": true,
+          "scars": 4
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "sword_3_v2",
+      "name": "⚔️ Kiếm 3 v2: Huyết Nguyệt Trảm Không",
+      "category": "attack",
+      "discipline": "sword",
+      "tier": 3,
+      "duration": 4.65,
+      "domain": "blade_domain",
+      "filterTag": "sword",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 32
+        },
+        {
+          "t": 0,
+          "type": "sky_rain",
+          "at": "boss",
+          "count": 72,
+          "size": 58,
+          "punctures": 14,
+          "duration": 1.45
+        },
+        {
+          "t": 1.45,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.6,
+          "width": 56,
+          "is_canyon": true,
+          "duration": 0.85
+        },
+        {
+          "t": 1.72,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0.6,
+          "width": 56,
+          "is_canyon": true,
+          "duration": 0.85
+        },
+        {
+          "t": 1.98,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.25,
+          "width": 64,
+          "is_canyon": true,
+          "duration": 0.85
+        },
+        {
+          "t": 2.24,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0.25,
+          "width": 64,
+          "is_canyon": true,
+          "duration": 0.85
+        },
+        {
+          "t": 2.5,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0,
+          "width": 72,
+          "is_canyon": true,
+          "split_weight": 1.1,
+          "duration": 0.85
+        },
+        {
+          "t": 2.75,
+          "type": "rift",
+          "at": "boss",
+          "angle": 1.55,
+          "width": 72,
+          "is_canyon": true,
+          "duration": 0.85
+        },
+        {
+          "t": 3.05,
+          "type": "hit_stop",
+          "duration": 0.07,
+          "impact_frame": true,
+          "chromatic": 1.1
+        },
+        {
+          "t": 3.05,
+          "type": "screen_flash",
+          "alpha": 0.82
+        },
+        {
+          "t": 3.05,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": 0.25,
+          "strength": 1.45,
+          "fade_rate": 1.1
+        },
+        {
+          "t": 3.05,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 40,
+          "max_r": 640,
+          "boost": 0.65,
+          "duration": 1.35
+        },
+        {
+          "t": 3.05,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 760,
+          "duration": 0.72
+        },
+        {
+          "t": 3.05,
+          "type": "sparks",
+          "at": "boss",
+          "count": 175,
+          "speed": 1.9
+        },
+        {
+          "t": 3.05,
+          "type": "boss_hit",
+          "power": 4,
+          "scars": 3
+        },
+        {
+          "t": 3.62,
+          "type": "hit_stop",
+          "duration": 0.085,
+          "impact_frame": true,
+          "chromatic": 1.25
+        },
+        {
+          "t": 3.62,
+          "type": "screen_flash",
+          "alpha": 0.92
+        },
+        {
+          "t": 3.62,
+          "type": "boost_shatter",
+          "boost": 2,
+          "duration": 1
+        },
+        {
+          "t": 3.62,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.6,
+          "spin_speed": 7,
+          "fade_rate": 0.95
+        },
+        {
+          "t": 3.62,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 46,
+          "dir_right": true,
+          "duration": 1
+        },
+        {
+          "t": 3.62,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "TRẢM KHÔNG",
+          "size": 245,
+          "duration": 0.78
+        },
+        {
+          "t": 3.62,
+          "type": "sparks",
+          "at": "boss",
+          "count": 250,
+          "speed": 2.25
+        },
+        {
+          "t": 3.62,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.8,
+          "dir_right": true
+        },
+        {
+          "t": 3.62,
+          "type": "boss_hit",
+          "power": 5.8,
+          "is_finisher": true,
+          "scars": 5
+        },
+        {
+          "t": 4.5,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_0",
+      "name": "👊 Quyền 0 (Cơ Bản 1)",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 0,
+      "duration": 0.62,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "thunder",
+        "core": "#f0f9ff",
+        "edge": "#38bdf8",
+        "accent": "#a855f7",
+        "blend": "chromatic"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 55,
+          "duration": 0.28
+        },
+        {
+          "t": 0.06,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "length": 280,
+          "duration": 0.3
+        },
+        {
+          "t": 0.08,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 180,
+          "lw": 7
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 1.05,
+          "scars": 1
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_00",
+      "name": "👊 Quyền 00 (Cơ Bản 2)",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": "00",
+      "duration": 1.05,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "thunder",
+        "core": "#f0f9ff",
+        "edge": "#38bdf8",
+        "accent": "#a855f7",
+        "blend": "chromatic"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 55,
+          "duration": 0.26
+        },
+        {
+          "t": 0.06,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "angle_offset": -0.1,
+          "length": 290,
+          "duration": 0.28
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 1.15,
+          "scars": 1
+        },
+        {
+          "t": 0.42,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 85,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 0.45,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "angle_offset": 0.1,
+          "length": 340,
+          "duration": 0.34
+        },
+        {
+          "t": 0.48,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 240,
+          "lw": 9
+        },
+        {
+          "t": 0.48,
+          "type": "boss_hit",
+          "power": 1.5,
+          "scars": 1
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_1",
+      "name": "👊 Quyền 1: Đấm Vô Cực Hố Đen",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 1,
+      "duration": 1.95,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "thunder",
+        "core": "#f0f9ff",
+        "edge": "#38bdf8",
+        "accent": "#a855f7",
+        "blend": "chromatic"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 0.9,
+          "duration": 0.45
+        },
+        {
+          "t": 0.45,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 95,
+          "afterimage": true,
+          "duration": 0.35
+        },
+        {
+          "t": 0.45,
+          "type": "blackhole_warp",
+          "at": "boss",
+          "strength": 1.35,
+          "spin_speed": 15,
+          "duration": 1.15
+        },
+        {
+          "t": 0.48,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 320,
+          "lw": 10
+        },
+        {
+          "t": 0.48,
+          "type": "boss_hit",
+          "power": 2,
+          "scars": 1
+        },
+        {
+          "t": 1.55,
+          "type": "hit_stop",
+          "duration": 0.055,
+          "impact_frame": true,
+          "chromatic": 0.9
+        },
+        {
+          "t": 1.55,
+          "type": "sparks",
+          "at": "boss",
+          "count": 140,
+          "speed": 1.75
+        },
+        {
+          "t": 1.55,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 2.8,
+          "dir_right": false
+        },
+        {
+          "t": 1.55,
+          "type": "boss_hit",
+          "power": 3.3,
+          "is_finisher": true,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_2",
+      "name": "👊 Quyền 2: Tứ Tượng Toàn Phong Bạo Quyền",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 2,
+      "duration": 2.95,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "gold",
+        "core": "#fef9c3",
+        "edge": "#eab308",
+        "accent": "#fb7185",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 1.2,
+          "duration": 0.32
+        },
+        {
+          "t": 0.32,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 95,
+          "dash_y": -45,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 0.32,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss_center",
+          "x_offset": -115,
+          "y_offset": -85,
+          "length": 340,
+          "duration": 0.28
+        },
+        {
+          "t": 0.35,
+          "type": "local_twist",
+          "at": "boss_center",
+          "x_offset": -115,
+          "y_offset": -85,
+          "radius": 135,
+          "spin_dir": 1,
+          "duration": 1.65
+        },
+        {
+          "t": 0.35,
+          "type": "ring",
+          "at": "boss_center",
+          "x_offset": -115,
+          "y_offset": -85,
+          "max_r": 220,
+          "lw": 9
+        },
+        {
+          "t": 0.35,
+          "type": "sparks",
+          "at": "boss_center",
+          "x_offset": -115,
+          "y_offset": -85,
+          "count": 55,
+          "speed": 1.4
+        },
+        {
+          "t": 0.35,
+          "type": "boss_hit",
+          "power": 1.6,
+          "scars": 1
+        },
+        {
+          "t": 0.68,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 135,
+          "dash_y": 15,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 0.68,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss_center",
+          "x_offset": 105,
+          "y_offset": 48,
+          "length": 360,
+          "duration": 0.28
+        },
+        {
+          "t": 0.71,
+          "type": "local_twist",
+          "at": "boss_center",
+          "x_offset": 105,
+          "y_offset": 48,
+          "radius": 140,
+          "spin_dir": -1,
+          "duration": 1.3
+        },
+        {
+          "t": 0.71,
+          "type": "ring",
+          "at": "boss_center",
+          "x_offset": 105,
+          "y_offset": 48,
+          "max_r": 230,
+          "lw": 9
+        },
+        {
+          "t": 0.71,
+          "type": "sparks",
+          "at": "boss_center",
+          "x_offset": 105,
+          "y_offset": 48,
+          "count": 60,
+          "speed": 1.5
+        },
+        {
+          "t": 0.71,
+          "type": "boss_hit",
+          "power": 1.8,
+          "scars": 1
+        },
+        {
+          "t": 1.04,
+          "type": "hero_pose",
+          "stance": "leap",
+          "dash_x": 140,
+          "dash_y": -55,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 1.04,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss_center",
+          "x_offset": 110,
+          "y_offset": -90,
+          "length": 370,
+          "duration": 0.28
+        },
+        {
+          "t": 1.07,
+          "type": "local_twist",
+          "at": "boss_center",
+          "x_offset": 110,
+          "y_offset": -90,
+          "radius": 145,
+          "spin_dir": 1,
+          "duration": 0.95
+        },
+        {
+          "t": 1.07,
+          "type": "ring",
+          "at": "boss_center",
+          "x_offset": 110,
+          "y_offset": -90,
+          "max_r": 240,
+          "lw": 10
+        },
+        {
+          "t": 1.07,
+          "type": "sparks",
+          "at": "boss_center",
+          "x_offset": 110,
+          "y_offset": -90,
+          "count": 65,
+          "speed": 1.55
+        },
+        {
+          "t": 1.07,
+          "type": "boss_hit",
+          "power": 2,
+          "scars": 1
+        },
+        {
+          "t": 1.4,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 105,
+          "dash_y": 12,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 1.4,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss_center",
+          "x_offset": -105,
+          "y_offset": 52,
+          "length": 350,
+          "duration": 0.28
+        },
+        {
+          "t": 1.43,
+          "type": "local_twist",
+          "at": "boss_center",
+          "x_offset": -105,
+          "y_offset": 52,
+          "radius": 150,
+          "spin_dir": -1,
+          "duration": 0.6
+        },
+        {
+          "t": 1.43,
+          "type": "ring",
+          "at": "boss_center",
+          "x_offset": -105,
+          "y_offset": 52,
+          "max_r": 250,
+          "lw": 10
+        },
+        {
+          "t": 1.43,
+          "type": "sparks",
+          "at": "boss_center",
+          "x_offset": -105,
+          "y_offset": 52,
+          "count": 70,
+          "speed": 1.6
+        },
+        {
+          "t": 1.43,
+          "type": "boss_hit",
+          "power": 2.2,
+          "scars": 1
+        },
+        {
+          "t": 1.85,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 155,
+          "afterimage": true,
+          "duration": 0.45
+        },
+        {
+          "t": 1.92,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.15
+        },
+        {
+          "t": 1.92,
+          "type": "screen_flash",
+          "alpha": 0.88
+        },
+        {
+          "t": 1.92,
+          "type": "spiral_rip",
+          "at": "boss_center",
+          "strength": 1.55,
+          "spin_speed": 7,
+          "fade_rate": 1
+        },
+        {
+          "t": 1.92,
+          "type": "polygon_shatter",
+          "at": "boss_center",
+          "count": 36,
+          "max_r": 620,
+          "boost": 1.55,
+          "duration": 1
+        },
+        {
+          "t": 1.92,
+          "type": "flying_chunks",
+          "at": "boss_center",
+          "count": 40,
+          "dir_right": true,
+          "duration": 1
+        },
+        {
+          "t": 1.92,
+          "type": "shockwave_ripple",
+          "at": "boss_center",
+          "max_r": 740,
+          "duration": 0.72
+        },
+        {
+          "t": 1.92,
+          "type": "kanji_impact",
+          "at": "boss_center",
+          "char": "TỨ TƯỢNG",
+          "size": 235,
+          "duration": 0.68
+        },
+        {
+          "t": 1.92,
+          "type": "sparks",
+          "at": "boss_center",
+          "count": 220,
+          "speed": 2.1
+        },
+        {
+          "t": 1.92,
+          "type": "bamboo_blast",
+          "at": "boss_center",
+          "force": 4.2,
+          "dir_right": true
+        },
+        {
+          "t": 1.92,
+          "type": "boss_hit",
+          "power": 4.8,
+          "is_finisher": true,
+          "scars": 4
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_3",
+      "name": "👊 Quyền 3: Lôi Ngục Bạo Phá Toàn Màn",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 3,
+      "duration": 4.15,
+      "domain": "fist_domain",
+      "filterTag": "fist",
+      "palette": {
+        "preset": "thunder",
+        "core": "#f0f9ff",
+        "edge": "#38bdf8",
+        "accent": "#a855f7",
+        "blend": "chromatic"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 32
+        },
+        {
+          "t": 0,
+          "type": "camera_action",
+          "zoom": 1.12,
+          "roll": -0.02
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 1.8,
+          "duration": 1.15
+        },
+        {
+          "t": 0,
+          "type": "lightning_gather",
+          "at": "hero",
+          "count": 20,
+          "radius": 420,
+          "duration": 1.15
+        },
+        {
+          "t": 0.18,
+          "type": "lightning_bolt",
+          "from": "hero_sky",
+          "to": "hero",
+          "count": 3,
+          "jitter": 32,
+          "width": 5,
+          "duration": 0.35
+        },
+        {
+          "t": 0.18,
+          "type": "ring",
+          "at": "hero",
+          "max_r": 260,
+          "lw": 9,
+          "color_slot": "accent"
+        },
+        {
+          "t": 0.58,
+          "type": "lightning_bolt",
+          "from": "hero_sky",
+          "to": "hero",
+          "count": 5,
+          "jitter": 38,
+          "width": 6,
+          "duration": 0.42
+        },
+        {
+          "t": 0.58,
+          "type": "ring",
+          "at": "hero",
+          "max_r": 340,
+          "lw": 11,
+          "color_slot": "edge"
+        },
+        {
+          "t": 0.85,
+          "type": "bamboo_blast",
+          "at": "hero",
+          "force": 2.2,
+          "dir_right": true
+        },
+        {
+          "t": 1.15,
+          "type": "camera_action",
+          "zoom": 0.94,
+          "roll": 0.04,
+          "speedlines": 0.95,
+          "at": "boss"
+        },
+        {
+          "t": 1.15,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 145,
+          "afterimage": true,
+          "duration": 0.55
+        },
+        {
+          "t": 1.15,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "length": 520,
+          "duration": 0.42
+        },
+        {
+          "t": 1.15,
+          "type": "thunder_wall",
+          "from": "hero",
+          "to": "boss",
+          "duration": 0.65
+        },
+        {
+          "t": 1.18,
+          "type": "lightning_bolt",
+          "from": "hero",
+          "to": "boss",
+          "count": 6,
+          "jitter": 52,
+          "width": 6,
+          "duration": 0.48
+        },
+        {
+          "t": 1.18,
+          "type": "bamboo_blast",
+          "at": "hero",
+          "force": 4.8,
+          "dir_right": true
+        },
+        {
+          "t": 1.32,
+          "type": "boss_hit",
+          "power": 2.8,
+          "scars": 2
+        },
+        {
+          "t": 1.62,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.15
+        },
+        {
+          "t": 1.62,
+          "type": "screen_flash",
+          "alpha": 0.86
+        },
+        {
+          "t": 1.62,
+          "type": "sky_pillar",
+          "at": "boss",
+          "width": 255,
+          "duration": 1.15
+        },
+        {
+          "t": 1.62,
+          "type": "lightning_bolt",
+          "from": "boss_sky",
+          "to": "boss",
+          "count": 7,
+          "jitter": 56,
+          "width": 7,
+          "duration": 0.65
+        },
+        {
+          "t": 1.62,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 820,
+          "duration": 0.78
+        },
+        {
+          "t": 1.62,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 520,
+          "lw": 14,
+          "color_slot": "edge"
+        },
+        {
+          "t": 1.62,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "LÔI NGỤC",
+          "size": 230,
+          "duration": 0.58
+        },
+        {
+          "t": 1.62,
+          "type": "sparks",
+          "at": "boss",
+          "count": 190,
+          "speed": 2
+        },
+        {
+          "t": 1.62,
+          "type": "boss_hit",
+          "power": 4.3,
+          "scars": 3
+        },
+        {
+          "t": 2.24,
+          "type": "camera_action",
+          "zoom": 1.06,
+          "roll": -0.04,
+          "speedlines": 1,
+          "at": "boss"
+        },
+        {
+          "t": 2.24,
+          "type": "hit_stop",
+          "duration": 0.09,
+          "impact_frame": true,
+          "chromatic": 1.3
+        },
+        {
+          "t": 2.24,
+          "type": "screen_flash",
+          "alpha": 0.94
+        },
+        {
+          "t": 2.24,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 42,
+          "max_r": 700,
+          "boost": 1.65,
+          "duration": 1.3
+        },
+        {
+          "t": 2.24,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 50,
+          "dir_right": true,
+          "duration": 1.35
+        },
+        {
+          "t": 2.24,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.55,
+          "spin_speed": 7,
+          "fade_rate": 0.95
+        },
+        {
+          "t": 2.24,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 420,
+          "lw": 11,
+          "color_slot": "core"
+        },
+        {
+          "t": 2.24,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "BẠO PHÁ",
+          "size": 260,
+          "duration": 0.8
+        },
+        {
+          "t": 2.24,
+          "type": "sparks",
+          "at": "boss",
+          "count": 260,
+          "speed": 2.35
+        },
+        {
+          "t": 2.24,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 5.2,
+          "dir_right": true
+        },
+        {
+          "t": 2.24,
+          "type": "boss_hit",
+          "power": 6.2,
+          "is_finisher": true,
+          "scars": 5
+        },
+        {
+          "t": 3.95,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_0_v2",
+      "name": "👊 Quyền 0 v2: Lôi Thiết Quyền",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 0,
+      "duration": 0.62,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "thunder",
+        "core": "#f0f9ff",
+        "edge": "#38bdf8",
+        "accent": "#a855f7",
+        "blend": "chromatic"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 75,
+          "afterimage": true,
+          "duration": 0.28
+        },
+        {
+          "t": 0.05,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "length": 320,
+          "duration": 0.28
+        },
+        {
+          "t": 0.06,
+          "type": "lightning_bolt",
+          "from": "hero",
+          "to": "boss",
+          "count": 2,
+          "jitter": 24,
+          "width": 3.5,
+          "duration": 0.24
+        },
+        {
+          "t": 0.08,
+          "type": "sparks",
+          "at": "boss",
+          "count": 32,
+          "speed": 1.25
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 1.15,
+          "scars": 1
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_00_v2",
+      "name": "👊 Quyền 00 v2: Song Lôi Liên Kích",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": "00",
+      "duration": 1.05,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "thunder",
+        "core": "#f0f9ff",
+        "edge": "#38bdf8",
+        "accent": "#a855f7",
+        "blend": "chromatic"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 65,
+          "duration": 0.25
+        },
+        {
+          "t": 0.05,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "angle_offset": -0.08,
+          "length": 310,
+          "duration": 0.26
+        },
+        {
+          "t": 0.07,
+          "type": "boss_hit",
+          "power": 1.2,
+          "scars": 1
+        },
+        {
+          "t": 0.42,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 105,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 0.45,
+          "type": "lightning_bolt",
+          "from": "hero",
+          "to": "boss",
+          "count": 3,
+          "jitter": 30,
+          "width": 4.5,
+          "duration": 0.28
+        },
+        {
+          "t": 0.46,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 260,
+          "lw": 9
+        },
+        {
+          "t": 0.46,
+          "type": "sparks",
+          "at": "boss",
+          "count": 48,
+          "speed": 1.4
+        },
+        {
+          "t": 0.46,
+          "type": "boss_hit",
+          "power": 1.65,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_1_v2",
+      "name": "👊 Quyền 1 v2: Phá Không Xung Quyền",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 1,
+      "duration": 1.95,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 1,
+          "duration": 0.42
+        },
+        {
+          "t": 0.42,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 125,
+          "afterimage": true,
+          "duration": 0.38
+        },
+        {
+          "t": 0.45,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "length": 440,
+          "duration": 0.36
+        },
+        {
+          "t": 0.48,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": 0,
+          "strength": 1.15,
+          "fade_rate": 1.2
+        },
+        {
+          "t": 0.48,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 640,
+          "duration": 0.68
+        },
+        {
+          "t": 0.48,
+          "type": "sparks",
+          "at": "boss",
+          "count": 135,
+          "speed": 1.75
+        },
+        {
+          "t": 0.48,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 3,
+          "dir_right": true
+        },
+        {
+          "t": 0.48,
+          "type": "boss_hit",
+          "power": 3.2,
+          "is_finisher": true,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_2_v2",
+      "name": "👊 Quyền 2 v2: Địa Liệt Bạo Quyền",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 2,
+      "duration": 2.95,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "gold",
+        "core": "#fef9c3",
+        "edge": "#eab308",
+        "accent": "#fb7185",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 1.2,
+          "duration": 0.58
+        },
+        {
+          "t": 0.58,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 130,
+          "afterimage": true,
+          "duration": 0.4
+        },
+        {
+          "t": 0.62,
+          "type": "ground_fissure",
+          "at": "boss",
+          "length": 680,
+          "duration": 1.3
+        },
+        {
+          "t": 0.65,
+          "type": "boss_hit",
+          "power": 2.4,
+          "scars": 2
+        },
+        {
+          "t": 1.45,
+          "type": "hit_stop",
+          "duration": 0.065,
+          "impact_frame": true,
+          "chromatic": 1
+        },
+        {
+          "t": 1.45,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 32,
+          "max_r": 580,
+          "boost": 1.45,
+          "duration": 1.05
+        },
+        {
+          "t": 1.45,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 36,
+          "dir_right": true,
+          "duration": 1.05
+        },
+        {
+          "t": 1.45,
+          "type": "sparks",
+          "at": "boss",
+          "count": 185,
+          "speed": 1.95
+        },
+        {
+          "t": 1.45,
+          "type": "boss_hit",
+          "power": 4.3,
+          "is_finisher": true,
+          "scars": 3
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_3_v2",
+      "name": "👊 Quyền 3 v2: Kim Cương Phục Ma Chưởng",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 3,
+      "duration": 3.85,
+      "domain": "spell_domain",
+      "filterTag": "fist",
+      "palette": {
+        "preset": "gold",
+        "core": "#fef9c3",
+        "edge": "#eab308",
+        "accent": "#fb7185",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 30
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 1.4,
+          "duration": 0.65
+        },
+        {
+          "t": 0.45,
+          "type": "buddha_palm",
+          "at": "boss",
+          "size": 310,
+          "duration": 2.1
+        },
+        {
+          "t": 1.35,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.1
+        },
+        {
+          "t": 1.35,
+          "type": "screen_flash",
+          "alpha": 0.84
+        },
+        {
+          "t": 1.35,
+          "type": "ground_fissure",
+          "at": "boss",
+          "length": 740,
+          "duration": 1.35
+        },
+        {
+          "t": 1.35,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 760,
+          "duration": 0.75
+        },
+        {
+          "t": 1.35,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "KIM CƯƠNG",
+          "size": 235,
+          "duration": 0.62
+        },
+        {
+          "t": 1.35,
+          "type": "sparks",
+          "at": "boss",
+          "count": 185,
+          "speed": 1.95
+        },
+        {
+          "t": 1.35,
+          "type": "boss_hit",
+          "power": 4.2,
+          "scars": 3
+        },
+        {
+          "t": 2.12,
+          "type": "hit_stop",
+          "duration": 0.085,
+          "impact_frame": true,
+          "chromatic": 1.25
+        },
+        {
+          "t": 2.12,
+          "type": "screen_flash",
+          "alpha": 0.92
+        },
+        {
+          "t": 2.12,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 40,
+          "max_r": 660,
+          "boost": 1.55,
+          "duration": 1.2
+        },
+        {
+          "t": 2.12,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.5,
+          "spin_speed": 6.8,
+          "fade_rate": 0.95
+        },
+        {
+          "t": 2.12,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 44,
+          "dir_right": true,
+          "duration": 1.2
+        },
+        {
+          "t": 2.12,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "PHỤC MA",
+          "size": 250,
+          "duration": 0.75
+        },
+        {
+          "t": 2.12,
+          "type": "sparks",
+          "at": "boss",
+          "count": 250,
+          "speed": 2.3
+        },
+        {
+          "t": 2.12,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.8,
+          "dir_right": true
+        },
+        {
+          "t": 2.12,
+          "type": "boss_hit",
+          "power": 5.8,
+          "is_finisher": true,
+          "scars": 4
+        },
+        {
+          "t": 3.65,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_0_v3",
+      "name": "👊 Quyền 0 v3: Hư Không Kình Chưởng",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 0,
+      "duration": 0.65,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 80,
+          "afterimage": true,
+          "duration": 0.28
+        },
+        {
+          "t": 0.05,
+          "type": "local_twist",
+          "at": "boss_center",
+          "radius": 115,
+          "spin_dir": 1,
+          "duration": 0.52
+        },
+        {
+          "t": 0.06,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 200,
+          "lw": 8,
+          "color_slot": "accent"
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 1.15,
+          "scars": 1
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_00_v3",
+      "name": "👊 Quyền 00 v3: Âm Dương Song Chưởng",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": "00",
+      "duration": 1.08,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "jade",
+        "core": "#ecfdf5",
+        "edge": "#10b981",
+        "accent": "#34d399",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 70,
+          "duration": 0.25
+        },
+        {
+          "t": 0.05,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "angle_offset": -0.1,
+          "length": 320,
+          "duration": 0.28
+        },
+        {
+          "t": 0.07,
+          "type": "boss_hit",
+          "power": 1.25,
+          "scars": 1
+        },
+        {
+          "t": 0.44,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 115,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 0.47,
+          "type": "wind_cone",
+          "from": "hero",
+          "to": "boss",
+          "angle_offset": 0.1,
+          "length": 370,
+          "duration": 0.32
+        },
+        {
+          "t": 0.48,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 420,
+          "duration": 0.45
+        },
+        {
+          "t": 0.48,
+          "type": "boss_hit",
+          "power": 1.75,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_1_v3",
+      "name": "👊 Quyền 1 v3: Thanh Long Xoáy Quyền",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 1,
+      "duration": 1.95,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "jade",
+        "core": "#ecfdf5",
+        "edge": "#10b981",
+        "accent": "#34d399",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "bamboo_vortex",
+          "at": "boss",
+          "duration": 1.1
+        },
+        {
+          "t": 0.2,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 115,
+          "afterimage": true,
+          "duration": 0.4
+        },
+        {
+          "t": 0.25,
+          "type": "dragon_surge",
+          "from": "hero",
+          "to": "boss",
+          "scale": 1.2,
+          "duration": 0.75
+        },
+        {
+          "t": 0.85,
+          "type": "hit_stop",
+          "duration": 0.06,
+          "impact_frame": true,
+          "chromatic": 0.95
+        },
+        {
+          "t": 0.85,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.35,
+          "spin_speed": 6.2,
+          "fade_rate": 1.1
+        },
+        {
+          "t": 0.85,
+          "type": "sparks",
+          "at": "boss",
+          "count": 145,
+          "speed": 1.8
+        },
+        {
+          "t": 0.85,
+          "type": "boss_hit",
+          "power": 3.4,
+          "is_finisher": true,
+          "scars": 3
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_2_v3",
+      "name": "👊 Quyền 2 v3: Cửu Tiêu Lôi Đình Quyền",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 2,
+      "duration": 2.95,
+      "domain": null,
+      "filterTag": "fist",
+      "palette": {
+        "preset": "thunder",
+        "core": "#f0f9ff",
+        "edge": "#38bdf8",
+        "accent": "#a855f7",
+        "blend": "chromatic"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 1.3,
+          "duration": 0.5
+        },
+        {
+          "t": 0,
+          "type": "lightning_gather",
+          "at": "hero",
+          "count": 14,
+          "radius": 310,
+          "duration": 0.5
+        },
+        {
+          "t": 0.5,
+          "type": "sky_pillar_barrage",
+          "at": "boss",
+          "count": 9,
+          "spread_x": 520,
+          "duration": 1.15
+        },
+        {
+          "t": 1.55,
+          "type": "hit_stop",
+          "duration": 0.065,
+          "impact_frame": true,
+          "chromatic": 1.05
+        },
+        {
+          "t": 1.55,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 32,
+          "max_r": 580,
+          "boost": 1.45,
+          "duration": 1
+        },
+        {
+          "t": 1.55,
+          "type": "sparks",
+          "at": "boss",
+          "count": 190,
+          "speed": 1.95
+        },
+        {
+          "t": 1.55,
+          "type": "boss_hit",
+          "power": 4.4,
+          "is_finisher": true,
+          "scars": 3
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "fist_3_v3",
+      "name": "👊 Quyền 3 v3: Vạn Chưởng Liên Hoàn · Song Thủ Phá Giới",
+      "category": "attack",
+      "discipline": "fist",
+      "tier": 3,
+      "duration": 4.25,
+      "domain": "spell_domain",
+      "filterTag": "fist",
+      "palette": {
+        "preset": "gold",
+        "core": "#fef9c3",
+        "edge": "#eab308",
+        "accent": "#fb7185",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 34
+        },
+        {
+          "t": 0,
+          "type": "camera_action",
+          "zoom": 0.88,
+          "roll": -0.02
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "hand_lightning": 1.5,
+          "duration": 0.45
+        },
+        {
+          "t": 0.42,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 95,
+          "afterimage": true,
+          "duration": 1.85
+        },
+        {
+          "t": 0.42,
+          "type": "horizontal_palm_barrage",
+          "count": 44,
+          "duration": 1.95
+        },
+        {
+          "t": 2.15,
+          "type": "hit_stop",
+          "duration": 0.07,
+          "impact_frame": true,
+          "chromatic": 1.1
+        },
+        {
+          "t": 2.15,
+          "type": "screen_flash",
+          "alpha": 0.82
+        },
+        {
+          "t": 2.15,
+          "type": "shockwave_ripple",
+          "at": "boss_center",
+          "max_r": 760,
+          "duration": 0.72
+        },
+        {
+          "t": 2.15,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "VẠN CHƯỞNG",
+          "size": 230,
+          "duration": 0.58
+        },
+        {
+          "t": 2.15,
+          "type": "sparks",
+          "at": "boss_center",
+          "count": 185,
+          "speed": 1.95
+        },
+        {
+          "t": 2.15,
+          "type": "boss_hit",
+          "power": 4.3,
+          "scars": 3
+        },
+        {
+          "t": 2.42,
+          "type": "twin_palm_clap",
+          "at": "boss_center",
+          "size": 340,
+          "duration": 1.55
+        },
+        {
+          "t": 4.05,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_0_v3",
+      "name": "🗡️ Ám Khí 0 v3: Chiết Ảnh Phi Đao",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 0,
+      "duration": 0.65,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "frost",
+        "core": "#f0fdfa",
+        "edge": "#06b6d4",
+        "accent": "#93c5fd",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 35,
+          "duration": 0.25
+        },
+        {
+          "t": 0.04,
+          "type": "zigzag_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 2,
+          "bends": 1,
+          "duration": 0.38
+        },
+        {
+          "t": 0.42,
+          "type": "boss_hit",
+          "power": 1.15,
+          "scars": 1
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_00_v3",
+      "name": "🗡️ Ám Khí 00 v3: Toàn Phong Song Tiêu",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": "00",
+      "duration": 1.1,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "leap",
+          "dash_y": -24,
+          "duration": 0.45
+        },
+        {
+          "t": 0.05,
+          "type": "zigzag_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 3,
+          "bends": 1,
+          "duration": 0.42
+        },
+        {
+          "t": 0.46,
+          "type": "boss_hit",
+          "power": 1.25,
+          "scars": 1
+        },
+        {
+          "t": 0.52,
+          "type": "zigzag_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 4,
+          "bends": 2,
+          "duration": 0.46
+        },
+        {
+          "t": 0.96,
+          "type": "sparks",
+          "at": "boss",
+          "count": 55,
+          "speed": 1.45
+        },
+        {
+          "t": 0.96,
+          "type": "boss_hit",
+          "power": 1.75,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_1_v3",
+      "name": "🗡️ Ám Khí 1 v3: Bát Quái Phi Tiêu Trận",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 1,
+      "duration": 2.05,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "gold",
+        "core": "#fef9c3",
+        "edge": "#eab308",
+        "accent": "#fb7185",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "bagua_array",
+          "at": "boss",
+          "radius": 260,
+          "duration": 1.65
+        },
+        {
+          "t": 0.15,
+          "type": "projectile_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 10,
+          "spread_y": 180,
+          "shuriken_ratio": 0.7,
+          "size": 54,
+          "duration": 0.55
+        },
+        {
+          "t": 0.65,
+          "type": "ground_impale",
+          "at": "boss",
+          "count": 7,
+          "duration": 0.95
+        },
+        {
+          "t": 0.72,
+          "type": "hit_stop",
+          "duration": 0.055,
+          "impact_frame": true,
+          "chromatic": 0.85
+        },
+        {
+          "t": 0.72,
+          "type": "sparks",
+          "at": "boss",
+          "count": 150,
+          "speed": 1.75
+        },
+        {
+          "t": 0.72,
+          "type": "boss_hit",
+          "power": 3.5,
+          "is_finisher": true,
+          "scars": 3
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_2_v3",
+      "name": "🗡️ Ám Khí 2 v3: Ngũ Mang Phong Ma Tiêu",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 2,
+      "duration": 3.05,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "pentagram_array",
+          "at": "boss",
+          "radius": 270,
+          "flat": false,
+          "spin_dir": 1,
+          "duration": 2.1
+        },
+        {
+          "t": 0.2,
+          "type": "talisman_seal",
+          "from": "hero",
+          "to": "boss",
+          "count": 8,
+          "duration": 1.1
+        },
+        {
+          "t": 1.1,
+          "type": "talisman_twist",
+          "at": "boss",
+          "mode": "small",
+          "count": 8,
+          "radius": 115,
+          "duration": 0.85
+        },
+        {
+          "t": 1.85,
+          "type": "hit_stop",
+          "duration": 0.065,
+          "impact_frame": true,
+          "chromatic": 1.05
+        },
+        {
+          "t": 1.85,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 34,
+          "max_r": 590,
+          "boost": 1.45,
+          "duration": 1
+        },
+        {
+          "t": 1.85,
+          "type": "sparks",
+          "at": "boss",
+          "count": 195,
+          "speed": 1.95
+        },
+        {
+          "t": 1.85,
+          "type": "boss_hit",
+          "power": 4.5,
+          "is_finisher": true,
+          "scars": 4
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_3_v3",
+      "name": "🗡️ Ám Khí 3 v3: Thời Không Vạn Tiêu Tuyệt Trận",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 3,
+      "duration": 4.45,
+      "domain": "hidden_domain",
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "frost",
+        "core": "#f0fdfa",
+        "edge": "#06b6d4",
+        "accent": "#93c5fd",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 32
+        },
+        {
+          "t": 0,
+          "type": "time_freeze",
+          "at": "hero",
+          "duration": 1.45
+        },
+        {
+          "t": 0.15,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "NGƯNG",
+          "size": 225,
+          "duration": 0.55
+        },
+        {
+          "t": 0.25,
+          "type": "sky_rain",
+          "at": "boss",
+          "count": 72,
+          "size": 54,
+          "punctures": 14,
+          "duration": 1.35
+        },
+        {
+          "t": 0.45,
+          "type": "fan_3layer",
+          "gather_at": "top_center",
+          "to": "boss",
+          "blade_count": 72,
+          "duration": 1.85
+        },
+        {
+          "t": 2.15,
+          "type": "tethered_fan_slashes",
+          "at": "boss_center",
+          "blades": 7,
+          "spin_speed": 2.35,
+          "duration": 1.95
+        },
+        {
+          "t": 2.15,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.15
+        },
+        {
+          "t": 2.15,
+          "type": "screen_flash",
+          "alpha": 0.85
+        },
+        {
+          "t": 2.15,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": -0.28,
+          "strength": 1.45,
+          "fade_rate": 1.1
+        },
+        {
+          "t": 2.15,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 780,
+          "duration": 0.72
+        },
+        {
+          "t": 2.15,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "VẠN TIÊU",
+          "size": 230,
+          "duration": 0.58
+        },
+        {
+          "t": 2.15,
+          "type": "sparks",
+          "at": "boss",
+          "count": 190,
+          "speed": 2
+        },
+        {
+          "t": 2.15,
+          "type": "boss_hit",
+          "power": 4.4,
+          "scars": 3
+        },
+        {
+          "t": 2.82,
+          "type": "camera_action",
+          "zoom": 1.08,
+          "roll": -0.035,
+          "speedlines": 1,
+          "at": "boss"
+        },
+        {
+          "t": 2.82,
+          "type": "hit_stop",
+          "duration": 0.09,
+          "impact_frame": true,
+          "chromatic": 1.3
+        },
+        {
+          "t": 2.82,
+          "type": "screen_flash",
+          "alpha": 0.94
+        },
+        {
+          "t": 2.82,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 42,
+          "max_r": 680,
+          "boost": 1.6,
+          "duration": 1.15
+        },
+        {
+          "t": 2.82,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 46,
+          "dir_right": true,
+          "duration": 1.15
+        },
+        {
+          "t": 2.82,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "TUYỆT TRẬN",
+          "size": 245,
+          "duration": 0.78
+        },
+        {
+          "t": 2.82,
+          "type": "sparks",
+          "at": "boss",
+          "count": 260,
+          "speed": 2.35
+        },
+        {
+          "t": 2.82,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 5,
+          "dir_right": true
+        },
+        {
+          "t": 2.82,
+          "type": "boss_hit",
+          "power": 6.2,
+          "is_finisher": true,
+          "scars": 5
+        },
+        {
+          "t": 4.25,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_0_v2",
+      "name": "🗡️ Ám Khí 0 v2: Phi Tinh Tật Xạ",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 0,
+      "duration": 0.62,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 30,
+          "duration": 0.25
+        },
+        {
+          "t": 0.04,
+          "type": "projectile_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 5,
+          "spread_y": 120,
+          "shuriken_ratio": 0.8,
+          "size": 48,
+          "duration": 0.36
+        },
+        {
+          "t": 0.32,
+          "type": "sparks",
+          "at": "boss",
+          "count": 35,
+          "speed": 1.3
+        },
+        {
+          "t": 0.32,
+          "type": "boss_hit",
+          "power": 1.1,
+          "scars": 1
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_00_v2",
+      "name": "🗡️ Ám Khí 00 v2: Song Tuyến Liên Tiêu",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": "00",
+      "duration": 1.05,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "projectile_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 5,
+          "spread_y": 130,
+          "shuriken_ratio": 0.4,
+          "size": 50,
+          "duration": 0.35
+        },
+        {
+          "t": 0.28,
+          "type": "boss_hit",
+          "power": 1.2,
+          "scars": 1
+        },
+        {
+          "t": 0.42,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 45,
+          "afterimage": true,
+          "duration": 0.3
+        },
+        {
+          "t": 0.44,
+          "type": "projectile_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 7,
+          "spread_y": 160,
+          "shuriken_ratio": 0.7,
+          "size": 54,
+          "duration": 0.38
+        },
+        {
+          "t": 0.74,
+          "type": "sparks",
+          "at": "boss",
+          "count": 52,
+          "speed": 1.35
+        },
+        {
+          "t": 0.74,
+          "type": "boss_hit",
+          "power": 1.6,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_1_v2",
+      "name": "🗡️ Ám Khí 1 v2: Chiết Tuyến Toái Ảnh (1-2-3-4)",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 1,
+      "duration": 2.55,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "frost",
+        "core": "#f0fdfa",
+        "edge": "#06b6d4",
+        "accent": "#93c5fd",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "leap",
+          "dash_y": -32,
+          "duration": 1.85
+        },
+        {
+          "t": 0.05,
+          "type": "zigzag_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 1,
+          "bends": 1,
+          "duration": 0.42
+        },
+        {
+          "t": 0.46,
+          "type": "boss_hit",
+          "power": 1.2,
+          "scars": 1
+        },
+        {
+          "t": 0.52,
+          "type": "zigzag_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 2,
+          "bends": 1,
+          "duration": 0.44
+        },
+        {
+          "t": 0.96,
+          "type": "boss_hit",
+          "power": 1.6,
+          "scars": 1
+        },
+        {
+          "t": 1.04,
+          "type": "zigzag_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 3,
+          "bends": 1,
+          "duration": 0.46
+        },
+        {
+          "t": 1.5,
+          "type": "boss_hit",
+          "power": 2.1,
+          "scars": 2
+        },
+        {
+          "t": 1.58,
+          "type": "zigzag_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 4,
+          "bends": 2,
+          "duration": 0.54
+        },
+        {
+          "t": 2.12,
+          "type": "hit_stop",
+          "duration": 0.06,
+          "impact_frame": true,
+          "chromatic": 0.9
+        },
+        {
+          "t": 2.12,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 320,
+          "lw": 10,
+          "color_slot": "core"
+        },
+        {
+          "t": 2.12,
+          "type": "sparks",
+          "at": "boss",
+          "count": 150,
+          "speed": 1.8
+        },
+        {
+          "t": 2.12,
+          "type": "boss_hit",
+          "power": 3.6,
+          "is_finisher": true,
+          "scars": 3
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_2_v2",
+      "name": "🗡️ Ám Khí 2 v2: Bách Tiêu Toàn Phong Xoắn Ốc",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 2,
+      "duration": 3.25,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "duration": 2.1
+        },
+        {
+          "t": 0.05,
+          "type": "swarm_spiral_barrage",
+          "from": "hero",
+          "to": "boss",
+          "count": 120,
+          "duration": 2.25
+        },
+        {
+          "t": 0.45,
+          "type": "boss_hit",
+          "power": 1.4,
+          "scars": 1
+        },
+        {
+          "t": 0.85,
+          "type": "boss_hit",
+          "power": 1.7,
+          "scars": 1
+        },
+        {
+          "t": 1.25,
+          "type": "boss_hit",
+          "power": 2,
+          "scars": 2
+        },
+        {
+          "t": 2.22,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.15
+        },
+        {
+          "t": 2.22,
+          "type": "screen_flash",
+          "alpha": 0.85
+        },
+        {
+          "t": 2.22,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.6,
+          "spin_speed": 7.2,
+          "fade_rate": 0.95
+        },
+        {
+          "t": 2.22,
+          "type": "blackhole_warp",
+          "at": "boss",
+          "strength": 1.35,
+          "spin_speed": 16,
+          "duration": 0.72
+        },
+        {
+          "t": 2.22,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 36,
+          "max_r": 620,
+          "boost": 1.5,
+          "duration": 1
+        },
+        {
+          "t": 2.22,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "TOÀN PHONG",
+          "size": 230,
+          "duration": 0.68
+        },
+        {
+          "t": 2.22,
+          "type": "sparks",
+          "at": "boss",
+          "count": 230,
+          "speed": 2.2
+        },
+        {
+          "t": 2.22,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 4.4,
+          "dir_right": true
+        },
+        {
+          "t": 2.22,
+          "type": "boss_hit",
+          "power": 5.2,
+          "is_finisher": true,
+          "scars": 4
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_3_v2",
+      "name": "🗡️ Ám Khí 3 v2: Lục Ảnh Huyễn Tiêu Đoạn Hồn",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 3,
+      "duration": 3.65,
+      "domain": "hidden_domain",
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 30
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "leap",
+          "dash_y": -38,
+          "afterimage": true,
+          "duration": 2.25
+        },
+        {
+          "t": 0,
+          "type": "phantom_shuriken_blitz",
+          "duration": 3.45
+        },
+        {
+          "t": 3.45,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_0",
+      "name": "🗡️ Ám Khí 0 (Cơ Bản 1)",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 0,
+      "duration": 0.62,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "strike",
+          "dash_x": 24,
+          "duration": 0.25
+        },
+        {
+          "t": 0.04,
+          "type": "projectile_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 3,
+          "spread_y": 80,
+          "shuriken_ratio": 0.3,
+          "size": 46,
+          "duration": 0.35
+        },
+        {
+          "t": 0.26,
+          "type": "boss_hit",
+          "power": 1,
+          "scars": 1
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_00",
+      "name": "🗡️ Ám Khí 00 (Cơ Bản 2)",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": "00",
+      "duration": 1.05,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "projectile_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 4,
+          "spread_y": 110,
+          "shuriken_ratio": 0.5,
+          "size": 48,
+          "duration": 0.35
+        },
+        {
+          "t": 0.28,
+          "type": "boss_hit",
+          "power": 1.15,
+          "scars": 1
+        },
+        {
+          "t": 0.42,
+          "type": "projectile_volley",
+          "from": "hero",
+          "to": "boss",
+          "count": 6,
+          "spread_y": 140,
+          "shuriken_ratio": 0.6,
+          "size": 52,
+          "duration": 0.38
+        },
+        {
+          "t": 0.72,
+          "type": "sparks",
+          "at": "boss",
+          "count": 45,
+          "speed": 1.2
+        },
+        {
+          "t": 0.72,
+          "type": "boss_hit",
+          "power": 1.5,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_1",
+      "name": "🗡️ Ám Khí 1: Thiên La Vạn Tiêu Vũ",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 1,
+      "duration": 1.95,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "leap",
+          "dash_y": -35,
+          "duration": 0.6
+        },
+        {
+          "t": 0.08,
+          "type": "sky_rain",
+          "at": "boss",
+          "count": 78,
+          "size": 54,
+          "punctures": 14,
+          "duration": 1.45
+        },
+        {
+          "t": 0.55,
+          "type": "boss_hit",
+          "power": 1.8,
+          "scars": 2
+        },
+        {
+          "t": 1.1,
+          "type": "boss_hit",
+          "power": 2.2,
+          "scars": 2
+        },
+        {
+          "t": 1.48,
+          "type": "hit_stop",
+          "duration": 0.055,
+          "impact_frame": true,
+          "chromatic": 0.85
+        },
+        {
+          "t": 1.48,
+          "type": "sparks",
+          "at": "boss",
+          "count": 145,
+          "speed": 1.7
+        },
+        {
+          "t": 1.48,
+          "type": "boss_hit",
+          "power": 3.3,
+          "is_finisher": true,
+          "scars": 3
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_2",
+      "name": "🗡️ Ám Khí 2: Vạn Tiêu Quy Tông (3 Lớp Quạt)",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 2,
+      "duration": 3,
+      "domain": null,
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "charge",
+          "duration": 0.85
+        },
+        {
+          "t": 0.05,
+          "type": "fan_3layer",
+          "gather_at": "top_center",
+          "to": "boss",
+          "blade_count": 78,
+          "duration": 2.25
+        },
+        {
+          "t": 2.05,
+          "type": "hit_stop",
+          "duration": 0.065,
+          "impact_frame": true,
+          "chromatic": 1
+        },
+        {
+          "t": 2.05,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.35,
+          "spin_speed": 6.2,
+          "fade_rate": 1.05
+        },
+        {
+          "t": 2.05,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 30,
+          "max_r": 580,
+          "boost": 1.35,
+          "duration": 0.95
+        },
+        {
+          "t": 2.05,
+          "type": "sparks",
+          "at": "boss",
+          "count": 190,
+          "speed": 1.9
+        },
+        {
+          "t": 2.05,
+          "type": "boss_hit",
+          "power": 4.3,
+          "is_finisher": true,
+          "scars": 4
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "hidden_3",
+      "name": "🗡️ Ám Khí 3: Cửu Trọng Luân Hồi Xoắn Lồng",
+      "category": "attack",
+      "discipline": "hidden",
+      "tier": 3,
+      "duration": 5.15,
+      "domain": "hidden_domain",
+      "filterTag": "hidden",
+      "palette": {
+        "preset": "abyss",
+        "core": "#f5f3ff",
+        "edge": "#8b5cf6",
+        "accent": "#22d3ee",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "letterbox",
+          "px": 30
+        },
+        {
+          "t": 0,
+          "type": "hero_pose",
+          "stance": "leap",
+          "dash_y": -36,
+          "duration": 0.95
+        },
+        {
+          "t": 0,
+          "type": "nested_orbits",
+          "to": "boss",
+          "waves": 5,
+          "duration": 3.55
+        },
+        {
+          "t": 0.15,
+          "type": "ring",
+          "at": "hero",
+          "max_r": 280,
+          "lw": 8,
+          "color_slot": "accent"
+        },
+        {
+          "t": 2.48,
+          "type": "boss_hit",
+          "power": 1.9,
+          "scars": 1
+        },
+        {
+          "t": 2.72,
+          "type": "boss_hit",
+          "power": 2.2,
+          "scars": 2
+        },
+        {
+          "t": 2.96,
+          "type": "boss_hit",
+          "power": 2.6,
+          "scars": 2
+        },
+        {
+          "t": 3.2,
+          "type": "boss_hit",
+          "power": 3,
+          "scars": 2
+        },
+        {
+          "t": 3.44,
+          "type": "boss_hit",
+          "power": 3.4,
+          "scars": 3
+        },
+        {
+          "t": 3.58,
+          "type": "camera_action",
+          "zoom": 1.02,
+          "speedlines": 0.95,
+          "at": "boss"
+        },
+        {
+          "t": 3.58,
+          "type": "hit_stop",
+          "duration": 0.075,
+          "impact_frame": true,
+          "chromatic": 1.15
+        },
+        {
+          "t": 3.58,
+          "type": "screen_flash",
+          "alpha": 0.85
+        },
+        {
+          "t": 3.58,
+          "type": "spiral_rip",
+          "at": "boss",
+          "strength": 1.6,
+          "spin_speed": 7.2,
+          "fade_rate": 1.05
+        },
+        {
+          "t": 3.58,
+          "type": "blackhole_warp",
+          "at": "boss",
+          "strength": 1.35,
+          "spin_speed": 16,
+          "duration": 0.65
+        },
+        {
+          "t": 3.58,
+          "type": "shockwave_ripple",
+          "at": "boss",
+          "max_r": 780,
+          "duration": 0.72
+        },
+        {
+          "t": 3.58,
+          "type": "kanji_impact",
+          "at": "boss",
+          "char": "LUÂN HỒI",
+          "size": 230,
+          "duration": 0.58
+        },
+        {
+          "t": 3.58,
+          "type": "sparks",
+          "at": "boss",
+          "count": 190,
+          "speed": 2
+        },
+        {
+          "t": 3.58,
+          "type": "boss_hit",
+          "power": 4.3,
+          "scars": 3
+        },
+        {
+          "t": 4.15,
+          "type": "camera_action",
+          "zoom": 1.08,
+          "roll": 0.035,
+          "speedlines": 1,
+          "at": "boss"
+        },
+        {
+          "t": 4.15,
+          "type": "hit_stop",
+          "duration": 0.09,
+          "impact_frame": true,
+          "chromatic": 1.3
+        },
+        {
+          "t": 4.15,
+          "type": "screen_flash",
+          "alpha": 0.94
+        },
+        {
+          "t": 4.15,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 42,
+          "max_r": 680,
+          "boost": 1.6,
+          "duration": 1.15
+        },
+        {
+          "t": 4.15,
+          "type": "split_screen",
+          "at": "boss",
+          "angle": -0.35,
+          "strength": 1.5,
+          "fade_rate": 0.95
+        },
+        {
+          "t": 4.15,
+          "type": "flying_chunks",
+          "at": "boss",
+          "count": 46,
+          "dir_right": true,
+          "duration": 1.15
+        },
+        {
+          "t": 4.15,
+          "type": "kanji_impact",
+          "at": "center",
+          "char": "DIỆT",
+          "size": 265,
+          "duration": 0.78
+        },
+        {
+          "t": 4.15,
+          "type": "sparks",
+          "at": "boss",
+          "count": 260,
+          "speed": 2.35
+        },
+        {
+          "t": 4.15,
+          "type": "bamboo_blast",
+          "at": "boss",
+          "force": 5,
+          "dir_right": true
+        },
+        {
+          "t": 4.15,
+          "type": "boss_hit",
+          "power": 6.2,
+          "is_finisher": true,
+          "scars": 5
+        },
+        {
+          "t": 4.95,
+          "type": "letterbox",
+          "px": 0
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "defend_shield_cast",
+      "name": "🛡️ Thủ: Khai Khiên Bát Quái",
+      "category": "defense",
+      "discipline": "neutral",
+      "tier": 1,
+      "duration": 0.75,
+      "domain": null,
+      "filterTag": "def_heal",
+      "palette": {
+        "preset": "jade",
+        "core": "#ecfdf5",
+        "edge": "#10b981",
+        "accent": "#34d399",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "shield_dome",
+          "at": "hero",
+          "radius": 180,
+          "cracked": false,
+          "duration": 0.72
+        },
+        {
+          "t": 0.02,
+          "type": "ring",
+          "at": "hero",
+          "max_r": 230,
+          "lw": 8,
+          "color_slot": "accent"
+        },
+        {
+          "t": 0.05,
+          "type": "sparks",
+          "at": "hero",
+          "count": 48,
+          "speed": 0.95
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "shield_block_impact",
+      "name": "🛡️ Giáp Chặn Đòn Phản Chấn",
+      "category": "defense",
+      "discipline": "neutral",
+      "tier": 1,
+      "duration": 0.45,
+      "domain": null,
+      "filterTag": "def_heal",
+      "palette": {
+        "preset": "platinum",
+        "core": "#ffffff",
+        "edge": "#94a3b8",
+        "accent": "#38bdf8",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "shield_dome",
+          "at": "hero",
+          "radius": 175,
+          "cracked": true,
+          "duration": 0.42
+        },
+        {
+          "t": 0.02,
+          "type": "ring",
+          "at": "hero",
+          "max_r": 250,
+          "lw": 10,
+          "color_slot": "core"
+        },
+        {
+          "t": 0.02,
+          "type": "sparks",
+          "at": "hero",
+          "count": 72,
+          "speed": 1.45
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "heal_lotus_bloom",
+      "name": "🪷 Hồi Nguyên Thanh Liên & Linh Cầu",
+      "category": "heal",
+      "discipline": "neutral",
+      "tier": 1,
+      "duration": 1.15,
+      "domain": null,
+      "filterTag": "def_heal",
+      "palette": {
+        "preset": "lotus",
+        "core": "#fefce8",
+        "edge": "#f59e0b",
+        "accent": "#f472b6",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "lotus_bloom",
+          "at": "hero",
+          "radius": 175,
+          "petals": 8,
+          "duration": 0.95
+        },
+        {
+          "t": 0,
+          "type": "heal_orbs",
+          "at": "hero",
+          "count": 20,
+          "radius": 140,
+          "duration": 1.1
+        },
+        {
+          "t": 0.1,
+          "type": "ring",
+          "at": "hero",
+          "max_r": 230,
+          "lw": 6,
+          "color_slot": "edge"
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "enemy_claw_strike",
+      "name": "👹 Quái Thường Táp Móng Vuốt",
+      "category": "enemy_attack",
+      "discipline": "enemy",
+      "tier": 1,
+      "duration": 0.55,
+      "domain": null,
+      "filterTag": "enemy_boss",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "claw_slash",
+          "at": "hero",
+          "strikes": 3,
+          "angle": -0.62,
+          "length": 260,
+          "duration": 0.45
+        },
+        {
+          "t": 0.05,
+          "type": "ring",
+          "at": "hero",
+          "max_r": 210,
+          "lw": 8,
+          "color_slot": "edge"
+        },
+        {
+          "t": 0.05,
+          "type": "sparks",
+          "at": "hero",
+          "count": 60,
+          "speed": 1.35
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "boss_heavy_slam",
+      "name": "👹 Boss Trọng Kích Phá Địa",
+      "category": "boss_skill",
+      "discipline": "enemy",
+      "tier": 2,
+      "duration": 1.25,
+      "domain": "boss_domain",
+      "filterTag": "enemy_boss",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "ring",
+          "at": "boss_center",
+          "max_r": 240,
+          "lw": 9,
+          "color_slot": "edge"
+        },
+        {
+          "t": 0.35,
+          "type": "sky_pillar",
+          "at": "hero",
+          "width": 165,
+          "duration": 0.65
+        },
+        {
+          "t": 0.38,
+          "type": "ground_fissure",
+          "at": "hero",
+          "length": 520,
+          "duration": 0.85
+        },
+        {
+          "t": 0.38,
+          "type": "hit_stop",
+          "duration": 0.06,
+          "impact_frame": true,
+          "chromatic": 0.9
+        },
+        {
+          "t": 0.38,
+          "type": "bamboo_blast",
+          "at": "hero",
+          "force": 3.4,
+          "dir_right": false
+        },
+        {
+          "t": 0.38,
+          "type": "sparks",
+          "at": "hero",
+          "count": 130,
+          "speed": 1.7
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "boss_lock_combo",
+      "name": "🔒 Boss Khóa Bảng Hợp Chiêu",
+      "category": "boss_skill",
+      "discipline": "enemy",
+      "tier": 2,
+      "duration": 1,
+      "domain": null,
+      "filterTag": "enemy_boss",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "chain_seal",
+          "from": "boss_center",
+          "to": "combo_table",
+          "duration": 0.95
+        },
+        {
+          "t": 0.42,
+          "type": "ring",
+          "at": "combo_table",
+          "max_r": 180,
+          "lw": 8,
+          "color_slot": "edge"
+        },
+        {
+          "t": 0.42,
+          "type": "sparks",
+          "at": "combo_table",
+          "count": 65,
+          "speed": 1.25
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "wild_than_thong_cast",
+      "name": "✨ Thần Thông Khai Đạo Quang",
+      "category": "buff",
+      "discipline": "neutral",
+      "tier": 2,
+      "duration": 1.15,
+      "domain": "spell_domain",
+      "filterTag": "buff_elem",
+      "palette": {
+        "preset": "gold",
+        "core": "#fef9c3",
+        "edge": "#eab308",
+        "accent": "#fb7185",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "bagua_array",
+          "at": "hero",
+          "radius": 220,
+          "duration": 1.05
+        },
+        {
+          "t": 0,
+          "type": "heal_orbs",
+          "at": "hero",
+          "count": 14,
+          "radius": 120,
+          "duration": 1.05
+        },
+        {
+          "t": 0.05,
+          "type": "hero_pose",
+          "stance": "charge",
+          "sword_scale": 2.2,
+          "hand_tear": 0.9,
+          "hand_lightning": 1,
+          "duration": 0.8
+        },
+        {
+          "t": 0.25,
+          "type": "ring",
+          "at": "hero",
+          "max_r": 340,
+          "lw": 10,
+          "color_slot": "accent"
+        },
+        {
+          "t": 0.25,
+          "type": "sparks",
+          "at": "hero",
+          "count": 110,
+          "speed": 1.4
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "tam_hop_resonance",
+      "name": "🌟 Cộng Hưởng Tam Hợp ×5",
+      "category": "buff",
+      "discipline": "neutral",
+      "tier": 2,
+      "duration": 1.2,
+      "domain": null,
+      "filterTag": "buff_elem",
+      "palette": {
+        "preset": "lotus",
+        "core": "#fefce8",
+        "edge": "#f59e0b",
+        "accent": "#f472b6",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "sky_pillar",
+          "at": "boss",
+          "width": 175,
+          "duration": 1.05
+        },
+        {
+          "t": 0.15,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 360,
+          "lw": 11,
+          "color_slot": "accent"
+        },
+        {
+          "t": 0.32,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 280,
+          "lw": 8,
+          "color_slot": "core"
+        },
+        {
+          "t": 0.42,
+          "type": "hit_stop",
+          "duration": 0.055,
+          "impact_frame": true,
+          "chromatic": 0.85
+        },
+        {
+          "t": 0.42,
+          "type": "boss_hit",
+          "power": 3.4,
+          "is_finisher": true,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "crit_flash_cut",
+      "name": "💥 Chí Mạng Thập Tự Trảm",
+      "category": "attack",
+      "discipline": "neutral",
+      "tier": 1,
+      "duration": 0.55,
+      "domain": null,
+      "filterTag": "buff_elem",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "hit_stop",
+          "duration": 0.055,
+          "impact_frame": true,
+          "chromatic": 0.95
+        },
+        {
+          "t": 0.02,
+          "type": "rift",
+          "at": "boss",
+          "angle": -0.78,
+          "width": 46,
+          "duration": 0.45
+        },
+        {
+          "t": 0.04,
+          "type": "rift",
+          "at": "boss",
+          "angle": 0.78,
+          "width": 46,
+          "duration": 0.45
+        },
+        {
+          "t": 0.04,
+          "type": "sparks",
+          "at": "boss",
+          "count": 95,
+          "speed": 1.65
+        },
+        {
+          "t": 0.04,
+          "type": "boss_hit",
+          "power": 3.1,
+          "is_finisher": true,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "elem_ice_burst",
+      "name": "❄️ Nguyên Tố Băng: Băng Tinh Phá",
+      "category": "element",
+      "discipline": "neutral",
+      "tier": 1,
+      "duration": 0.7,
+      "domain": null,
+      "filterTag": "buff_elem",
+      "palette": {
+        "preset": "frost",
+        "core": "#f0fdfa",
+        "edge": "#06b6d4",
+        "accent": "#93c5fd",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "ground_impale",
+          "at": "boss",
+          "count": 7,
+          "duration": 0.65
+        },
+        {
+          "t": 0.12,
+          "type": "polygon_shatter",
+          "at": "boss",
+          "count": 16,
+          "max_r": 340,
+          "boost": 0.9,
+          "duration": 0.55
+        },
+        {
+          "t": 0.12,
+          "type": "sparks",
+          "at": "boss",
+          "count": 80,
+          "speed": 1.3
+        },
+        {
+          "t": 0.12,
+          "type": "boss_hit",
+          "power": 2.2,
+          "scars": 2
+        }
+      ]
+    },
+    {
+      "schema": "vfx_timeline_v1",
+      "id": "elem_fire_burst",
+      "name": "🔥 Nguyên Tố Hỏa: Liệt Diễm Xoáy",
+      "category": "element",
+      "discipline": "neutral",
+      "tier": 1,
+      "duration": 0.7,
+      "domain": null,
+      "filterTag": "buff_elem",
+      "palette": {
+        "preset": "crimson",
+        "core": "#fff1f2",
+        "edge": "#f43f5e",
+        "accent": "#fb923c",
+        "blend": "dualtone"
+      },
+      "events": [
+        {
+          "t": 0,
+          "type": "sky_pillar",
+          "at": "boss",
+          "width": 150,
+          "duration": 0.65
+        },
+        {
+          "t": 0.08,
+          "type": "ring",
+          "at": "boss",
+          "max_r": 310,
+          "lw": 10,
+          "color_slot": "accent"
+        },
+        {
+          "t": 0.08,
+          "type": "sparks",
+          "at": "boss",
+          "count": 120,
+          "speed": 1.6
+        },
+        {
+          "t": 0.08,
+          "type": "boss_hit",
+          "power": 2.3,
+          "scars": 2
+        }
+      ]
+    }
+  ]
+}

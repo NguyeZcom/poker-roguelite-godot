@@ -80,3 +80,6 @@ Mỗi mục một file. Agent chỉ đọc mục mới nhất và HANDOFF.md, kh
 - [78. [5.2 Art] Vẽ mới nền lá bài Ultimate cho Thần Thông (`nen-than-thong-ultimate.png`, 472×722, khớp 100% alpha mask) (2026-12-14)](changelog/0078-art-5-2-nen-la-bai-ultimate-than-thong.md)
 - [79. [5.2 Art/VFX] Tích hợp cảnh nền Rừng Trúc, Model Mèo Kiếm Sĩ Chibi Nón Lá & Toàn bộ 15 chiêu VFX theo Hợp Chiêu (2026-12-15)](changelog/0079-art-5-2-rung-truc-meo-kiem-si-chibi-va-15-chieu-vfx.md)
 - [80. [5.2 Art/VFX] Port 1:1 chuẩn HTML toàn bộ 15 chiêu VFX, Compositor màn hình, Hero/Boss animation & Rừng Trúc lò xo (2026-12-15)](changelog/0080-art-5-2-port-1-1-toan-bo-15-chieu-vfx-va-hero-boss-chuan-html.md)
+- [81. [5.2 Art/UI] Đánh số đặt tên trọn bộ `F - 01`, lắp khung HUD đồng–trúc có vòng Level & 4 icon Hợp Chiêu đồng size (2026-12-17)](changelog/0081-art-5-2-bo-ui-hud-4-icon-hop-chieu-va-danh-so-f01.md)
+- [82. [5.2 Art/VFX] Port 1:1 Data-Driven toàn bộ 65 chiêu VFX (`Animation - v2.html` v1.4), 6 Lãnh Địa, Bloom HDR & Compositor 7 chế độ (2026-12-17)](changelog/0082-art-5-2-port-1-1-vfx-v1-4-65-chieu.md)
+- [83. [5.2 Audio] Bộ 28+ SFX Võ Hiệp Sáng Sắc Tươi Tắn & Đồng bộ tự động toàn bộ 65 chiêu (`VfxTimelinePlayer`) (2026-12-17)](changelog/0083-art-5-2-bo-28-sfx-vo-hiep-sang-sac-dong-bo-65-chieu.md)
