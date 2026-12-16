@@ -267,24 +267,26 @@ func _test_odd_even_and_relics() -> void:
 		not has_higher.call(normal_with_sb) and not has_higher.call(elite_no_sb))
 	_check("Tam Hop higher tiers unlock on elite and boss when wearing Song Boi",
 		has_higher.call(elite_with_sb) and has_higher.call(boss_with_sb))
-	# Đủ 4 Cổ Vật hệ số cho 4 nhóm Hợp Chiêu (4 cấp, 16 tên đổi theo cấp theo changelog 0076)
+	# Đủ 4 Cổ Vật hệ số cho 4 nhóm Hợp Chiêu (4 cấp, 16 tên đổi theo cấp & thang hệ số riêng từng nhóm theo 0076)
 	var expected_16 := {
-		"relic_nhom_1_kich_tho_hs": ["Mầm Tức Thổ", "Thổ Khai Nguyên", "Thổ Linh Tâm", "Tức Nhưỡng"],
-		"relic_nhom_2_lien_kich_hs": ["Nhất Diệp Khai Sơ", "Diệp Vũ Liên Hoàn", "Vạn Diệp Triều Tông", "Thiên Diệp Tuyệt Diệt"],
-		"relic_nhom_3_bach_hoa_hs": ["Bách Hoa Khai Sơ", "Bách Hoa Chi Vụ", "Bách Hoa Sát Trận", "Bách Hoa Tàn Diệt"],
-		"relic_nhom_4_linh_khi_hs": ["Căn Nguyên Sơ Khí", "Tán Nguyên Chi Khí", "Thiên Nguyên Chi Địa", "Hỗn Nguyên Thần Công"],
+		"relic_nhom_1_kich_tho_hs": {"names": ["Mầm Tức Thổ", "Thổ Khai Nguyên", "Thổ Linh Tâm", "Tức Nhưỡng"], "vals": [0.3, 0.5, 0.8, 1.2]},
+		"relic_nhom_2_lien_kich_hs": {"names": ["Nhất Diệp Khai Sơ", "Diệp Vũ Liên Hoàn", "Vạn Diệp Triều Tông", "Thiên Diệp Tuyệt Diệt"], "vals": [0.4, 0.6, 1.0, 1.5]},
+		"relic_nhom_3_bach_hoa_hs": {"names": ["Bách Hoa Khai Sơ", "Bách Hoa Chi Vụ", "Bách Hoa Sát Trận", "Bách Hoa Tàn Diệt"], "vals": [0.5, 0.8, 1.2, 1.8]},
+		"relic_nhom_4_linh_khi_hs": {"names": ["Căn Nguyên Sơ Khí", "Tán Nguyên Chi Khí", "Thiên Nguyên Chi Địa", "Hỗn Nguyên Thần Công"], "vals": [0.7, 1.1, 1.6, 2.4]},
 	}
 	var all_16_ok := true
 	for grid in expected_16.keys():
-		var names: Array = expected_16[grid]
+		var spec: Dictionary = expected_16[grid]
+		var names: Array = spec["names"]
+		var vals: Array = spec["vals"]
 		if PRRelics.get_relic(grid).is_empty() or PRRelics.relic_max_level(grid) != 4:
 			all_16_ok = false
 		for lv in range(1, 5):
 			if PRRelics.relic_level_name(grid, lv) != String(names[lv - 1]):
 				all_16_ok = false
-		if absf(float(PRRelics.relic_value(grid, 1)) - 1.0) > 0.01 or absf(float(PRRelics.relic_value(grid, 4)) - 4.0) > 0.01:
-			all_16_ok = false
-	_check("All 4 combo-group mult relics have exact 16 level names and upgrade +1 -> +4", all_16_ok)
+			if absf(float(PRRelics.relic_value(grid, lv)) - float(vals[lv - 1])) > 0.01:
+				all_16_ok = false
+	_check("All 4 combo-group mult relics match exact 16 names and per-group 0076 tiers", all_16_ok)
 	# Nhất Kích Tất Sát (+30 Nhất thức) & Đòn Kết Liễu (+30 Ngũ thức) — tính cả sát thương & Giáp giữ bài
 	_check("Nhat Kich Tat Sat (+30) & Don Ket Lieu (+30) & Rank/Suit relics match spec",
 		int(PRRelics.relic_value("nhat_kich_tat_sat", 1)) == 30

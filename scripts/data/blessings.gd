@@ -26,7 +26,7 @@ const USER_BLESSINGS := [
 		"description": "Thêm lá Thần Thông thứ 2 (chỉ xuất hiện ở Tinh anh trước Boss 2, tối đa 2 lá)."},
 	{"id": "van_kiep_bat_phuc", "name": "Vạn Kiếp Bất Phục", "tier": "rainbow", "source": "user",
 		"kind": "revive_quarter_hp", "amount": 0.25,
-		"description": "Cổ ngữ bậc hiếm cao nhất: khi chết sẽ sống lại ngay với 1/4 máu tối đa (1 lần mỗi hành trình)."},
+		"description": "Cổ ngữ bậc hiếm cao nhất: khi chết sẽ sống lại ngay với 1/4 máu tối đa (một lần)."},
 	# Tạm loại khỏi gameplay 2026-12-16, giữ ý tưởng trong docs/ideas.md:
 	{"id": "la_nguyen_to", "name": "Lá Nguyên Tố", "tier": "green", "source": "user",
 		"idea_only": true, "kind": "element_card",
